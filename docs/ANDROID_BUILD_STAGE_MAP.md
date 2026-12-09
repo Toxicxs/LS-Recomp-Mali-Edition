@@ -26,11 +26,11 @@ The primary source is the only planned foundation for game-specific runtime and 
 
 ## Build stages and current blockers
 
-### Stage A — Source preparation (not started)
+### Stage A — Source preparation (bootstrap script prepared; not yet run)
 
-The primary repository's Android scripts expect a local `rexglue-sdk/` checkout and a host-side SDK/codegen tool. The root source tree reviewed here does not include a `.gitmodules` file or a checked-in `rexglue-sdk/` directory.
+The primary repository's Android scripts expect a local `rexglue-sdk/` checkout and a host-side SDK/codegen tool. The root source tree does not include a `.gitmodules` file or a checked-in `rexglue-sdk/` directory. Exact dependency revisions, observed licenses, and upstream patch files are recorded in [ANDROID_DEPENDENCY_PINS.md](ANDROID_DEPENDENCY_PINS.md).
 
-**Required before build:** document the exact SDK source URL/revision, fetch method, and patch set; record all dependency licenses; verify host codegen tools. Do not guess a moving dependency revision.
+The script `scripts/prepare-android-sources.sh` creates an isolated sibling workspace, checks out the pinned primary/dependency revisions, initializes recursive submodules, and applies the upstream and downstream patches. It is syntax-checked in CI but has not yet been executed end-to-end. The source preparation stage is not complete until that script succeeds on a clean Linux workspace and the host-side codegen tool is built.
 
 ### Stage B — Android SDK cross-build
 
@@ -94,7 +94,11 @@ The diagnostic APK built successfully and was run on the target Moto G35 5G. The
 3. Audit clip-distance use and Vulkan feature requirements in the renderer and dependency layer.
 4. Adapt and validate the existing BC1-BC5 CPU decode path for Android; do not assume ASTC is a direct BC replacement.
 5. Finish dependency source/revision/license inventory for the external SDK/codegen pieces.
-6. Make toolchain setup reproducible and remove the `~/android-tools/env.sh` dependency from CI execution.
+6. [x] Prepare a portable Android environment patch to remove the `~/android-tools/env.sh` dependency and expose NDK r29 through environment variables (patch check pending).
+7. Execute the pinned source-preparation script and build the host-side codegen tool.
+8. Validate Stage B independently before starting Stage C.
+9. Design a Mali-specific shader path before Stage D.
+10. Package only the clean public shell after verifying its contents.
 7. Validate Stage B independently before starting Stage C.
 8. Design a Mali-specific shader path before Stage D.
 9. Package only the clean public shell after verifying its contents.
