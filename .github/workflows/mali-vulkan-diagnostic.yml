@@ -43,6 +43,30 @@ jobs:
             "ndk;27.2.12479018" \
             "cmake;3.22.1"
 
+      - name: Install GLSL compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y glslc
+
+      - name: Compile Vulkan compute shader
+        shell: bash
+        run: |
+          set -euo pipefail
+          glslc --target-env=vulkan1.1 tools/vulkan-diagnostic/app/src/main/cpp/shader_sampling.comp -o "$RUNNER_TEMP/shader_sampling.spv"
+          python3 - <<'PY'
+          import os
+          import pathlib
+          import struct
+          data = pathlib.Path(os.environ["RUNNER_TEMP"], "shader_sampling.spv").read_bytes()
+          words = struct.unpack("<" + "I" * (len(data) // 4), data)
+          lines = ["#pragma once", "#include <cstdint>", "static const uint32_t shader_sampling_spv[] = {"]
+          for i in range(0, len(words), 8):
+              lines.append("    " + ", ".join("0x%08xu" % x for x in words[i:i+8]) + ",")
+          lines.append("};")
+          pathlib.Path("tools/vulkan-diagnostic/app/src/main/cpp/shader_sampling_spv.h").write_text("\n".join(lines) + "\n")
+          PY
+          test -s tools/vulkan-diagnostic/app/src/main/cpp/shader_sampling_spv.h
+
       - name: Check out pinned upstream decoder source
         shell: bash
         run: |
