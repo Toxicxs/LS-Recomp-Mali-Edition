@@ -85,17 +85,19 @@ This builds LLVM 19.1.5 for Android and is optional/high-cost. The upstream scri
 
 A separate diagnostic-only Android app now lives in `tools/vulkan-diagnostic/`. It queries device properties, selected Vulkan feature bits, texture-format sampling, and MSAA limits. It does not include game code or request access to game files. Its build workflow is `.github/workflows/mali-vulkan-diagnostic.yml`; it produces a short-lived GitHub Actions artifact for local device testing.
 
-The app has not yet been built or tested on the target phone. Treat the native probe as an initial capability inventory, not a compatibility verdict.
+The diagnostic APK built successfully and was run on the target Moto G35 5G. The collected report is recorded in [MALI_G57_DEVICE_REPORT.md](MALI_G57_DEVICE_REPORT.md). It confirms Vulkan 1.3.278, buffer device address, descriptor indexing, and shaderInt64; BC compression and clipDistance are unavailable. This is a capability inventory, not a compatibility verdict.
 
 ## Next implementation sequence
 
-1. Run the diagnostic workflow and install the APK on the target phone.
-2. Collect the complete report and compare it with the primary renderer's actual Vulkan requirements.
-3. Finish dependency source/revision/license inventory for the external SDK/codegen pieces.
-4. Make toolchain setup reproducible and remove the `~/android-tools/env.sh` dependency from CI execution.
-5. Validate Stage B independently before starting Stage C.
-6. Design Mali shader handling before Stage D.
-7. Package only the clean public shell after verifying its contents.
+1. [x] Build and run the standalone Vulkan diagnostic on the target phone.
+2. [x] Record the device report and compare its initial results with the primary renderer source.
+3. Audit clip-distance use and Vulkan feature requirements in the renderer and dependency layer.
+4. Adapt and validate the existing BC1-BC5 CPU decode path for Android; do not assume ASTC is a direct BC replacement.
+5. Finish dependency source/revision/license inventory for the external SDK/codegen pieces.
+6. Make toolchain setup reproducible and remove the `~/android-tools/env.sh` dependency from CI execution.
+7. Validate Stage B independently before starting Stage C.
+8. Design a Mali-specific shader path before Stage D.
+9. Package only the clean public shell after verifying its contents.
 
 ## Explicit non-goals
 
