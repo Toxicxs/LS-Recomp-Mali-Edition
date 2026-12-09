@@ -24,7 +24,7 @@ jobs:
       - name: Install host build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang-18 lld gcc-14 g++-14 ninja-build cmake pkg-config libvulkan-dev libx11-xcb-dev libwayland-dev
+          sudo apt-get install -y clang-19 lld gcc-14 g++-14 ninja-build cmake pkg-config libvulkan-dev libx11-xcb-dev libwayland-dev
 
       - name: Prepare pinned source trees
         shell: bash
@@ -50,10 +50,10 @@ jobs:
           echo "Using GCC 14 libdir: $GCC14_LIBDIR"
           echo "Using GCC 14 C++ headers: $GCC14_CXX_INCLUDE"
           CXX_FLAGS="-mssse3 -stdlib=libstdc++ --gcc-install-dir=$GCC14_LIBDIR -nostdinc++ -isystem $GCC14_CXX_INCLUDE -isystem $GCC14_ARCH_INCLUDE -isystem $GCC14_CXX_INCLUDE/backward"
-          printf '#include <expected>\n#include <string>\nint main() { std::expected<int, std::string> value = 1; return value.value() - 1; }\n' | clang++-18 $CXX_FLAGS -std=c++23 -x c++ -fsyntax-only -
+          printf '#include <expected>\n#include <string>\nint main() { std::expected<int, std::string> value = 1; return value.value() - 1; }\n' | clang++-19 $CXX_FLAGS -std=c++23 -x c++ -fsyntax-only -
           cmake -S "$SDK" -B "$SDK/build-host" -G Ninja \
-            -DCMAKE_C_COMPILER=clang-18 \
-            -DCMAKE_CXX_COMPILER=clang++-18 \
+            -DCMAKE_C_COMPILER=clang-19 \
+            -DCMAKE_CXX_COMPILER=clang++-19 \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_C_FLAGS=-mssse3 \
             "-DCMAKE_CXX_FLAGS=$CXX_FLAGS" \
