@@ -90,18 +90,15 @@ The diagnostic APK built successfully and was run on the target Moto G35 5G. The
 ## Next implementation sequence
 
 1. [x] Build and run the standalone Vulkan diagnostic on the target phone.
-2. [x] Record the device report and compare its initial results with the primary renderer source.
-3. Audit clip-distance use and Vulkan feature requirements in the renderer and dependency layer.
-4. Adapt and validate the existing BC1-BC5 CPU decode path for Android; do not assume ASTC is a direct BC replacement.
-5. Finish dependency source/revision/license inventory for the external SDK/codegen pieces.
-6. [x] Prepare a portable Android environment patch to remove the `~/android-tools/env.sh` dependency and expose NDK r29 through environment variables (patch check pending).
-7. Execute the pinned source-preparation script and build the host-side codegen tool.
-8. Validate Stage B independently before starting Stage C.
-9. Design a Mali-specific shader path before Stage D.
-10. Package only the clean public shell after verifying its contents.
-7. Validate Stage B independently before starting Stage C.
-8. Design a Mali-specific shader path before Stage D.
-9. Package only the clean public shell after verifying its contents.
+2. [x] Record the device report and compare it with the primary renderer source.
+3. [x] Audit Plume's Vulkan feature negotiation and the missing clipDistance capability.
+4. [x] Prepare the Android BC1-BC5 CPU fallback patch and verify it against the pinned upstream revision.
+5. [x] Record direct dependency revisions and observed licenses.
+6. [x] Prepare the portable Android environment patch; verify both downstream patches and shell syntax in CI.
+7. [ ] Run the pinned source-preparation script in a clean Linux workspace and build the host-side codegen tool.
+8. [ ] Build the Android SDK for arm64-v8a, then validate the native target configure/build.
+9. [ ] Design and test the Mali-specific shader pipeline before shader preparation.
+10. [ ] Package only the clean public shell after verifying its contents.
 
 ## Explicit non-goals
 
