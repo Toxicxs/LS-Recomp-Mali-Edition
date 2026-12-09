@@ -31,6 +31,8 @@ jobs:
 
       - name: Prepare pinned public source trees
         shell: bash
+        env:
+          NATIVE_FIVE_WORKSPACE: ${{ runner.temp }}/native-five-build
         run: |
           set -euo pipefail
           bash scripts/prepare-android-sources.sh
@@ -80,7 +82,6 @@ jobs:
           SDK="$RUNNER_TEMP/native-five-build/gtav-recomp/rexglue-sdk"
           mkdir -p "$SDK/out/linux-amd64"
           cp -a "$RUNNER_TEMP/host-codegen/." "$SDK/out/linux-amd64/"
-          # GitHub artifact extraction may not preserve executable bits.
           chmod +x "$SDK/out/linux-amd64/rexglue"
           test -x "$SDK/out/linux-amd64/rexglue"
           test -f "$SDK/out/linux-amd64/librexruntime.so"
