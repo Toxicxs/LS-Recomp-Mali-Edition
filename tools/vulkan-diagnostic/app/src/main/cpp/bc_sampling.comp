@@ -1,0 +1,10 @@
+#version 450
+layout(local_size_x=8, local_size_y=8, local_size_z=1) in;
+layout(set=0,binding=0) uniform sampler2D sourceTexture;
+layout(std430,set=0,binding=1) buffer ResultBuffer { uvec4 pixels[]; } resultData;
+void main() {
+  ivec2 p=ivec2(gl_GlobalInvocationID.xy);
+  if (p.x >= 20 || p.y >= 4) return;
+  vec4 c=texelFetch(sourceTexture,p,0);
+  resultData.pixels[p.y*20+p.x]=uvec4(round(clamp(c,0.0,1.0)*255.0));
+}
