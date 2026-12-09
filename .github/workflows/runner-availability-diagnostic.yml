@@ -1,0 +1,32 @@
+name: Runner Availability Diagnostic
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runner-availability-diagnostic
+  cancel-in-progress: false
+
+jobs:
+  runner-smoke-test:
+    name: Minimal GitHub-hosted runner test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Confirm runner started
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "RUNNER_DIAGNOSTIC=STARTED"
+          echo "OS=$(. /etc/os-release && echo "$PRETTY_NAME")"
+          echo "ARCH=$(uname -m)"
+          echo "RUNNER_NAME=${RUNNER_NAME:-unknown}"
+          echo "RUNNER_OS=${RUNNER_OS:-unknown}"
+          echo "RUNNER_TEMP=${RUNNER_TEMP:-unknown}"
+          test "${RUNNER_OS:-}" = "Linux"
+          test "$(uname -m)" = "x86_64"
+          echo "RUNNER_DIAGNOSTIC=SUCCESS"
+
