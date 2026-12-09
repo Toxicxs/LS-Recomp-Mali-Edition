@@ -30,11 +30,15 @@ checkout must use `git submodule update --init --recursive` at the pinned parent
 Do not replace pinned revisions with the latest default branch. Preserve each dependency's
 license and third-party notices; the parent license does not override submodule licenses.
 
+## Reproducible source preparation
+
+Run `bash scripts/prepare-android-sources.sh` from this repository to create a separate sibling workspace containing the pinned primary source and three pinned dependency trees, initialize their recursive submodules, and apply both upstream-maintained and downstream Android patches. The script refuses to overwrite an existing workspace. It downloads source only and does not access game files. It does not compile anything; host-side codegen and the Android SDK still need separate build steps.
+
 ## Android toolchain inputs observed upstream
 
 - Android ABI: `arm64-v8a`
 - Native Android API target in upstream scripts: API 30
-- NDK toolchain: CMake's Android toolchain file
+- NDK toolchain: r29, version `29.0.14206865` (from the upstream Android handoff); CMake's Android toolchain file
 - Build system: CMake + Ninja
 - Language standard: C++23
 - Java: 17 for APK packaging
