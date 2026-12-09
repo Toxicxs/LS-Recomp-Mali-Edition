@@ -23,7 +23,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
-      NATIVE_FIVE_WORKSPACE: ${{ runner.temp }}/native-five-build
       CMAKE_BUILD_PARALLEL_LEVEL: "2"
       JOBS: "2"
     steps:
@@ -76,7 +75,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          SDK="$NATIVE_FIVE_WORKSPACE/gtav-recomp/rexglue-sdk"
+          SDK="$RUNNER_TEMP/native-five-build/gtav-recomp/rexglue-sdk"
           install -D "$RUNNER_TEMP/host-codegen/rexglue" "$SDK/out/linux-amd64/rexglue"
           chmod +x "$SDK/out/linux-amd64/rexglue"
           file "$SDK/out/linux-amd64/rexglue"
@@ -86,14 +85,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cd "$NATIVE_FIVE_WORKSPACE/gtav-recomp"
+          cd "$RUNNER_TEMP/native-five-build/gtav-recomp"
           bash tools/android/build_sdk.sh all
 
       - name: Stage 2 - Verify Android SDK outputs
         shell: bash
         run: |
           set -euo pipefail
-          PREFIX="$NATIVE_FIVE_WORKSPACE/gtav-recomp/rexglue-sdk/out/install/android-arm64"
+          PREFIX="$RUNNER_TEMP/native-five-build/gtav-recomp/rexglue-sdk/out/install/android-arm64"
           test -d "$PREFIX"
           find "$PREFIX" -type f -print | sort
           find "$PREFIX" -type f \( -name '*.so' -o -name '*.a' \) -print -quit | grep -q .
