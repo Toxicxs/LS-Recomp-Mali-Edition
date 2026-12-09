@@ -1,0 +1,43 @@
+name: Android Upstream Patch Check
+
+on:
+  push:
+    paths:
+      - "patches/**"
+      - "docs/ANDROID_DEPENDENCY_PINS.md"
+      - ".github/workflows/upstream-patch-check.yml"
+  pull_request:
+    paths:
+      - "patches/**"
+      - "docs/ANDROID_DEPENDENCY_PINS.md"
+      - ".github/workflows/upstream-patch-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-bc-fallback:
+    name: Verify BC fallback applies to pinned upstream
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out downstream project
+        uses: actions/checkout@v4
+
+      - name: Check out exact upstream revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --filter=blob:none https://github.com/andrewnakas/gtav-recomp.git "$RUNNER_TEMP/gtav-recomp"
+          git -C "$RUNNER_TEMP/gtav-recomp" checkout --detach 2a76184f563e4b604a88bea8eeed1334e77f3220
+
+      - name: Check and apply Android BC fallback
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/gtav-recomp"
+          git apply --check "$GITHUB_WORKSPACE/patches/0001-android-bc-texture-decode.patch"
+          git apply "$GITHUB_WORKSPACE/patches/0001-android-bc-texture-decode.patch"
+          grep -Fq '|| defined(__ANDROID__)' gtav/src/native/textures.cpp
+          grep -Fq 'constexpr bool kDecodeBC = true;' gtav/src/native/textures.cpp
+          echo "Android BC decode patch applies cleanly to the pinned upstream revision."
