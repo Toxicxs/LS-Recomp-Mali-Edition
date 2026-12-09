@@ -159,9 +159,15 @@ std::string collect() {
         bool bufferAddress = api12
             ? features12.bufferDeviceAddress == VK_TRUE
             : bda.bufferDeviceAddress == VK_TRUE;
+        // Vulkan exposes descriptor-indexing as a group of individual features,
+        // not as one aggregate descriptorIndexing boolean.
         bool descriptorIndex = api12
-            ? features12.descriptorIndexing == VK_TRUE
-            : descriptorIndexing.descriptorIndexing == VK_TRUE;
+            ? (features12.runtimeDescriptorArray == VK_TRUE &&
+               features12.shaderSampledImageArrayNonUniformIndexing == VK_TRUE &&
+               features12.descriptorBindingPartiallyBound == VK_TRUE)
+            : (descriptorIndexing.runtimeDescriptorArray == VK_TRUE &&
+               descriptorIndexing.shaderSampledImageArrayNonUniformIndexing == VK_TRUE &&
+               descriptorIndexing.descriptorBindingPartiallyBound == VK_TRUE);
 
         out << "\nRequired feature checks\n";
         out << "bufferDeviceAddress: " << yesNo(bufferAddress) << "\n";
