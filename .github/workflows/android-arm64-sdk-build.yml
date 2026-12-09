@@ -7,7 +7,7 @@ on:
         description: "Successful Host Codegen Build run ID"
         required: true
         type: string
-        default: "48306325388"
+        default: "48327939939"
 
 permissions:
   actions: read
@@ -80,9 +80,10 @@ jobs:
           SDK="$RUNNER_TEMP/native-five-build/gtav-recomp/rexglue-sdk"
           mkdir -p "$SDK/out/linux-amd64"
           cp -a "$RUNNER_TEMP/host-codegen/." "$SDK/out/linux-amd64/"
+          # GitHub artifact extraction may not preserve executable bits.
+          chmod +x "$SDK/out/linux-amd64/rexglue"
           test -x "$SDK/out/linux-amd64/rexglue"
           test -f "$SDK/out/linux-amd64/librexruntime.so"
-          chmod +x "$SDK/out/linux-amd64/rexglue"
           file "$SDK/out/linux-amd64/rexglue"
           LD_LIBRARY_PATH="$SDK/out/linux-amd64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" "$SDK/out/linux-amd64/rexglue" --help
 
