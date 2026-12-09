@@ -6,6 +6,7 @@
 #include <cstring>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 extern "C" void DecodeBCBlockToRGBA(uint32_t format,const uint8_t* src,uint8_t* rgba);
