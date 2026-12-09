@@ -1,4 +1,5 @@
 name: Android ARM64 SDK Build
+run-name: Android ARM64 SDK Build
 
 on:
   workflow_dispatch:
@@ -82,24 +83,24 @@ jobs:
           file "$SDK/out/linux-amd64/rexglue"
           "$SDK/out/linux-amd64/rexglue" --help
 
-      - name: Configure, build, and install Android ARM64 SDK
+      - name: Stage 1 - Configure, build, and install Android ARM64 SDK
         shell: bash
         run: |
           set -euo pipefail
           cd "$NATIVE_FIVE_WORKSPACE/gtav-recomp"
           bash tools/android/build_sdk.sh all
 
-      - name: Verify Android SDK outputs
+      - name: Stage 2 - Verify Android SDK outputs
         shell: bash
         run: |
           set -euo pipefail
           PREFIX="$NATIVE_FIVE_WORKSPACE/gtav-recomp/rexglue-sdk/out/install/android-arm64"
           test -d "$PREFIX"
           find "$PREFIX" -type f -print | sort
-          find "$PREFIX" -type f \\( -name '*.so' -o -name '*.a' \\) -print -quit | grep -q .
+          find "$PREFIX" -type f \( -name '*.so' -o -name '*.a' \) -print -quit | grep -q .
           echo "Android ARM64 SDK build and install verified."
 
-      - name: Upload Android SDK runtime artifact
+      - name: Stage 3 - Upload Android SDK runtime artifact
         uses: actions/upload-artifact@v4
         with:
           name: android-arm64-sdk-runtime
