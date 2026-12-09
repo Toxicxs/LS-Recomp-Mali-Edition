@@ -44,13 +44,19 @@ license and third-party notices; the parent license does not override submodule 
 - Upstream native scripts request `-march=armv8.2-a+lse+rcpc+dotprod`. Do not change or assume
   these CPU features are safe until the target SoC's CPU feature set is independently verified.
 
-## Patch maintained by this downstream project
+## Patches maintained by this downstream project
 
-`patches/0001-android-bc-texture-decode.patch` enables the upstream BC1-BC5 CPU decode path
-on Android. It changes only the platform guard around the existing decoder. It does not add
-a BC7 decoder, transcode BC data to ASTC, or establish visual correctness/performance. The
-patch must apply cleanly to the exact primary source revision above and be followed by
-Android compile and device texture validation.
+- `patches/0001-android-bc-texture-decode.patch` enables the upstream BC1-BC5 CPU decode path
+  on Android. It changes only the platform guard around the existing decoder. It does not add
+  a BC7 decoder, transcode BC data to ASTC, or establish visual correctness/performance.
+- `patches/0002-portable-android-build-environment.patch` replaces the maintainer-local
+  `~/android-tools/env.sh` dependency with explicit Android SDK/NDK environment variables,
+  defaults to the pinned NDK r29 directory, makes the debug keystore path configurable, and
+  prevents Java compilation errors from being swallowed during APK packaging.
+
+Both patches are applied in numeric order and checked by
+`.github/workflows/upstream-patch-check.yml` against the exact primary source revision. A clean
+patch check is not a native compile; Android SDK compilation and device texture validation remain.
 
 ## Clip-distance audit
 
