@@ -34,4 +34,5 @@ jobs:
           test -s .gitignore
           test -s docs/ANDROID_MALI_PORT_PLAN.md
           test -s docs/UPSTREAM_AUDIT.md
+          test -s docs/ANDROID_BUILD_STAGE_MAP.md
           echo "Repository skeleton is present."
