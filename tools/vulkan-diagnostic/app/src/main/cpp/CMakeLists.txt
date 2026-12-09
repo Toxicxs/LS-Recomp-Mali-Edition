@@ -4,6 +4,7 @@ project(vulkan_probe LANGUAGES CXX)
 add_library(vulkan_probe SHARED
     vulkan_probe.cpp
     vulkan_texture_probe.cpp
+    vulkan_shader_sampling_probe.cpp
     bc_decoder_vectors.cpp
 )
 
