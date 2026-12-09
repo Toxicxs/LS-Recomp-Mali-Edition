@@ -81,14 +81,21 @@ Script: `tools/android/build_llvm.sh`
 
 This builds LLVM 19.1.5 for Android and is optional/high-cost. The upstream script estimates about 1.5 GB RAM per build job and about 4 GB during linking. Do not enable this in CI until it is proven necessary and runner memory/time are budgeted.
 
+## Vulkan diagnostic prepared
+
+A separate diagnostic-only Android app now lives in `tools/vulkan-diagnostic/`. It queries device properties, selected Vulkan feature bits, texture-format sampling, and MSAA limits. It does not include game code or request access to game files. Its build workflow is `.github/workflows/mali-vulkan-diagnostic.yml`; it produces a short-lived GitHub Actions artifact for local device testing.
+
+The app has not yet been built or tested on the target phone. Treat the native probe as an initial capability inventory, not a compatibility verdict.
+
 ## Next implementation sequence
 
-1. Finish dependency source/revision/license inventory.
-2. Add a separate Vulkan capability diagnostic for the target phone, without game code or proprietary assets.
-3. Make toolchain setup reproducible and remove the `~/android-tools/env.sh` dependency from CI execution.
-4. Validate Stage B independently before starting Stage C.
-5. Design Mali shader handling before Stage D.
-6. Package only the clean public shell after verifying its contents.
+1. Run the diagnostic workflow and install the APK on the target phone.
+2. Collect the complete report and compare it with the primary renderer's actual Vulkan requirements.
+3. Finish dependency source/revision/license inventory for the external SDK/codegen pieces.
+4. Make toolchain setup reproducible and remove the `~/android-tools/env.sh` dependency from CI execution.
+5. Validate Stage B independently before starting Stage C.
+6. Design Mali shader handling before Stage D.
+7. Package only the clean public shell after verifying its contents.
 
 ## Explicit non-goals
 
