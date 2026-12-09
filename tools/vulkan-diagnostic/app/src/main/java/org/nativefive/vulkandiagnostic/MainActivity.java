@@ -16,6 +16,7 @@ public final class MainActivity extends Activity {
     private String report;
     private String bcReport = "BC decoder test has not been run yet.";
     private String textureReport = "Vulkan texture upload/readback test has not been run yet.";
+    private String samplingReport = "Vulkan shader texture sampling test has not been run yet.";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -66,13 +67,30 @@ public final class MainActivity extends Activity {
         layout.addView(textureContent, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
+        Button runSampling = new Button(this);
+        runSampling.setText("Run Vulkan shader texture sampling test");
+        TextView samplingContent = new TextView(this);
+        samplingContent.setText(samplingReport);
+        samplingContent.setTextSize(14);
+        runSampling.setOnClickListener(view -> {
+            samplingReport = VulkanShaderSamplingProbe.runNative();
+            samplingContent.setText(samplingReport);
+            runSampling.setText(samplingReport.contains("VULKAN SHADER TEXTURE SAMPLING PASSED")
+                    ? "Shader sampling test passed" : "Shader sampling test finished");
+        });
+        layout.addView(runSampling, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        layout.addView(samplingContent, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
         Button copy = new Button(this);
         copy.setText("Copy diagnostic report");
         copy.setOnClickListener(view -> {
             ClipboardManager clipboard =
                     (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
             String combined = report + "\n\nBC DECODER TEST\n" + bcReport
-                    + "\n\nVULKAN TEXTURE TEST\n" + textureReport;
+                    + "\n\nVULKAN TEXTURE TEST\n" + textureReport
+                    + "\n\nVULKAN SHADER SAMPLING TEST\n" + samplingReport;
             clipboard.setPrimaryClip(ClipData.newPlainText("Mali diagnostic", combined));
             copy.setText("Report copied");
         });
