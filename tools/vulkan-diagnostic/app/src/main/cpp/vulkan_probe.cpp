@@ -106,6 +106,16 @@ std::string collect() {
 
     out << "Physical devices found: " << count << "\n\n";
 
+    // Resolve Vulkan 1.1 feature-query entry points dynamically. Android's
+    // Vulkan loader does not expose this as a directly linkable symbol.
+    PFN_vkGetPhysicalDeviceFeatures2 getFeatures2 =
+        reinterpret_cast<PFN_vkGetPhysicalDeviceFeatures2>(
+            vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceFeatures2"));
+    if (getFeatures2 == nullptr) {
+        getFeatures2 = reinterpret_cast<PFN_vkGetPhysicalDeviceFeatures2>(
+            vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceFeatures2KHR"));
+    }
+
     for (uint32_t index = 0; index < count; ++index) {
         VkPhysicalDevice device = devices[index];
 
@@ -143,7 +153,12 @@ std::string collect() {
             }
             features.pNext = chain;
         }
-        vkGetPhysicalDeviceFeatures2(device, &features);
+        if (getFeatures2 != nullptr) {
+            getFeatures2(device, &features);
+        } else {
+            // Keep the base Vulkan 1.0 feature report usable on older loaders.
+            vkGetPhysicalDeviceFeatures(device, &features.features);
+        }
 
         out << "DEVICE " << (index + 1) << "\n";
         out << "Name: " << properties.deviceName << "\n";
