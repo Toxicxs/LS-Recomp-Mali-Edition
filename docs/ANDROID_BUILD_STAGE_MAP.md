@@ -81,11 +81,15 @@ Script: `tools/android/build_llvm.sh`
 
 This builds LLVM 19.1.5 for Android and is optional/high-cost. The upstream script estimates about 1.5 GB RAM per build job and about 4 GB during linking. Do not enable this in CI until it is proven necessary and runner memory/time are budgeted.
 
-## Vulkan diagnostic prepared
+## Vulkan diagnostic and BC decoder validation
 
-A separate diagnostic-only Android app now lives in `tools/vulkan-diagnostic/`. It queries device properties, selected Vulkan feature bits, texture-format sampling, and MSAA limits. It does not include game code or request access to game files. Its build workflow is `.github/workflows/mali-vulkan-diagnostic.yml`; it produces a short-lived GitHub Actions artifact for local device testing.
+A separate diagnostic-only Android app lives in `tools/vulkan-diagnostic/`. It queries device properties, selected Vulkan feature bits, texture-format sampling, and MSAA limits. It does not include game code or request access to game files. Its build workflow is `.github/workflows/mali-vulkan-diagnostic.yml`; it produces a short-lived GitHub Actions artifact for local device testing.
 
-The diagnostic APK built successfully and was run on the target Moto G35 5G. The collected report is recorded in [MALI_G57_DEVICE_REPORT.md](MALI_G57_DEVICE_REPORT.md). It confirms Vulkan 1.3.278, buffer device address, descriptor indexing, and shaderInt64; BC compression and clipDistance are unavailable. A downstream patch enables the upstream BC1-BC5 CPU decoder on Android. It passed patch validation and was included in the successful Android ARM64 shell-library compilation in workflow run `48344240931`. Runtime output correctness and performance on the Mali-G57 remain untested.
+The diagnostic APK built successfully and was run on the target Moto G35 5G. The collected report is recorded in [MALI_G57_DEVICE_REPORT.md](MALI_G57_DEVICE_REPORT.md). It confirms Vulkan 1.3.278, buffer device address, descriptor indexing, and shaderInt64; BC compression and clipDistance are unavailable.
+
+The Android BC1-BC5 CPU fallback patch was included in the successful Android ARM64 shell-library compilation in workflow run `48344240931`. A focused test was then added in `scripts/test-bc-decoder.py`. It extracts the actual BC decoder functions from the pinned upstream `textures.cpp`, compiles them in an isolated native harness, and checks known output vectors for BC1, BC2, BC3, BC4 (both interpolation modes), and BC5. All eight vectors passed in workflow run `48364942516`.
+
+**Remaining limitation:** these are host-side decoder correctness vectors. They do not yet prove the ARM64 runtime output, integration with the full texture upload path, visual quality, or performance on the Mali-G57. A device-side render/readback test is still required.
 
 ## Next implementation sequence
 
@@ -97,8 +101,10 @@ The diagnostic APK built successfully and was run on the target Moto G35 5G. The
 6. [x] Prepare the portable Android environment patch; CI verifies both downstream patches, all three upstream dependency patches, and shell syntax.
 7. [x] Run the pinned source-preparation script in a clean Linux workspace and restore the pinned host-side codegen tool (workflow run `48344240931`).
 8. [x] Restore the verified Android SDK, configure Android ARM64, and compile the clean shell libraries (workflow run `48344240931`).
-9. [ ] Design and test the Mali-specific shader pipeline before shader preparation.
-10. [ ] Package only the clean public shell after verifying its contents.
+9. [x] Add focused output-vector tests for the exact upstream BC1-BC5 decoder functions (workflow run `48364942516`).
+10. [ ] Run an ARM64/device-side decoder integration and visual test on the Mali-G57.
+11. [ ] Design and test the Mali-specific shader pipeline before shader preparation.
+12. [ ] Package only the clean public shell after verifying its contents.
 
 ## Explicit non-goals
 
