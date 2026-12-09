@@ -34,4 +34,4 @@ All upstream authors retain credit for their original work. Any incorporated cod
 
 ## Current status
 
-The repository contains its project plan, initial upstream audit, Android build-stage map, and a lightweight structure check. Android compilation and Mali device compatibility have not yet been validated.
+The repository contains its project plan, initial upstream audit, Android build-stage map, and a lightweight structure check. The Android ARM64 public shell and its native libraries now compile successfully in GitHub Actions. The BC1-BC5 fallback was included in that compilation; decoded texture correctness and Mali-G57 runtime compatibility are still unverified.
