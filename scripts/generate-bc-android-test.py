@@ -125,5 +125,37 @@ Java_org_nativefive_vulkandiagnostic_BcDecoderProbe_runNative(JNIEnv* env, jclas
   return env->NewStringUTF(result.c_str());
 }
 """
+
+harness += r"""
+extern "C" void DecodeBCBlockToRGBA(uint32_t format, const uint8_t* src, uint8_t* rgba) {
+  Convert c;
+  switch (format) {
+    case 1: c = Convert::kBC1; break;
+    case 2: c = Convert::kBC2; break;
+    case 3: c = Convert::kBC3; break;
+    case 4: c = Convert::kBC4; break;
+    case 5: c = Convert::kBC5; break;
+    default: std::memset(rgba, 0, 64); return;
+  }
+  uint8_t decoded[64] = {};
+  DecodeBCRow(c, src, decoded, 1);
+  for (int i = 0; i < 16; ++i) {
+    if (format == 4) {
+      rgba[i * 4 + 0] = decoded[i];
+      rgba[i * 4 + 1] = decoded[i];
+      rgba[i * 4 + 2] = decoded[i];
+      rgba[i * 4 + 3] = 255;
+    } else if (format == 5) {
+      rgba[i * 4 + 0] = decoded[i * 2 + 0];
+      rgba[i * 4 + 1] = decoded[i * 2 + 1];
+      rgba[i * 4 + 2] = 0;
+      rgba[i * 4 + 3] = 255;
+    } else {
+      std::memcpy(rgba + i * 4, decoded + i * 4, 4);
+    }
+  }
+}
+"""
+
 Path(sys.argv[2]).write_text(harness.replace("DECODER_BLOCK", decoder), encoding="utf-8")
 print("Generated Android JNI test using the exact upstream decoder functions.")
