@@ -54,6 +54,11 @@ jobs:
       - name: Install Android NDK and build tools
         uses: android-actions/setup-android@v3
 
+      - name: Install host build utilities
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build
+
       - name: Install pinned Android NDK and CMake
         shell: bash
         run: |
@@ -66,11 +71,6 @@ jobs:
           cmake --version
           ninja --version
           java -version
-
-      - name: Install host build utilities
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ninja-build
 
       - name: Verify host code generator artifact
         shell: bash
