@@ -125,7 +125,8 @@ public final class MainActivity extends Activity {
             String combined = report + "\n\nBC DECODER TEST\n" + bcReport
                     + "\n\nVULKAN TEXTURE TEST\n" + textureReport
                     + "\n\nVULKAN SHADER SAMPLING TEST\n" + samplingReport
-                    + "\n\nBC CPU DECODE TO GPU TEST\n" + bcUploadReport;
+                    + "\n\nBC CPU DECODE TO GPU TEST\n" + bcUploadReport
+                    + "\n\nBC4/BC5 NATIVE FORMAT TEST\n" + bcNativeFormatsReport;
             clipboard.setPrimaryClip(ClipData.newPlainText("Mali diagnostic", combined));
             copy.setText("Report copied");
         });
