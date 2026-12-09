@@ -6,6 +6,7 @@ add_library(vulkan_probe SHARED
     vulkan_texture_probe.cpp
     vulkan_shader_sampling_probe.cpp
     vulkan_bc_upload_probe.cpp
+    vulkan_bc_native_formats_probe.cpp
     bc_decoder_vectors.cpp
 )
 
