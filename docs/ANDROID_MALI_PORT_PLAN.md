@@ -71,7 +71,7 @@ Mali-G57 compatibility is a development target, not a confirmed result. Do not a
 
 ## Build workflow policy
 
-The current GitHub Actions workflow is a lightweight repository-structure check only. It is not an Android build workflow. Keep expensive compilation disabled until the source audit and staged build plan are complete.
+The repository has a lightweight structure check and a separate diagnostic-only Android APK workflow. The diagnostic APK has successfully built and run on the target phone. Neither workflow builds or packages game-specific code. Keep expensive compilation disabled until dependency and renderer compatibility audits are complete.
 
 Future workflows should use independent jobs or scripts for dependency setup, host tools, Android native compilation, shader processing, packaging, and artifact verification. Cache only reproducible toolchain/dependency data; never cache or upload proprietary game data.
 
@@ -83,6 +83,6 @@ Future workflows should use independent jobs or scripts for dependency setup, ho
 - [ ] Audit and pin upstream source revisions.
 - [ ] Confirm licenses and dependency compatibility.
 - [ ] Establish a clean Android build baseline.
-- [ ] Inspect target-device Vulkan capabilities.
+- [x] Inspect target-device Vulkan capabilities (see [MALI_G57_DEVICE_REPORT.md](MALI_G57_DEVICE_REPORT.md)).
 - [ ] Implement and test Mali-specific adaptations.
 - [ ] Produce and validate a permitted APK artifact.
