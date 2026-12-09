@@ -11,7 +11,7 @@ The initial device target is a phone using a Unisoc T760 platform and Mali-G57 M
 - Adapt only components that are technically compatible and properly licensed.
 - Keep Android build stages separate and verify each stage before running expensive compilation jobs.
 
-See the [Android ARM64 / Mali port plan](docs/ANDROID_MALI_PORT_PLAN.md), [upstream audit](docs/UPSTREAM_AUDIT.md), and [Android build-stage map](docs/ANDROID_BUILD_STAGE_MAP.md) for the roadmap, reviewed upstream revisions, and current technical blockers. A standalone [Mali Vulkan Diagnostic](tools/vulkan-diagnostic/README.md) is being prepared to collect capability information from the target phone before any game build.
+See the [Android ARM64 / Mali port plan](docs/ANDROID_MALI_PORT_PLAN.md), [upstream audit](docs/UPSTREAM_AUDIT.md), and [Android build-stage map](docs/ANDROID_BUILD_STAGE_MAP.md) for the roadmap, reviewed upstream revisions, and current technical blockers. A standalone [Mali Vulkan Diagnostic](tools/vulkan-diagnostic/README.md) collects capability information from the target phone before any game build.
 
 ## Upstream projects and acknowledgements
 
@@ -34,4 +34,4 @@ All upstream authors retain credit for their original work. Any incorporated cod
 
 ## Current status
 
-The repository contains its project plan, initial upstream audit, Android build-stage map, and a lightweight structure check. The Android ARM64 public shell and its native libraries now compile successfully in GitHub Actions. The BC1-BC5 fallback was included in that compilation; decoded texture correctness and Mali-G57 runtime compatibility are still unverified.
+The repository contains its project plan, upstream audit, Android build-stage map, and automated validation. The Android ARM64 public shell and its native libraries compile successfully in GitHub Actions. The BC1-BC5 fallback was included in that compilation, and eight host-side output vectors against the exact pinned-upstream decoder implementation now pass. End-to-end Android texture upload, Mali-G57 rendering, visual quality, and performance remain unverified.
