@@ -15,6 +15,7 @@ import android.widget.TextView;
 public final class MainActivity extends Activity {
     private String report;
     private String bcReport = "BC decoder test has not been run yet.";
+    private String textureReport = "Vulkan texture upload/readback test has not been run yet.";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -49,12 +50,29 @@ public final class MainActivity extends Activity {
         layout.addView(bcContent, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
+        Button runTexture = new Button(this);
+        runTexture.setText("Run Vulkan RGBA upload/readback test");
+        TextView textureContent = new TextView(this);
+        textureContent.setText(textureReport);
+        textureContent.setTextSize(14);
+        runTexture.setOnClickListener(view -> {
+            textureReport = VulkanTextureProbe.runNative();
+            textureContent.setText(textureReport);
+            runTexture.setText(textureReport.contains("VULKAN RGBA UPLOAD/READBACK PASSED")
+                    ? "Vulkan texture test passed" : "Vulkan texture test finished");
+        });
+        layout.addView(runTexture, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        layout.addView(textureContent, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
         Button copy = new Button(this);
         copy.setText("Copy diagnostic report");
         copy.setOnClickListener(view -> {
             ClipboardManager clipboard =
                     (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-            String combined = report + "\n\nBC DECODER TEST\n" + bcReport;
+            String combined = report + "\n\nBC DECODER TEST\n" + bcReport
+                    + "\n\nVULKAN TEXTURE TEST\n" + textureReport;
             clipboard.setPrimaryClip(ClipData.newPlainText("Mali diagnostic", combined));
             copy.setText("Report copied");
         });
