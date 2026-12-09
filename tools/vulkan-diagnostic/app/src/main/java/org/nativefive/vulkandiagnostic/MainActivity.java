@@ -18,6 +18,7 @@ public final class MainActivity extends Activity {
     private String textureReport = "Vulkan texture upload/readback test has not been run yet.";
     private String samplingReport = "Vulkan shader texture sampling test has not been run yet.";
     private String bcUploadReport = "BC1–BC5 CPU decode to Vulkan GPU sampling test has not been run yet.";
+    private String bcNativeFormatsReport = "BC4 R8_UNORM / BC5 R8G8_UNORM GPU sampling test has not been run yet.";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -98,6 +99,22 @@ public final class MainActivity extends Activity {
         layout.addView(runBcUpload, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         layout.addView(bcUploadContent, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        Button runNativeFormats = new Button(this);
+        runNativeFormats.setText("Run BC4 R8 / BC5 RG8 GPU sampling test");
+        TextView nativeFormatsContent = new TextView(this);
+        nativeFormatsContent.setText(bcNativeFormatsReport);
+        nativeFormatsContent.setTextSize(14);
+        runNativeFormats.setOnClickListener(view -> {
+            bcNativeFormatsReport = VulkanBcNativeFormatsProbe.runNative();
+            nativeFormatsContent.setText(bcNativeFormatsReport);
+            runNativeFormats.setText(bcNativeFormatsReport.contains("BC4 R8_UNORM + BC5 R8G8_UNORM GPU SAMPLING PASSED")
+                    ? "BC4 / BC5 native-format test passed" : "BC4 / BC5 native-format test finished");
+        });
+        layout.addView(runNativeFormats, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        layout.addView(nativeFormatsContent, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         Button copy = new Button(this);
