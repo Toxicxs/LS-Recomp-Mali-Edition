@@ -11,13 +11,12 @@ host formats. It is a compatibility fallback, not an ASTC transcoder.
 
 ---
  gtav/src/native/textures.cpp | 6 +++---
- 1 file changed, 3 insertions(+), 3 deletions(-)
+ 1 file changed, 4 insertions(+), 4 deletions(-)
 
 diff --git a/gtav/src/native/textures.cpp b/gtav/src/native/textures.cpp
-index 0000000000..0000000000 100644
 --- a/gtav/src/native/textures.cpp
 +++ b/gtav/src/native/textures.cpp
-@@ -27,12 +27,12 @@ using plume::RenderSwizzle;
+@@ -28,13 +28,13 @@ using plume::RenderSwizzle;
  enum class Convert { kNone, k565, k1555, k4444, k2_10_10_10, kBC1, kBC2, kBC3, kBC4, kBC5 };
  
 -// Apple's phone GPUs have no BC (DXT) formats: on iOS block-compressed textures are decoded on the
