@@ -84,8 +84,9 @@ Future workflows should use independent jobs or scripts for dependency setup, ho
 - [x] Record direct dependency revisions and observed licenses in [ANDROID_DEPENDENCY_PINS.md](ANDROID_DEPENDENCY_PINS.md).
 - [x] Verify the Android BC fallback patch against the pinned upstream source (patch-check workflow passed).
 - [x] Review Plume Vulkan feature negotiation: no explicit clipDistance dependency found; descriptor indexing and buffer device address are optional and present on the target.
-- [ ] Compile the patched renderer and validate BC texture conversion on the device.
-- [ ] Establish a clean Android build baseline.
+- [x] Compile the Android ARM64 shell libraries with the BC fallback patch enabled (workflow run `48344240931`).
+- [ ] Add focused BC1-BC5 decoder correctness tests and validate decoded output on the Mali-G57 device.
+- [x] Establish a clean Android ARM64 public-shell build baseline (not a full game build).
 - [x] Inspect target-device Vulkan capabilities (see [MALI_G57_DEVICE_REPORT.md](MALI_G57_DEVICE_REPORT.md)).
 - [ ] Implement and test Mali-specific adaptations (BC CPU fallback patch prepared; not yet compiled or device-validated).
 - [ ] Produce and validate a permitted APK artifact.
