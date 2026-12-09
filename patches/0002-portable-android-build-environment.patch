@@ -1,0 +1,83 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+Subject: [PATCH] Android: make build scripts portable and fail on Java errors
+
+Replace the maintainer-local ~/android-tools/env.sh dependency with a
+repository-local environment helper that uses explicit Android SDK/NDK
+environment variables and the pinned NDK r29 directory.
+
+Also make APK packaging fail when javac fails, support a configurable debug
+keystore path, and use strict shell handling for optional arguments.
+
+---
+diff --git a/tools/android/env.sh b/tools/android/env.sh
+new file mode 100644
+--- /dev/null
++++ b/tools/android/env.sh
+@@ -0,0 +1,13 @@
++#!/usr/bin/env bash
++# Shared Android SDK/NDK environment for the Android build scripts.
++: "${ANDROID_HOME:=${ANDROID_SDK_ROOT:-}}"
++: "${ANDROID_HOME:?Set ANDROID_HOME or ANDROID_SDK_ROOT to the Android SDK directory}"
++: "${ANDROID_SDK_ROOT:=$ANDROID_HOME}"
++: "${ANDROID_NDK_HOME:=$ANDROID_HOME/ndk/29.0.14206865}"
++export ANDROID_HOME ANDROID_SDK_ROOT ANDROID_NDK_HOME
++if [[ ! -d "$ANDROID_NDK_HOME" ]]; then
++  printf 'Android NDK not found: %s\n' "$ANDROID_NDK_HOME" >&2
++  return 1
++fi
++
+diff --git a/tools/android/build_sdk.sh b/tools/android/build_sdk.sh
+--- a/tools/android/build_sdk.sh
++++ b/tools/android/build_sdk.sh
+@@ -4,2 +4,2 @@
+ set -e
+-source ~/android-tools/env.sh
++source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/env.sh"
+ ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+diff --git a/tools/android/build_game.sh b/tools/android/build_game.sh
+--- a/tools/android/build_game.sh
++++ b/tools/android/build_game.sh
+@@ -4,2 +4,2 @@
+ set -e
+-source ~/android-tools/env.sh
++source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/env.sh"
+ ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+diff --git a/tools/android/build_apk.sh b/tools/android/build_apk.sh
+--- a/tools/android/build_apk.sh
++++ b/tools/android/build_apk.sh
+@@ -8,2 +8,2 @@
+-set -e
+-source ~/android-tools/env.sh
++set -euo pipefail
++source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/env.sh"
+ ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+@@ -15,7 +15,7 @@
+ BT=$ANDROID_HOME/build-tools/36.0.0
+ JAR=$ANDROID_HOME/platforms/android-36/android.jar
+ NDK_LIBCXX=$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so
+-KEY=$HOME/android-tools/debug.keystore
++KEY=${ANDROID_DEBUG_KEYSTORE:-$HOME/.android/debug.keystore}
+ 
+ mkdir -p "$OUT"
+ cd "$OUT"
+@@ -23,7 +23,7 @@
+ rm -rf classes stage && mkdir -p classes stage/lib/arm64-v8a
+ 
+-javac --release 17 -nowarn -classpath "$JAR" -d classes \
+-  $(find "$SDL_JAVA" "$APP/java" -name '*.java') 2>&1 | grep -v "^Note:" || true
++javac --release 17 -nowarn -classpath "$JAR" -d classes \
++  $(find "$SDL_JAVA" "$APP/java" -name '*.java') 2>&1 | sed '/^Note:/d'
+ "$BT/d8" --release --min-api 30 --lib "$JAR" --output stage $(find classes -name '*.class')
+@@ -44,7 +44,8 @@
+ "$BT/zipalign" -f -P 16 4 unaligned.apk aligned.apk
++mkdir -p "$(dirname "$KEY")"
+ if [ ! -f "$KEY" ]; then
+   keytool -genkeypair -keystore "$KEY" -storepass android -keypass android -alias androiddebugkey \
+     -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null
+@@ -51,5 +52,5 @@
+ rm -f unaligned.apk aligned.apk base.apk
+ ls -la $NAME.apk
+-if [ "$1" = install ]; then
++if [ "${1:-}" = install ]; then
+   adb install -r $NAME.apk
+ fi
