@@ -1,0 +1,30 @@
+# Android / Gradle
+.gradle/
+**/build/
+local.properties
+*.apk
+*.aab
+
+# Native build outputs
+cmake-build-*/
+out/
+build/
+CMakeFiles/
+CMakeCache.txt
+compile_commands.json
+*.o
+*.a
+*.so
+*.dylib
+*.dll
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS and temporary files
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
