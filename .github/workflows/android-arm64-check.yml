@@ -1,0 +1,14 @@
+name: Android ARM64 Workflow Check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Confirm workflow recognition
+        run: echo "GitHub Actions recognized this workflow."
