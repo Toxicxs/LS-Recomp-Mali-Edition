@@ -1,10 +1,11 @@
-name: Mali Vulkan Diagnostic
+name: Mali Vulkan and BC Decoder Diagnostic
 
 on:
   workflow_dispatch:
   push:
     paths:
       - "tools/vulkan-diagnostic/**"
+      - "scripts/generate-bc-android-test.py"
       - ".github/workflows/mali-vulkan-diagnostic.yml"
 
 permissions:
@@ -16,9 +17,9 @@ concurrency:
 
 jobs:
   build-diagnostic-apk:
-    name: Build diagnostic APK
+    name: Build Android ARM64 Mali diagnostic APK
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
@@ -42,19 +43,43 @@ jobs:
             "ndk;27.2.12479018" \
             "cmake;3.22.1"
 
+      - name: Check out pinned upstream decoder source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --filter=blob:none https://github.com/andrewnakas/gtav-recomp.git "$RUNNER_TEMP/gtav-recomp"
+          git -C "$RUNNER_TEMP/gtav-recomp" checkout --detach 2a76184f563e4b604a88bea8eeed1334e77f3220
+
+      - name: Generate ARM64 test from production decoder functions
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/generate-bc-android-test.py \
+            "$RUNNER_TEMP/gtav-recomp/gtav/src/native/textures.cpp" \
+            tools/vulkan-diagnostic/app/src/main/cpp/bc_decoder_vectors.cpp
+          test -s tools/vulkan-diagnostic/app/src/main/cpp/bc_decoder_vectors.cpp
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
 
-      - name: Build debug APK
+      - name: Build ARM64 diagnostic APK
         working-directory: tools/vulkan-diagnostic
         run: gradle --no-daemon --stacktrace :app:assembleDebug
+
+      - name: Verify APK ABI and native test entry point
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="tools/vulkan-diagnostic/app/build/outputs/apk/debug/app-debug.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "native-code: 'arm64-v8a'"
+          unzip -l "$APK" | grep -F "lib/arm64-v8a/libvulkan_probe.so"
 
       - name: Upload diagnostic APK
         uses: actions/upload-artifact@v4
         with:
-          name: Mali-Vulkan-Diagnostic
+          name: Mali-ARM64-BC-Decoder-Diagnostic
           path: tools/vulkan-diagnostic/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
