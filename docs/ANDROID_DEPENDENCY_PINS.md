@@ -58,9 +58,7 @@ Run `bash scripts/prepare-android-sources.sh` from this repository to create a s
   defaults to the pinned NDK r29 directory, makes the debug keystore path configurable, and
   prevents Java compilation errors from being swallowed during APK packaging.
 
-Both patches are applied in numeric order and checked by
-`.github/workflows/upstream-patch-check.yml` against the exact primary source revision. A clean
-patch check is not a native compile; Android SDK compilation and device texture validation remain.
+Both downstream patches are applied in numeric order. The CI workflow also checks that the three upstream-maintained dependency patches apply to their exact SDK, Plume, and XenosRecomp revisions. The full patch-validation workflow passed on 2026-12-09. A clean patch check is not a native compile; Android SDK compilation and device texture validation remain.
 
 ## Clip-distance audit
 
