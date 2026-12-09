@@ -1,12 +1,6 @@
 name: Android ARM64 SDK Build
-run-name: Android ARM64 SDK Build
 
 on:
-  push:
-    paths:
-      - ".github/workflows/android-arm64-sdk-build.yml"
-      - "scripts/prepare-android-sources.sh"
-      - "patches/**"
   workflow_dispatch:
     inputs:
       host_codegen_run_id:
