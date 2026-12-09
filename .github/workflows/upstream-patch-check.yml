@@ -31,6 +31,20 @@ jobs:
           git clone --filter=blob:none https://github.com/andrewnakas/gtav-recomp.git "$RUNNER_TEMP/gtav-recomp"
           git -C "$RUNNER_TEMP/gtav-recomp" checkout --detach 2a76184f563e4b604a88bea8eeed1334e77f3220
 
+      - name: Check pinned dependency patches
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --filter=blob:none https://github.com/rexglue/rexglue-sdk.git "$RUNNER_TEMP/rexglue-sdk"
+          git -C "$RUNNER_TEMP/rexglue-sdk" checkout --detach f5337cdc947ff6d4c4196737e2c807a48f2a1fc2
+          git -C "$RUNNER_TEMP/rexglue-sdk" apply --check "$RUNNER_TEMP/gtav-recomp/rexglue-sdk-gtav-linux.patch"
+          git clone --filter=blob:none https://github.com/renderbag/plume.git "$RUNNER_TEMP/plume"
+          git -C "$RUNNER_TEMP/plume" checkout --detach 0ce184b19270e49236afbb74052a6b267494b86b
+          git -C "$RUNNER_TEMP/plume" apply --check "$RUNNER_TEMP/gtav-recomp/plume-gtav.patch"
+          git clone --filter=blob:none https://github.com/hedge-dev/XenosRecomp.git "$RUNNER_TEMP/XenosRecomp"
+          git -C "$RUNNER_TEMP/XenosRecomp" checkout --detach 990d03b28a27b50277ee5d8d942e1c5f873869d1
+          git -C "$RUNNER_TEMP/XenosRecomp" apply --check "$RUNNER_TEMP/gtav-recomp/xenosrecomp-gtav.patch"
+
       - name: Check and apply Android BC fallback
         shell: bash
         run: |
