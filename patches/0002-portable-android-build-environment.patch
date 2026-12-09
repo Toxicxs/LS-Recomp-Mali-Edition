@@ -60,7 +60,7 @@ diff --git a/tools/android/build_apk.sh b/tools/android/build_apk.sh
  
  mkdir -p "$OUT"
  cd "$OUT"
-@@ -23,7 +23,7 @@
+@@ -22,5 +22,5 @@
  rm -rf classes stage && mkdir -p classes stage/lib/arm64-v8a
  
 -javac --release 17 -nowarn -classpath "$JAR" -d classes \
@@ -68,13 +68,13 @@ diff --git a/tools/android/build_apk.sh b/tools/android/build_apk.sh
 +javac --release 17 -nowarn -classpath "$JAR" -d classes \
 +  $(find "$SDL_JAVA" "$APP/java" -name '*.java') 2>&1 | sed '/^Note:/d'
  "$BT/d8" --release --min-api 30 --lib "$JAR" --output stage $(find classes -name '*.class')
-@@ -44,7 +44,8 @@
+@@ -42,4 +42,5 @@
  "$BT/zipalign" -f -P 16 4 unaligned.apk aligned.apk
 +mkdir -p "$(dirname "$KEY")"
  if [ ! -f "$KEY" ]; then
    keytool -genkeypair -keystore "$KEY" -storepass android -keypass android -alias androiddebugkey \
      -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null
-@@ -51,5 +52,5 @@
+@@ -49,3 +50,3 @@
  rm -f unaligned.apk aligned.apk base.apk
  ls -la $NAME.apk
 -if [ "$1" = install ]; then
