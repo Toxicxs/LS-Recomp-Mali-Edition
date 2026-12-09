@@ -78,10 +78,13 @@ jobs:
         run: |
           set -euo pipefail
           SDK="$RUNNER_TEMP/native-five-build/gtav-recomp/rexglue-sdk"
-          install -D "$RUNNER_TEMP/host-codegen/rexglue" "$SDK/out/linux-amd64/rexglue"
+          mkdir -p "$SDK/out/linux-amd64"
+          cp -a "$RUNNER_TEMP/host-codegen/." "$SDK/out/linux-amd64/"
+          test -x "$SDK/out/linux-amd64/rexglue"
+          test -f "$SDK/out/linux-amd64/librexruntime.so"
           chmod +x "$SDK/out/linux-amd64/rexglue"
           file "$SDK/out/linux-amd64/rexglue"
-          "$SDK/out/linux-amd64/rexglue" --help
+          LD_LIBRARY_PATH="$SDK/out/linux-amd64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" "$SDK/out/linux-amd64/rexglue" --help
 
       - name: Stage 1 - Configure, build, and install Android ARM64 SDK
         shell: bash
