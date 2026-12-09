@@ -1,0 +1,187 @@
+name: Android ARM64 Public Shell Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      sdk_run_id:
+        description: "Successful Android ARM64 SDK Build run ID"
+        required: true
+        type: string
+        default: "48336587395"
+      host_codegen_run_id:
+        description: "Successful Host Codegen Build run ID"
+        required: true
+        type: string
+        default: "48327939939"
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: android-arm64-public-shell-build
+  cancel-in-progress: false
+
+jobs:
+  build-android-shell:
+    name: Build verified Android ARM64 public shell
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: "2"
+      JOBS: "2"
+    steps:
+      - name: Check out downstream project
+        uses: actions/checkout@v4
+
+      - name: Prepare pinned public source trees
+        shell: bash
+        env:
+          NATIVE_FIVE_WORKSPACE: ${{ runner.temp }}/native-five-build
+        run: |
+          set -euo pipefail
+          bash scripts/prepare-android-sources.sh
+
+      - name: Download verified host code generator
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-host-codegen
+          path: ${{ runner.temp }}/host-codegen
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.host_codegen_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download verified Android ARM64 SDK
+        uses: actions/download-artifact@v4
+        with:
+          name: android-arm64-sdk-runtime
+          path: ${{ runner.temp }}/android-sdk
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.sdk_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install Java and Android SDK tools
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android SDK, NDK, and CMake
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools"
+
+      - name: Install pinned Android build packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y ninja-build rsync unzip
+          sdkmanager --install "platforms;android-36" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;3.31.6"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
+          test -f "$ANDROID_HOME/platforms/android-36/android.jar"
+          test -x "$ANDROID_HOME/build-tools/36.0.0/aapt2"
+          test -f "$ANDROID_HOME/ndk/29.0.14206865/build/cmake/android.toolchain.cmake"
+          cmake --version
+          ninja --version
+          java -version
+
+      - name: Stage 1 - Restore verified SDK and host tools
+        shell: bash
+        env:
+          NATIVE_FIVE_WORKSPACE: ${{ runner.temp }}/native-five-build
+          LD_LIBRARY_PATH: ${{ runner.temp }}/native-five-build/gtav-recomp/rexglue-sdk/out/linux-amd64
+        run: |
+          set -euo pipefail
+          SDK="$RUNNER_TEMP/native-five-build/gtav-recomp/rexglue-sdk"
+          mkdir -p "$SDK/out/install/android-arm64" "$SDK/out/linux-amd64/bin"
+          cp -a "$RUNNER_TEMP/android-sdk/." "$SDK/out/install/android-arm64/"
+          cp -a "$RUNNER_TEMP/host-codegen/." "$SDK/out/linux-amd64/"
+          test -x "$SDK/out/linux-amd64/rexglue" || chmod +x "$SDK/out/linux-amd64/rexglue"
+          test -f "$SDK/out/linux-amd64/librexruntime.so"
+          cp "$SDK/out/linux-amd64/rexglue" "$SDK/out/linux-amd64/bin/rexglue"
+          chmod +x "$SDK/out/linux-amd64/bin/rexglue"
+          test -f "$SDK/out/install/android-arm64/lib/librexruntime.so"
+          test -f "$SDK/out/install/android-arm64/lib/librexgpu-xenos.so"
+          LD_LIBRARY_PATH="$SDK/out/linux-amd64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" "$SDK/out/linux-amd64/rexglue" --help
+
+      - name: Stage 2 - Configure Android ARM64 release shell
+        shell: bash
+        env:
+          LD_LIBRARY_PATH: ${{ runner.temp }}/native-five-build/gtav-recomp/rexglue-sdk/out/linux-amd64
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/native-five-build/gtav-recomp"
+          SDK="$ROOT/rexglue-sdk"
+          cmake -S "$ROOT/gtav" -B "$ROOT/build/android-dll" -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-30 \
+            -DANDROID_STL=c++_shared \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_FIND_ROOT_PATH="$SDK/out/install/android-arm64" \
+            -Drexglue_DIR="$SDK/out/install/android-arm64/lib/cmake/rexglue" \
+            -DSDL3_DIR="$SDK/out/install/android-arm64/lib/cmake/SDL3" \
+            -DCMAKE_FIND_PACKAGE_NO_PACKAGE_REGISTRY=ON \
+            -DGTAV_GAME_DLL=ON
+
+      - name: Stage 3 - Build Android ARM64 shell libraries
+        shell: bash
+        env:
+          LD_LIBRARY_PATH: ${{ runner.temp }}/native-five-build/gtav-recomp/rexglue-sdk/out/linux-amd64
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/native-five-build/gtav-recomp"
+          cmake --build "$ROOT/build/android-dll" --target gtav gtav_main_shim gtav_setup -j2
+          test -s "$ROOT/build/android-dll/libgtav_fast.so"
+          test -s "$ROOT/build/android-dll/libmain.so"
+          test -s "$ROOT/build/android-dll/libgtav_setup.so"
+
+      - name: Stage 4 - Verify shell contains no generated game functions
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/native-five-build/gtav-recomp"
+          NM="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm"
+          READELF="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+          "$READELF" -d "$ROOT/build/android-dll/libgtav_fast.so" | grep -q "librexruntime.so"
+          COUNT=$("$NM" -D --defined-only "$ROOT/build/android-dll/libgtav_fast.so" | grep -c -E " __imp__sub_[0-9A-F]{8}$" || true)
+          test "$COUNT" -eq 0
+          echo "Verified: release shell defines no generated game functions."
+
+      - name: Stage 5 - Package clean Android shell APK
+        shell: bash
+        env:
+          LD_LIBRARY_PATH: ${{ runner.temp }}/native-five-build/gtav-recomp/rexglue-sdk/out/linux-amd64
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/native-five-build/gtav-recomp"
+          OUT="$RUNNER_TEMP/android-public-shell"
+          bash "$ROOT/tools/android/make_shell.sh" "$OUT"
+          test -s "$OUT/GTAV.apk"
+          test -s "$OUT/link/libgtav_fast.so"
+          test -s "$OUT/link/librexruntime.so"
+          test -s "$OUT/interface/gtav_hooks.h"
+          test -s "$OUT/interface/gtav_game.exports"
+
+      - name: Stage 6 - Verify APK contents
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$RUNNER_TEMP/android-public-shell/GTAV.apk"
+          unzip -l "$APK"
+          if unzip -l "$APK" | grep -q "libgtav_game.so"; then
+            echo "Unexpected generated game library in public shell APK." >&2
+            exit 1
+          fi
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$APK"
+          echo "Clean public shell APK verified; it does not contain a generated game library."
+
+      - name: Stage 7 - Upload verified public shell
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-arm64-public-shell
+          path: ${{ runner.temp }}/android-public-shell/
+          if-no-files-found: error
+          retention-days: 3
