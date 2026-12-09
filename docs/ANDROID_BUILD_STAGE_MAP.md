@@ -83,13 +83,15 @@ This builds LLVM 19.1.5 for Android and is optional/high-cost. The upstream scri
 
 ## Vulkan diagnostic and BC decoder validation
 
-A separate diagnostic-only Android app lives in `tools/vulkan-diagnostic/`. It queries device properties, selected Vulkan feature bits, texture-format sampling, and MSAA limits. It does not include game code or request access to game files. Its build workflow is `.github/workflows/mali-vulkan-diagnostic.yml`; it produces a short-lived GitHub Actions artifact for local device testing.
+A separate diagnostic-only Android app lives in `tools/vulkan-diagnostic/`. It queries device properties, selected Vulkan feature bits, texture-format sampling, and MSAA limits. It does not include game code or request access to game files.
 
-The diagnostic APK built successfully and was run on the target Moto G35 5G. The collected report is recorded in [MALI_G57_DEVICE_REPORT.md](MALI_G57_DEVICE_REPORT.md). It confirms Vulkan 1.3.278, buffer device address, descriptor indexing, and shaderInt64; BC compression and clipDistance are unavailable.
+The original diagnostic APK was run on the target Moto G35 5G. The collected report is recorded in [MALI_G57_DEVICE_REPORT.md](MALI_G57_DEVICE_REPORT.md). It confirms Vulkan 1.3.278, buffer device address, descriptor indexing, and shaderInt64; BC compression and clipDistance are unavailable.
 
-The Android BC1-BC5 CPU fallback patch was included in the successful Android ARM64 shell-library compilation in workflow run `48344240931`. A focused test was then added in `scripts/test-bc-decoder.py`. It extracts the actual BC decoder functions from the pinned upstream `textures.cpp`, compiles them in an isolated native harness, and checks known output vectors for BC1, BC2, BC3, BC4 (both interpolation modes), and BC5. All eight vectors passed in workflow run `48364942516`.
+The Android BC1-BC5 CPU fallback patch was included in the successful Android ARM64 shell-library compilation in workflow run `48344240931`. Host-side tests in `scripts/test-bc-decoder.py` extract the actual BC decoder functions from the pinned upstream `textures.cpp` and check known output vectors for BC1, BC2, BC3, BC4 (both interpolation modes), and BC5. All eight vectors passed in workflow run `48364942516`.
 
-**Remaining limitation:** these are host-side decoder correctness vectors. They do not yet prove the ARM64 runtime output, integration with the full texture upload path, visual quality, or performance on the Mali-G57. A device-side render/readback test is still required.
+A second diagnostic build now compiles those same pinned-upstream decoder functions for Android `arm64-v8a` and exposes a **Run BC1–BC5 ARM64 tests** button. Workflow run `48365615597` built and verified the APK and uploaded artifact `Mali-ARM64-BC-Decoder-Diagnostic` (artifact ID `16313947842`, expires 2026-12-16). This verifies ARM64 compilation and packaging, not yet execution on the user's phone.
+
+**Remaining limitation:** even after the on-device vector test passes, end-to-end texture upload, Vulkan sampling, visual quality, and performance on the Mali-G57 remain untested. A rendered texture/readback test is still required.
 
 ## Next implementation sequence
 
@@ -102,9 +104,11 @@ The Android BC1-BC5 CPU fallback patch was included in the successful Android AR
 7. [x] Run the pinned source-preparation script in a clean Linux workspace and restore the pinned host-side codegen tool (workflow run `48344240931`).
 8. [x] Restore the verified Android SDK, configure Android ARM64, and compile the clean shell libraries (workflow run `48344240931`).
 9. [x] Add focused output-vector tests for the exact upstream BC1-BC5 decoder functions (workflow run `48364942516`).
-10. [ ] Run an ARM64/device-side decoder integration and visual test on the Mali-G57.
-11. [ ] Design and test the Mali-specific shader pipeline before shader preparation.
-12. [ ] Package only the clean public shell after verifying its contents.
+10. [x] Build the ARM64 diagnostic APK containing the exact upstream decoder tests (workflow run `48365615597`).
+11. [ ] Install the diagnostic APK on the Moto G35 and run all eight vectors on-device.
+12. [ ] Add a Vulkan texture upload/sampling/readback test and inspect visual output.
+13. [ ] Design and test the Mali-specific shader pipeline before shader preparation.
+14. [ ] Package only the clean public shell after verifying its contents.
 
 ## Explicit non-goals
 
