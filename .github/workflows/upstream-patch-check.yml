@@ -38,6 +38,11 @@ jobs:
           cd "$RUNNER_TEMP/gtav-recomp"
           git apply --check "$GITHUB_WORKSPACE/patches/0001-android-bc-texture-decode.patch"
           git apply "$GITHUB_WORKSPACE/patches/0001-android-bc-texture-decode.patch"
+          git apply --check "$GITHUB_WORKSPACE/patches/0002-portable-android-build-environment.patch"
+          git apply "$GITHUB_WORKSPACE/patches/0002-portable-android-build-environment.patch"
           grep -Fq '|| defined(__ANDROID__)' gtav/src/native/textures.cpp
           grep -Fq 'constexpr bool kDecodeBC = true;' gtav/src/native/textures.cpp
-          echo "Android BC decode patch applies cleanly to the pinned upstream revision."
+          ! grep -Fq '~/android-tools/env.sh' tools/android/build_sdk.sh tools/android/build_game.sh tools/android/build_apk.sh
+          bash -n tools/android/env.sh tools/android/build_sdk.sh tools/android/build_game.sh tools/android/build_apk.sh
+          grep -Fq "sed '/^Note:/d'" tools/android/build_apk.sh
+          echo "Android compatibility and portable build patches apply cleanly to the pinned upstream revision."
