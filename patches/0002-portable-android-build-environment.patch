@@ -13,7 +13,7 @@ diff --git a/tools/android/env.sh b/tools/android/env.sh
 new file mode 100644
 --- /dev/null
 +++ b/tools/android/env.sh
-@@ -0,0 +1,13 @@
+@@ -0,0 +1,12 @@
 +#!/usr/bin/env bash
 +# Shared Android SDK/NDK environment for the Android build scripts.
 +: "${ANDROID_HOME:=${ANDROID_SDK_ROOT:-}}"
@@ -29,7 +29,7 @@ new file mode 100644
 diff --git a/tools/android/build_sdk.sh b/tools/android/build_sdk.sh
 --- a/tools/android/build_sdk.sh
 +++ b/tools/android/build_sdk.sh
-@@ -4,2 +4,2 @@
+@@ -4,3 +4,3 @@
  set -e
 -source ~/android-tools/env.sh
 +source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/env.sh"
@@ -45,7 +45,7 @@ diff --git a/tools/android/build_game.sh b/tools/android/build_game.sh
 diff --git a/tools/android/build_apk.sh b/tools/android/build_apk.sh
 --- a/tools/android/build_apk.sh
 +++ b/tools/android/build_apk.sh
-@@ -8,2 +8,2 @@
+@@ -8,3 +8,3 @@
 -set -e
 -source ~/android-tools/env.sh
 +set -euo pipefail
@@ -74,7 +74,7 @@ diff --git a/tools/android/build_apk.sh b/tools/android/build_apk.sh
  if [ ! -f "$KEY" ]; then
    keytool -genkeypair -keystore "$KEY" -storepass android -keypass android -alias androiddebugkey \
      -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null
-@@ -49,3 +50,3 @@
+@@ -49,5 +50,5 @@
  rm -f unaligned.apk aligned.apk base.apk
  ls -la $NAME.apk
 -if [ "$1" = install ]; then
