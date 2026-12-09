@@ -82,8 +82,9 @@ Future workflows should use independent jobs or scripts for dependency setup, ho
 - [x] Android/Mali investigation plan documented.
 - [x] Audit and pin upstream source revisions.
 - [x] Record direct dependency revisions and observed licenses in [ANDROID_DEPENDENCY_PINS.md](ANDROID_DEPENDENCY_PINS.md).
-- [ ] Verify the Android BC fallback patch against the pinned upstream source.
-- [ ] Review Plume Vulkan feature negotiation and Mali-specific format support.
+- [x] Verify the Android BC fallback patch against the pinned upstream source (patch-check workflow passed).
+- [x] Review Plume Vulkan feature negotiation: no explicit clipDistance dependency found; descriptor indexing and buffer device address are optional and present on the target.
+- [ ] Compile the patched renderer and validate BC texture conversion on the device.
 - [ ] Establish a clean Android build baseline.
 - [x] Inspect target-device Vulkan capabilities (see [MALI_G57_DEVICE_REPORT.md](MALI_G57_DEVICE_REPORT.md)).
 - [ ] Implement and test Mali-specific adaptations (BC CPU fallback patch prepared; not yet compiled or device-validated).
