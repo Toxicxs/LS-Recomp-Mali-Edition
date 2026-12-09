@@ -1,0 +1,108 @@
+name: Android ARM64 SDK Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      host_codegen_run_id:
+        description: "Successful Host Codegen Build run ID"
+        required: true
+        type: string
+        default: "48306325388"
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: android-arm64-sdk-build
+  cancel-in-progress: false
+
+jobs:
+  build-android-sdk:
+    name: Cross-build ReXGlue SDK for Android ARM64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      NATIVE_FIVE_WORKSPACE: ${{ runner.temp }}/native-five-build
+      CMAKE_BUILD_PARALLEL_LEVEL: "2"
+      JOBS: "2"
+    steps:
+      - name: Check out downstream project
+        uses: actions/checkout@v4
+
+      - name: Prepare pinned public source trees
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/prepare-android-sources.sh
+
+      - name: Download verified host code generator
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-host-codegen
+          path: ${{ runner.temp }}/host-codegen
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.host_codegen_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install Java and Android SDK tools
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android NDK and build tools
+        uses: android-actions/setup-android@v3
+
+      - name: Install pinned Android NDK and CMake
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager --install "ndk;29.0.14206865" "cmake;3.31.6"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
+          test -f "$ANDROID_HOME/ndk/29.0.14206865/build/cmake/android.toolchain.cmake"
+          cmake --version
+          ninja --version
+          java -version
+
+      - name: Install host build utilities
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build
+
+      - name: Verify host code generator artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK="$NATIVE_FIVE_WORKSPACE/gtav-recomp/rexglue-sdk"
+          install -D "$RUNNER_TEMP/host-codegen/rexglue" "$SDK/out/linux-amd64/rexglue"
+          chmod +x "$SDK/out/linux-amd64/rexglue"
+          file "$SDK/out/linux-amd64/rexglue"
+          "$SDK/out/linux-amd64/rexglue" --help
+
+      - name: Configure, build, and install Android ARM64 SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$NATIVE_FIVE_WORKSPACE/gtav-recomp"
+          bash tools/android/build_sdk.sh all
+
+      - name: Verify Android SDK outputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          PREFIX="$NATIVE_FIVE_WORKSPACE/gtav-recomp/rexglue-sdk/out/install/android-arm64"
+          test -d "$PREFIX"
+          find "$PREFIX" -type f -print | sort
+          find "$PREFIX" -type f \\( -name '*.so' -o -name '*.a' \\) -print -quit | grep -q .
+          echo "Android ARM64 SDK build and install verified."
+
+      - name: Upload Android SDK runtime artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-arm64-sdk-runtime
+          path: ${{ runner.temp }}/native-five-build/gtav-recomp/rexglue-sdk/out/install/android-arm64/
+          if-no-files-found: error
+          retention-days: 3
