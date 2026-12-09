@@ -80,9 +80,11 @@ Future workflows should use independent jobs or scripts for dependency setup, ho
 - [x] Repository skeleton and ignore rules created.
 - [x] Lightweight repository validation workflow created.
 - [x] Android/Mali investigation plan documented.
-- [ ] Audit and pin upstream source revisions.
-- [ ] Confirm licenses and dependency compatibility.
+- [x] Audit and pin upstream source revisions.
+- [x] Record direct dependency revisions and observed licenses in [ANDROID_DEPENDENCY_PINS.md](ANDROID_DEPENDENCY_PINS.md).
+- [ ] Verify the Android BC fallback patch against the pinned upstream source.
+- [ ] Review Plume Vulkan feature negotiation and Mali-specific format support.
 - [ ] Establish a clean Android build baseline.
 - [x] Inspect target-device Vulkan capabilities (see [MALI_G57_DEVICE_REPORT.md](MALI_G57_DEVICE_REPORT.md)).
-- [ ] Implement and test Mali-specific adaptations.
+- [ ] Implement and test Mali-specific adaptations (BC CPU fallback patch prepared; not yet compiled or device-validated).
 - [ ] Produce and validate a permitted APK artifact.
