@@ -24,7 +24,7 @@ jobs:
       - name: Install host build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y gcc-14 g++-14 ninja-build cmake pkg-config libvulkan-dev libx11-xcb-dev libwayland-dev
+          sudo apt-get install -y clang-18 lld gcc-14 g++-14 ninja-build cmake pkg-config libvulkan-dev libx11-xcb-dev libwayland-dev
 
       - name: Prepare pinned source trees
         shell: bash
@@ -40,12 +40,14 @@ jobs:
           NATIVE_FIVE_WORKSPACE="$RUNNER_TEMP/native-five-build"
           export NATIVE_FIVE_WORKSPACE
           SDK="$NATIVE_FIVE_WORKSPACE/gtav-recomp/rexglue-sdk"
+          GCC14_DIR="$(gcc-14 -print-search-dirs | sed -n 's/^install: =//p')"
+          test -n "$GCC14_DIR"
           cmake -S "$SDK" -B "$SDK/build-host" -G Ninja \
-            -DCMAKE_C_COMPILER=gcc-14 \
-            -DCMAKE_CXX_COMPILER=g++-14 \
+            -DCMAKE_C_COMPILER=clang-18 \
+            -DCMAKE_CXX_COMPILER=clang++-18 \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_C_FLAGS=-mssse3 \
-            -DCMAKE_CXX_FLAGS=-mssse3 \
+            "-DCMAKE_CXX_FLAGS=-mssse3 -stdlib=libstdc++ --gcc-install-dir=$GCC14_DIR" \
             -DCMAKE_INSTALL_PREFIX="$SDK/out/install/linux-amd64" \
             -DREXGLUE_BUILD_TESTS=OFF \
             -DREXGLUE_ENABLE_TRACY=OFF \
