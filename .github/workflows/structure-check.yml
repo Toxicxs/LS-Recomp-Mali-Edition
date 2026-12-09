@@ -35,4 +35,7 @@ jobs:
           test -s docs/ANDROID_MALI_PORT_PLAN.md
           test -s docs/UPSTREAM_AUDIT.md
           test -s docs/ANDROID_BUILD_STAGE_MAP.md
+          test -s tools/vulkan-diagnostic/README.md
+          test -s tools/vulkan-diagnostic/app/src/main/cpp/vulkan_probe.cpp
+          test -s .github/workflows/mali-vulkan-diagnostic.yml
           echo "Repository skeleton is present."
