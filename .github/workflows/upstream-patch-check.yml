@@ -4,11 +4,13 @@ on:
   push:
     paths:
       - "patches/**"
+      - "scripts/test-bc-decoder.py"
       - "docs/ANDROID_DEPENDENCY_PINS.md"
       - ".github/workflows/upstream-patch-check.yml"
   pull_request:
     paths:
       - "patches/**"
+      - "scripts/test-bc-decoder.py"
       - "docs/ANDROID_DEPENDENCY_PINS.md"
       - ".github/workflows/upstream-patch-check.yml"
   workflow_dispatch:
@@ -18,7 +20,7 @@ permissions:
 
 jobs:
   verify-bc-fallback:
-    name: Verify BC fallback applies to pinned upstream
+    name: Verify BC fallback and production decoder vectors
     runs-on: ubuntu-latest
     steps:
       - name: Check out downstream project
@@ -61,3 +63,9 @@ jobs:
           bash -n "$GITHUB_WORKSPACE/scripts/prepare-android-sources.sh"
           grep -Fq "sed '/^Note:/d'" tools/android/build_apk.sh
           echo "Android compatibility and portable build patches apply cleanly to the pinned upstream revision."
+
+      - name: Test exact upstream BC1-BC5 decoder implementation
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 "$GITHUB_WORKSPACE/scripts/test-bc-decoder.py" "$RUNNER_TEMP/gtav-recomp/gtav/src/native/textures.cpp"
