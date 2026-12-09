@@ -24,7 +24,7 @@ jobs:
       - name: Install host build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang-18 lld ninja-build cmake pkg-config libvulkan-dev
+          sudo apt-get install -y clang-18 lld ninja-build cmake pkg-config libvulkan-dev libx11-xcb-dev libwayland-dev
 
       - name: Prepare pinned source trees
         shell: bash
@@ -55,6 +55,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          NATIVE_FIVE_WORKSPACE="$RUNNER_TEMP/native-five-build"
+          export NATIVE_FIVE_WORKSPACE
           SDK="$NATIVE_FIVE_WORKSPACE/gtav-recomp/rexglue-sdk"
           cmake --build "$SDK/build-host" --target rexglue --parallel 2
           test -x "$SDK/out/linux-amd64/rexglue"
