@@ -26,11 +26,11 @@ The primary source is the only planned foundation for game-specific runtime and 
 
 ## Build stages and current blockers
 
-### Stage A — Source preparation (bootstrap script prepared; not yet run)
+### Stage A — Source preparation (validated in CI)
 
 The primary repository's Android scripts expect a local `rexglue-sdk/` checkout and a host-side SDK/codegen tool. The root source tree does not include a `.gitmodules` file or a checked-in `rexglue-sdk/` directory. Exact dependency revisions, observed licenses, and upstream patch files are recorded in [ANDROID_DEPENDENCY_PINS.md](ANDROID_DEPENDENCY_PINS.md).
 
-The script `scripts/prepare-android-sources.sh` creates an isolated sibling workspace, checks out the pinned primary/dependency revisions, initializes recursive submodules, and applies the upstream and downstream patches. It is syntax-checked in CI but has not yet been executed end-to-end. The source preparation stage is not complete until that script succeeds on a clean Linux workspace and the host-side codegen tool is built.
+The script `scripts/prepare-android-sources.sh` creates an isolated workspace, checks out the pinned primary/dependency revisions, initializes recursive submodules, and applies the upstream and downstream patches. It completed successfully in the Android ARM64 public-shell workflow on 2026-12-09; the pinned host-side codegen artifact was also restored and validated.
 
 ### Stage B — Android SDK cross-build
 
@@ -44,7 +44,7 @@ Observed configuration:
 - CPU flags: ARMv8.2-A plus LSE/RCPC/dot-product features
 - CMake generator: Ninja
 
-**CI blocker:** script sources `~/android-tools/env.sh`, a machine-local file. A hosted workflow cannot run it unchanged. First create a reproducible toolchain setup and verify that the target phone's CPU supports every selected compiler flag.
+**Validation:** the pinned Android SDK artifact was restored successfully by the public-shell workflow. This validates the clean shell toolchain path; it does not by itself establish full game compatibility.
 
 ### Stage C — Android native target
 
@@ -52,7 +52,7 @@ Script: `tools/android/build_game.sh`
 
 It uses the NDK CMake toolchain, `arm64-v8a`, API 30, and the SDK installed in Stage B. The CMake project also invokes host-side code generation for cross builds, so a host `rexglue` executable must be built and discoverable.
 
-**Exit condition:** SDK build passes, native configure passes, native build passes, and outputs are checked as ARM64 ELF shared libraries.
+**Validation:** Android ARM64 CMake configuration and shell-library compilation passed in workflow run `48344240931`. The public shell checks also confirmed that generated game functions were absent. This is not a complete game build.
 
 ### Stage D — Shader preparation (Mali work required)
 
@@ -85,7 +85,7 @@ This builds LLVM 19.1.5 for Android and is optional/high-cost. The upstream scri
 
 A separate diagnostic-only Android app now lives in `tools/vulkan-diagnostic/`. It queries device properties, selected Vulkan feature bits, texture-format sampling, and MSAA limits. It does not include game code or request access to game files. Its build workflow is `.github/workflows/mali-vulkan-diagnostic.yml`; it produces a short-lived GitHub Actions artifact for local device testing.
 
-The diagnostic APK built successfully and was run on the target Moto G35 5G. The collected report is recorded in [MALI_G57_DEVICE_REPORT.md](MALI_G57_DEVICE_REPORT.md). It confirms Vulkan 1.3.278, buffer device address, descriptor indexing, and shaderInt64; BC compression and clipDistance are unavailable. A downstream patch is prepared to enable the upstream BC1-BC5 CPU decoder on Android; its applicability is checked by `.github/workflows/upstream-patch-check.yml`. This is a capability inventory and source-level adaptation, not a compatibility verdict.
+The diagnostic APK built successfully and was run on the target Moto G35 5G. The collected report is recorded in [MALI_G57_DEVICE_REPORT.md](MALI_G57_DEVICE_REPORT.md). It confirms Vulkan 1.3.278, buffer device address, descriptor indexing, and shaderInt64; BC compression and clipDistance are unavailable. A downstream patch enables the upstream BC1-BC5 CPU decoder on Android. It passed patch validation and was included in the successful Android ARM64 shell-library compilation in workflow run `48344240931`. Runtime output correctness and performance on the Mali-G57 remain untested.
 
 ## Next implementation sequence
 
@@ -95,8 +95,8 @@ The diagnostic APK built successfully and was run on the target Moto G35 5G. The
 4. [x] Prepare the Android BC1-BC5 CPU fallback patch and verify it against the pinned upstream revision.
 5. [x] Record direct dependency revisions and observed licenses.
 6. [x] Prepare the portable Android environment patch; CI verifies both downstream patches, all three upstream dependency patches, and shell syntax.
-7. [ ] Run the pinned source-preparation script in a clean Linux workspace and build the host-side codegen tool (script syntax checked; bootstrap not yet executed).
-8. [ ] Build the Android SDK for arm64-v8a, then validate the native target configure/build.
+7. [x] Run the pinned source-preparation script in a clean Linux workspace and restore the pinned host-side codegen tool (workflow run `48344240931`).
+8. [x] Restore the verified Android SDK, configure Android ARM64, and compile the clean shell libraries (workflow run `48344240931`).
 9. [ ] Design and test the Mali-specific shader pipeline before shader preparation.
 10. [ ] Package only the clean public shell after verifying its contents.
 
