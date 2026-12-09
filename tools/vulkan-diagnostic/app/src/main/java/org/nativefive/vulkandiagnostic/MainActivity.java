@@ -17,6 +17,7 @@ public final class MainActivity extends Activity {
     private String bcReport = "BC decoder test has not been run yet.";
     private String textureReport = "Vulkan texture upload/readback test has not been run yet.";
     private String samplingReport = "Vulkan shader texture sampling test has not been run yet.";
+    private String bcUploadReport = "BC1–BC5 CPU decode to Vulkan GPU sampling test has not been run yet.";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -81,6 +82,22 @@ public final class MainActivity extends Activity {
         layout.addView(runSampling, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         layout.addView(samplingContent, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        Button runBcUpload = new Button(this);
+        runBcUpload.setText("Run BC1–BC5 CPU decode → Vulkan GPU test");
+        TextView bcUploadContent = new TextView(this);
+        bcUploadContent.setText(bcUploadReport);
+        bcUploadContent.setTextSize(14);
+        runBcUpload.setOnClickListener(view -> {
+            bcUploadReport = VulkanBcUploadProbe.runNative();
+            bcUploadContent.setText(bcUploadReport);
+            runBcUpload.setText(bcUploadReport.contains("BC1-BC5 CPU DECODE -> VULKAN GPU SAMPLING PASSED")
+                    ? "BC1–BC5 GPU test passed" : "BC1–BC5 GPU test finished");
+        });
+        layout.addView(runBcUpload, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        layout.addView(bcUploadContent, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         Button copy = new Button(this);
