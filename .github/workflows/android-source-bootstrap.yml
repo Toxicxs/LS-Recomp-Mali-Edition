@@ -1,0 +1,59 @@
+name: Android Source Bootstrap
+
+on:
+  push:
+    paths:
+      - "scripts/prepare-android-sources.sh"
+      - ".github/workflows/android-source-bootstrap.yml"
+      - "patches/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-source-bootstrap
+  cancel-in-progress: false
+
+jobs:
+  prepare-sources:
+    name: Prepare pinned Android source trees
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Check out downstream project
+        uses: actions/checkout@v4
+
+      - name: Prepare exact upstream and dependency revisions
+        shell: bash
+        env:
+          NATIVE_FIVE_WORKSPACE: ${{ runner.temp }}/native-five-build
+        run: |
+          set -euo pipefail
+          bash scripts/prepare-android-sources.sh
+
+      - name: Verify pinned revisions and applied patches
+        shell: bash
+        env:
+          NATIVE_FIVE_WORKSPACE: ${{ runner.temp }}/native-five-build
+        run: |
+          set -euo pipefail
+          ROOT="$NATIVE_FIVE_WORKSPACE/gtav-recomp"
+          test "$(git -C "$ROOT" rev-parse HEAD)" = "2a76184f563e4b604a88bea8eeed1334e77f3220"
+          test "$(git -C "$ROOT/rexglue-sdk" rev-parse HEAD)" = "f5337cdc947ff6d4c4196737e2c807a48f2a1fc2"
+          test "$(git -C "$ROOT/thirdparty/plume" rev-parse HEAD)" = "0ce184b19270e49236afbb74052a6b267494b86b"
+          test "$(git -C "$ROOT/thirdparty/XenosRecomp" rev-parse HEAD)" = "990d03b28a27b50277ee5d8d942e1c5f873869d1"
+          grep -Fq '|| defined(__ANDROID__)' "$ROOT/gtav/src/native/textures.cpp"
+          grep -Fq 'ANDROID_NDK_HOME' "$ROOT/tools/android/env.sh"
+          echo "Pinned sources and downstream patches verified."
+
+      - name: Inspect host code-generation build entry points
+        shell: bash
+        env:
+          NATIVE_FIVE_WORKSPACE: ${{ runner.temp }}/native-five-build
+        run: |
+          set -euo pipefail
+          ROOT="$NATIVE_FIVE_WORKSPACE/gtav-recomp"
+          echo "CMake targets mentioning codegen/ReXGlue:"
+          grep -RniE 'codegen|rexglue' "$ROOT/CMakeLists.txt" "$ROOT/tools" "$ROOT/gtav/CMakeLists.txt" 2>/dev/null | head -n 160 || true
+          echo "Source bootstrap completed. No game data or generated game code was accessed."
