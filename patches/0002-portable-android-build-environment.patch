@@ -85,7 +85,7 @@ diff --git a/tools/android/build_apk.sh b/tools/android/build_apk.sh
 diff --git a/tools/android/make_shell.sh b/tools/android/make_shell.sh
 --- a/tools/android/make_shell.sh
 +++ b/tools/android/make_shell.sh
-@@ -6,4 +6,4 @@
+@@ -6,5 +6,5 @@
  R="$(cd "$(dirname "$0")/../.." && pwd)"
  OUT=$1
  DLL=$R/build/android-dll
