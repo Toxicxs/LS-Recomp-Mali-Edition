@@ -33,3 +33,4 @@ diff --git a/gtav/src/native/textures.cpp b/gtav/src/native/textures.cpp
  constexpr bool kDecodeBC = true;
  #else
  constexpr bool kDecodeBC = false;
+ #endif
