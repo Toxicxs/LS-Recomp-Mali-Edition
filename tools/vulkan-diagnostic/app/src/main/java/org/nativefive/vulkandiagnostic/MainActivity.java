@@ -14,6 +14,7 @@ import android.widget.TextView;
 
 public final class MainActivity extends Activity {
     private String report;
+    private String bcReport = "BC decoder test has not been run yet.";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -26,10 +27,26 @@ public final class MainActivity extends Activity {
         layout.setPadding(24, 24, 24, 24);
 
         TextView heading = new TextView(this);
-        heading.setText("Mali Vulkan Diagnostic");
+        heading.setText("Mali Vulkan + BC Decoder Diagnostic");
         heading.setTextSize(22);
         heading.setGravity(Gravity.CENTER_VERTICAL);
         layout.addView(heading, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        Button runBc = new Button(this);
+        runBc.setText("Run BC1–BC5 ARM64 tests");
+        TextView bcContent = new TextView(this);
+        bcContent.setText(bcReport);
+        bcContent.setTextSize(14);
+        runBc.setOnClickListener(view -> {
+            bcReport = BcDecoderProbe.runNative();
+            bcContent.setText(bcReport);
+            runBc.setText(bcReport.contains("ALL 8 BC1-BC5 VECTORS PASSED")
+                    ? "BC1–BC5 tests passed" : "BC1–BC5 test failed");
+        });
+        layout.addView(runBc, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        layout.addView(bcContent, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         Button copy = new Button(this);
@@ -37,7 +54,8 @@ public final class MainActivity extends Activity {
         copy.setOnClickListener(view -> {
             ClipboardManager clipboard =
                     (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-            clipboard.setPrimaryClip(ClipData.newPlainText("Vulkan diagnostic", report));
+            String combined = report + "\n\nBC DECODER TEST\n" + bcReport;
+            clipboard.setPrimaryClip(ClipData.newPlainText("Mali diagnostic", combined));
             copy.setText("Report copied");
         });
         layout.addView(copy, new LinearLayout.LayoutParams(
