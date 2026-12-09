@@ -80,6 +80,20 @@ jobs:
           pathlib.Path("tools/vulkan-diagnostic/app/src/main/cpp/bc_sampling_spv.h").write_text("\n".join(lines) + "\n")
           PY
           test -s tools/vulkan-diagnostic/app/src/main/cpp/bc_sampling_spv.h
+          glslc --target-env=vulkan1.1 tools/vulkan-diagnostic/app/src/main/cpp/bc_native_formats.comp -o "$RUNNER_TEMP/bc_native_formats.spv"
+          python3 - <<'PY'
+          import os
+          import pathlib
+          import struct
+          data = pathlib.Path(os.environ["RUNNER_TEMP"], "bc_native_formats.spv").read_bytes()
+          words = struct.unpack("<" + "I" * (len(data) // 4), data)
+          lines = ["#pragma once", "#include <cstdint>", "static const uint32_t bc_native_formats_spv[] = {"]
+          for i in range(0, len(words), 8):
+              lines.append("    " + ", ".join("0x%08xu" % x for x in words[i:i+8]) + ",")
+          lines.append("};")
+          pathlib.Path("tools/vulkan-diagnostic/app/src/main/cpp/bc_native_formats_spv.h").write_text("\n".join(lines) + "\n")
+          PY
+          test -s tools/vulkan-diagnostic/app/src/main/cpp/bc_native_formats_spv.h
 
       - name: Check out pinned upstream decoder source
         shell: bash
