@@ -44,5 +44,6 @@ jobs:
           grep -Fq 'constexpr bool kDecodeBC = true;' gtav/src/native/textures.cpp
           ! grep -Fq '~/android-tools/env.sh' tools/android/build_sdk.sh tools/android/build_game.sh tools/android/build_apk.sh
           bash -n tools/android/env.sh tools/android/build_sdk.sh tools/android/build_game.sh tools/android/build_apk.sh
+          bash -n "$GITHUB_WORKSPACE/scripts/prepare-android-sources.sh"
           grep -Fq "sed '/^Note:/d'" tools/android/build_apk.sh
           echo "Android compatibility and portable build patches apply cleanly to the pinned upstream revision."
