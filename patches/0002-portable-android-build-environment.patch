@@ -81,3 +81,14 @@ diff --git a/tools/android/build_apk.sh b/tools/android/build_apk.sh
 +if [ "${1:-}" = install ]; then
    adb install -r $NAME.apk
  fi
+
+diff --git a/tools/android/make_shell.sh b/tools/android/make_shell.sh
+--- a/tools/android/make_shell.sh
++++ b/tools/android/make_shell.sh
+@@ -6,4 +6,4 @@
+ R="$(cd "$(dirname "$0")/../.." && pwd)"
+ OUT=$1
+ DLL=$R/build/android-dll
+-source ~/android-tools/env.sh
++source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/env.sh"
+ NM=$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm
