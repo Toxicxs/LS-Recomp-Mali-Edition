@@ -2,9 +2,9 @@
 
 ## Project goal
 
-Prepare an Android ARM64 adaptation of the upstream recompilation project, with a compatibility investigation for Mali GPUs. The initial target for device testing is a phone using a Unisoc T760 and Mali-G57 MC4.
+Prepare an Android ARM64 adaptation of the upstream recompilation project, with a compatibility investigation for Mali GPUs. The initial device target is a phone using a Unisoc T760 and Mali-G57 MC4.
 
-Mali-G57 compatibility is a development target, not a confirmed result. Do not advertise the target device as supported until the application builds, launches, renders correctly, and completes repeatable tests on that hardware.
+Mali-G57 compatibility is a development target, not a confirmed result. Do not advertise the target device as supported until builds and repeatable on-device tests confirm it.
 
 ## Upstream roles
 
@@ -71,7 +71,7 @@ Mali-G57 compatibility is a development target, not a confirmed result. Do not a
 
 ## Build workflow policy
 
-The repository has a lightweight structure check and a separate diagnostic-only Android APK workflow. The diagnostic APK has successfully built and run on the target phone. Neither workflow builds or packages game-specific code. Keep expensive compilation disabled until dependency and renderer compatibility audits are complete.
+The repository has a lightweight structure check and a separate diagnostic-only Android APK workflow. The diagnostic APK includes the pinned upstream BC1-BC5 decoder vectors and is built for Android ARM64 only. It does not build or package game-specific code. Keep expensive full-game compilation disabled until dependency and renderer compatibility audits are complete.
 
 Future workflows should use independent jobs or scripts for dependency setup, host tools, Android native compilation, shader processing, packaging, and artifact verification. Cache only reproducible toolchain/dependency data; never cache or upload proprietary game data.
 
@@ -82,14 +82,16 @@ Future workflows should use independent jobs or scripts for dependency setup, ho
 - [x] Android/Mali investigation plan documented.
 - [x] Audit and pin upstream source revisions.
 - [x] Record direct dependency revisions and observed licenses in [ANDROID_DEPENDENCY_PINS.md](ANDROID_DEPENDENCY_PINS.md).
-- [x] Verify the Android BC fallback patch against the pinned upstream source (patch-check workflow passed).
+- [x] Verify the Android BC fallback patch against the pinned upstream source.
 - [x] Review Plume Vulkan feature negotiation: no explicit clipDistance dependency found; descriptor indexing and buffer device address are optional and present on the target.
 - [x] Compile the Android ARM64 shell libraries with the BC fallback patch enabled (workflow run `48344240931`).
-- [x] Add host-side correctness vectors that compile and exercise the exact pinned-upstream BC1-BC5 decoder functions (workflow run `48364942516`).
-- [ ] Validate the decoder through the Android ARM64 texture upload/render path and inspect output on the Mali-G57.
+- [x] Add host-side correctness vectors for the exact pinned-upstream BC1-BC5 decoder functions (workflow run `48364942516`).
+- [x] Build an ARM64 diagnostic APK that embeds the exact upstream decoder functions and exposes an on-device vector-test button (workflow run `48365615597`).
+- [ ] Install the diagnostic APK on the Moto G35 and run all eight vectors on-device.
+- [ ] Validate the decoder through the Android texture upload/render path and inspect output on the Mali-G57.
 - [x] Establish a clean Android ARM64 public-shell build baseline (not a full game build).
 - [x] Inspect target-device Vulkan capabilities (see [MALI_G57_DEVICE_REPORT.md](MALI_G57_DEVICE_REPORT.md)).
 - [ ] Implement and test any additional Mali-specific adaptations based on device evidence.
 - [ ] Produce and validate a permitted APK artifact.
 
-The host-side vector test is not a device rendering test. It confirms selected BC decoder outputs, not end-to-end texture upload, shader behavior, or GPU performance.
+The ARM64 diagnostic APK build proves compilation and packaging only. The host-side vector test passed; the native ARM64 test still needs to be run on the phone. Neither result proves end-to-end texture upload, shader behavior, or GPU performance.
