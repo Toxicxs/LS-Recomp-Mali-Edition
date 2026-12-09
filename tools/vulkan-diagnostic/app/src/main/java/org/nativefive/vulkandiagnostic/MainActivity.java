@@ -107,7 +107,8 @@ public final class MainActivity extends Activity {
                     (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
             String combined = report + "\n\nBC DECODER TEST\n" + bcReport
                     + "\n\nVULKAN TEXTURE TEST\n" + textureReport
-                    + "\n\nVULKAN SHADER SAMPLING TEST\n" + samplingReport;
+                    + "\n\nVULKAN SHADER SAMPLING TEST\n" + samplingReport
+                    + "\n\nBC CPU DECODE TO GPU TEST\n" + bcUploadReport;
             clipboard.setPrimaryClip(ClipData.newPlainText("Mali diagnostic", combined));
             copy.setText("Report copied");
         });
