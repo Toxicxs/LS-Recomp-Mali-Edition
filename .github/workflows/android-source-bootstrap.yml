@@ -57,3 +57,14 @@ jobs:
           echo "CMake targets mentioning codegen/ReXGlue:"
           grep -RniE 'codegen|rexglue' "$ROOT/CMakeLists.txt" "$ROOT/tools" "$ROOT/gtav/CMakeLists.txt" 2>/dev/null | head -n 160 || true
           echo "Source bootstrap completed. No game data or generated game code was accessed."
+
+      - name: Record source workspace footprint
+        shell: bash
+        env:
+          NATIVE_FIVE_WORKSPACE: ${{ runner.temp }}/native-five-build
+        run: |
+          set -euo pipefail
+          du -sh "$NATIVE_FIVE_WORKSPACE"
+          for repo in gtav-recomp gtav-recomp/rexglue-sdk gtav-recomp/thirdparty/plume gtav-recomp/thirdparty/XenosRecomp; do
+            git -C "$NATIVE_FIVE_WORKSPACE/$repo" submodule status || true
+          done
