@@ -85,7 +85,7 @@ This builds LLVM 19.1.5 for Android and is optional/high-cost. The upstream scri
 
 A separate diagnostic-only Android app now lives in `tools/vulkan-diagnostic/`. It queries device properties, selected Vulkan feature bits, texture-format sampling, and MSAA limits. It does not include game code or request access to game files. Its build workflow is `.github/workflows/mali-vulkan-diagnostic.yml`; it produces a short-lived GitHub Actions artifact for local device testing.
 
-The diagnostic APK built successfully and was run on the target Moto G35 5G. The collected report is recorded in [MALI_G57_DEVICE_REPORT.md](MALI_G57_DEVICE_REPORT.md). It confirms Vulkan 1.3.278, buffer device address, descriptor indexing, and shaderInt64; BC compression and clipDistance are unavailable. This is a capability inventory, not a compatibility verdict.
+The diagnostic APK built successfully and was run on the target Moto G35 5G. The collected report is recorded in [MALI_G57_DEVICE_REPORT.md](MALI_G57_DEVICE_REPORT.md). It confirms Vulkan 1.3.278, buffer device address, descriptor indexing, and shaderInt64; BC compression and clipDistance are unavailable. A downstream patch is prepared to enable the upstream BC1-BC5 CPU decoder on Android; its applicability is checked by `.github/workflows/upstream-patch-check.yml`. This is a capability inventory and source-level adaptation, not a compatibility verdict.
 
 ## Next implementation sequence
 
