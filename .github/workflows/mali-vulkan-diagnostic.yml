@@ -77,7 +77,7 @@ jobs:
           for i in range(0, len(words), 8):
               lines.append("    " + ", ".join("0x%08xu" % x for x in words[i:i+8]) + ",")
           lines.append("};")
-          pathlib.Path("tools/vulkan-diagnostic/app/src/main/cpp/bc_sampling_spv.h").write_text("\\n".join(lines) + "\\n")
+          pathlib.Path("tools/vulkan-diagnostic/app/src/main/cpp/bc_sampling_spv.h").write_text("\n".join(lines) + "\n")
           PY
           test -s tools/vulkan-diagnostic/app/src/main/cpp/bc_sampling_spv.h
 
