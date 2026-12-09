@@ -48,9 +48,9 @@ Mali-G57 compatibility is a development target, not a confirmed result. Do not a
 **Exit condition:** a successful baseline build for the upstream-supported Android target, with logs and artifact verification.
 
 ### Stage 3 — Mali capability investigation
-- Collect Vulkan device properties, API version, extensions, and feature bits from the target phone.
+- Collect Vulkan device features and extensions from the target phone.
 - Specifically check buffer device address, descriptor indexing, shader integer support, texture compression support, and other features required by the primary renderer.
-- Compare those requirements with the Mali reference project's documented workarounds.
+- Compare requirements with the Mali reference project's documented fallbacks.
 - Implement only the fallbacks that apply to the primary renderer and validate each change independently.
 
 **Exit condition:** a documented feature matrix and a minimal, reviewable set of Mali-specific changes.
@@ -85,8 +85,11 @@ Future workflows should use independent jobs or scripts for dependency setup, ho
 - [x] Verify the Android BC fallback patch against the pinned upstream source (patch-check workflow passed).
 - [x] Review Plume Vulkan feature negotiation: no explicit clipDistance dependency found; descriptor indexing and buffer device address are optional and present on the target.
 - [x] Compile the Android ARM64 shell libraries with the BC fallback patch enabled (workflow run `48344240931`).
-- [ ] Add focused BC1-BC5 decoder correctness tests and validate decoded output on the Mali-G57 device.
+- [x] Add host-side correctness vectors that compile and exercise the exact pinned-upstream BC1-BC5 decoder functions (workflow run `48364942516`).
+- [ ] Validate the decoder through the Android ARM64 texture upload/render path and inspect output on the Mali-G57.
 - [x] Establish a clean Android ARM64 public-shell build baseline (not a full game build).
 - [x] Inspect target-device Vulkan capabilities (see [MALI_G57_DEVICE_REPORT.md](MALI_G57_DEVICE_REPORT.md)).
-- [ ] Implement and test Mali-specific adaptations (BC CPU fallback patch prepared; not yet compiled or device-validated).
+- [ ] Implement and test any additional Mali-specific adaptations based on device evidence.
 - [ ] Produce and validate a permitted APK artifact.
+
+The host-side vector test is not a device rendering test. It confirms selected BC decoder outputs, not end-to-end texture upload, shader behavior, or GPU performance.
