@@ -52,7 +52,7 @@ The initial target remains the Unisoc T760 / Mali-G57 MC4 phone.
 
 Before claiming support, collect the device's actual Vulkan properties and feature bits. At minimum, investigate Vulkan API level, bufferDeviceAddress (core or extension), descriptor indexing, shaderInt64, BC texture support, clip-distance support, and usable MSAA modes. GPU model names alone are not sufficient to determine compatibility.
 
-The Mali reference's shaderInt64 fallback is a research lead, not proof that the primary renderer can use the same implementation unchanged.
+The Mali reference's shaderInt64 fallback is a research lead, not proof that the primary renderer can use the same implementation unchanged. The target phone's diagnostic reports Vulkan 1.3.278, bufferDeviceAddress, descriptorIndexing, and shaderInt64 as available; BC texture compression and clipDistance are unavailable. See [MALI_G57_DEVICE_REPORT.md](MALI_G57_DEVICE_REPORT.md) for the full matrix and implications.
 
 ## Build strategy
 
@@ -68,4 +68,4 @@ The exact source map, script roles, toolchain mismatches, and build blockers are
 
 ## Current audit outcome
 
-The primary project has an Android build path worth evaluating, but its Mali-G57 compatibility is unproven. The next implementation task is a separate Vulkan capability diagnostic for the target phone, followed by reproducible dependency/toolchain setup. A full game build is not yet justified.
+The primary project has an Android build path worth evaluating, but its Mali-G57 compatibility is unproven. The standalone diagnostic has now been built and tested on the target phone. Source review found an existing BC1-BC5 CPU decoder that is enabled only for iOS; Android needs a deliberate fallback because this phone reports no BC support. Clip-distance use and the external SDK/codegen dependency setup remain to be audited. A full game build is not yet justified.
