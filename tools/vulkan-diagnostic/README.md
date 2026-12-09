@@ -1,10 +1,12 @@
-# Mali Vulkan Diagnostic
+# Mali Vulkan and BC Decoder Diagnostic
 
-A small Android app that reports Vulkan device properties and selected capabilities. It does not load game files, game assets, or any upstream game code.
+A small Android ARM64 app that reports Vulkan device properties and runs eight known-output vectors through the exact BC1-BC5 decoder functions from the pinned upstream `textures.cpp`. It does not load game files, game assets, or any game runtime.
 
 ## Build
 
-The GitHub Actions workflow `.github/workflows/mali-vulkan-diagnostic.yml` builds a debug APK on manual dispatch or when files in this directory change.
+The GitHub Actions workflow `.github/workflows/mali-vulkan-diagnostic.yml` builds the ARM64 debug APK on manual dispatch or when the diagnostic files or generator change.
+
+The workflow checks out the pinned upstream decoder source at commit `2a76184f563e4b604a88bea8eeed1334e77f3220`, generates the JNI test source from those exact functions, then builds and verifies the APK for `arm64-v8a`.
 
 The workflow installs:
 - JDK 17
@@ -13,17 +15,30 @@ The workflow installs:
 - CMake 3.22.1
 - Gradle 8.9
 
-## Run on the target phone
+## Install and run on the target phone
 
 1. Open the repository's **Actions** tab.
-2. Select **Mali Vulkan Diagnostic** and run the workflow from the `main` branch.
-3. When the run finishes, download the `Mali-Vulkan-Diagnostic` artifact and extract the APK.
-4. Install the APK on the target Android phone and open **Mali Vulkan Diagnostic**.
-5. Press **Copy diagnostic report** and paste the complete report into the project discussion.
+2. Select **Mali Vulkan and BC Decoder Diagnostic** and open the successful run.
+3. Download the `Mali-ARM64-BC-Decoder-Diagnostic` artifact and extract the APK.
+4. Install the APK on the target Android phone and open **Mali Vulkan + BC Decoder Diagnostic**.
+5. Tap **Run BC1–BC5 ARM64 tests**. Wait for the result to appear.
+6. Tap **Copy diagnostic report** and paste the complete report into the project discussion.
+
+The BC button should show `ALL 8 BC1-BC5 VECTORS PASSED` if all checks succeed. If any check fails, the output identifies the vector and byte offset. Please share the entire copied report either way.
 
 If Android blocks installation, allow installation from the browser/file manager used to open the APK, then disable that permission again afterward.
 
-## Reported capabilities
+## Decoder vectors covered
+
+- BC1 opaque color and punch-through transparency
+- BC2 explicit alpha
+- BC3 alpha endpoint
+- BC4 eight-step interpolation and the six-step special values (0 and 255)
+- BC5 two-channel output
+
+The vector test exercises the CPU decoder functions on the phone's ARM64 CPU. It does **not** yet test Vulkan texture upload, GPU sampling, full renderer integration, visual quality, or performance.
+
+## Vulkan report fields
 
 - GPU name, vendor/device IDs, Vulkan API and driver version
 - Buffer device address and descriptor indexing
@@ -33,4 +48,4 @@ If Android blocks installation, allow installation from the browser/file manager
 - Color/depth MSAA sample counts
 - Selected Vulkan device extensions
 
-A successful diagnostic report does not prove that the game renderer works. It is only a capability inventory to guide the next engineering step.
+A successful diagnostic report does not prove that the game renderer works. It is only a capability and decoder-correctness check to guide the next engineering step.
