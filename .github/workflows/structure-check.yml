@@ -1,0 +1,37 @@
+name: Repository Structure Check
+
+on:
+  push:
+    paths:
+      - "README.md"
+      - ".gitignore"
+      - "docs/**"
+      - ".github/workflows/**"
+  pull_request:
+    paths:
+      - "README.md"
+      - ".gitignore"
+      - "docs/**"
+      - ".github/workflows/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  structure:
+    name: Validate repository skeleton
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify required project files
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s README.md
+          test -s .gitignore
+          test -s docs/ANDROID_MALI_PORT_PLAN.md
+          test -s docs/UPSTREAM_AUDIT.md
+          echo "Repository skeleton is present."
