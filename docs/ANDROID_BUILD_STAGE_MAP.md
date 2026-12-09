@@ -94,8 +94,8 @@ The diagnostic APK built successfully and was run on the target Moto G35 5G. The
 3. [x] Audit Plume's Vulkan feature negotiation and the missing clipDistance capability.
 4. [x] Prepare the Android BC1-BC5 CPU fallback patch and verify it against the pinned upstream revision.
 5. [x] Record direct dependency revisions and observed licenses.
-6. [x] Prepare the portable Android environment patch; verify both downstream patches and shell syntax in CI.
-7. [ ] Run the pinned source-preparation script in a clean Linux workspace and build the host-side codegen tool.
+6. [x] Prepare the portable Android environment patch; CI verifies both downstream patches, all three upstream dependency patches, and shell syntax.
+7. [ ] Run the pinned source-preparation script in a clean Linux workspace and build the host-side codegen tool (script syntax checked; bootstrap not yet executed).
 8. [ ] Build the Android SDK for arm64-v8a, then validate the native target configure/build.
 9. [ ] Design and test the Mali-specific shader pipeline before shader preparation.
 10. [ ] Package only the clean public shell after verifying its contents.
