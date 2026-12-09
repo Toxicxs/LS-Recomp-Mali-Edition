@@ -16,7 +16,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
-      NATIVE_FIVE_WORKSPACE: ${{ runner.temp }}/native-five-build
       CMAKE_BUILD_PARALLEL_LEVEL: "2"
     steps:
       - name: Check out downstream project
@@ -28,12 +27,18 @@ jobs:
           sudo apt-get install -y clang-18 lld ninja-build cmake pkg-config libvulkan-dev
 
       - name: Prepare pinned source trees
-        run: bash scripts/prepare-android-sources.sh
+        shell: bash
+        run: |
+          set -euo pipefail
+          export NATIVE_FIVE_WORKSPACE="$RUNNER_TEMP/native-five-build"
+          bash scripts/prepare-android-sources.sh
 
       - name: Configure host ReXGlue SDK
         shell: bash
         run: |
           set -euo pipefail
+          NATIVE_FIVE_WORKSPACE="$RUNNER_TEMP/native-five-build"
+          export NATIVE_FIVE_WORKSPACE
           SDK="$NATIVE_FIVE_WORKSPACE/gtav-recomp/rexglue-sdk"
           cmake -S "$SDK" -B "$SDK/build-host" -G Ninja \
             -DCMAKE_C_COMPILER=clang-18 \
