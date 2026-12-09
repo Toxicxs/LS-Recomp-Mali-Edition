@@ -37,7 +37,7 @@ diff --git a/tools/android/build_sdk.sh b/tools/android/build_sdk.sh
 diff --git a/tools/android/build_game.sh b/tools/android/build_game.sh
 --- a/tools/android/build_game.sh
 +++ b/tools/android/build_game.sh
-@@ -4,2 +4,2 @@
+@@ -4,3 +4,3 @@
  set -e
 -source ~/android-tools/env.sh
 +source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/env.sh"
