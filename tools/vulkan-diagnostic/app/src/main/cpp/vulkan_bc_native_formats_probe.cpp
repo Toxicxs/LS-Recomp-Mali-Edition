@@ -30,7 +30,7 @@ Java_org_nativefive_vulkandiagnostic_VulkanBcNativeFormatsProbe_runNative(JNIEnv
   std::array<uint8_t,64> rgba4{},rgba5{};
   DecodeBCBlockToRGBA(4,bc4,rgba4.data());
   DecodeBCBlockToRGBA(5,bc5,rgba5.data());
-  std::array<uint8_t,16> expected{};
+  std::array<uint8_t,64> expected{};
   for(size_t i=0;i<16;i++) {
     expected[i*4+0]=rgba4[i*4+0];
     expected[i*4+1]=rgba5[i*4+0];
