@@ -1,0 +1,14 @@
+#version 450
+layout(local_size_x=4, local_size_y=4, local_size_z=1) in;
+layout(set=0,binding=0) uniform sampler2D bc4Texture;
+layout(set=0,binding=1) uniform sampler2D bc5Texture;
+layout(std430,set=0,binding=2) buffer ResultBuffer { uvec4 pixels[]; } resultData;
+void main() {
+  ivec2 p=ivec2(gl_GlobalInvocationID.xy);
+  if (p.x >= 4 || p.y >= 4) return;
+  vec4 r=texelFetch(bc4Texture,p,0);
+  vec4 rg=texelFetch(bc5Texture,p,0);
+  resultData.pixels[p.y*4+p.x]=uvec4(
+    round(r.r*255.0), round(rg.r*255.0),
+    round(rg.g*255.0), round(rg.a*255.0));
+}
