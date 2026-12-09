@@ -1,0 +1,88 @@
+# Android ARM64 / Mali Port Plan
+
+## Project goal
+
+Prepare an Android ARM64 adaptation of the upstream recompilation project, with a compatibility investigation for Mali GPUs. The initial target for device testing is a phone using a Unisoc T760 and Mali-G57 MC4.
+
+Mali-G57 compatibility is a development target, not a confirmed result. Do not advertise the target device as supported until the application builds, launches, renders correctly, and completes repeatable tests on that hardware.
+
+## Upstream roles
+
+- **Primary game/recompilation base:** https://github.com/andrewnakas/gtav-recomp
+  - Keep its game-specific recompilation, generated interfaces, hooks, and renderer as the primary foundation.
+  - Review its Android status and build documentation before changing build steps.
+- **Android/Mali reference:** https://github.com/prollynotzjay/ZMOD-Liberty
+  - Study Android NDK compatibility work, Vulkan capability handling, texture-format fallbacks, shader workarounds, and Mali testing notes.
+  - This is a different game's renderer and runtime. Treat its fixes as investigation leads, not drop-in code.
+- **Android interface/reference:** https://github.com/XHYN-PH/XHYN-IV-recomp
+  - Study launcher flow, touch controls, controller handling, settings, diagnostics, and Android packaging.
+  - Reuse or adapt code only after checking its license and dependency compatibility.
+
+## Engineering rules
+
+1. Preserve the primary project's own renderer and game-specific code unless a change is demonstrated to be necessary.
+2. Do not copy an entire renderer or game engine from the Android/Mali reference project.
+3. Check Vulkan device features and extensions at runtime. Do not assume all Mali GPUs expose the same capabilities.
+4. Prefer capability-based fallbacks over GPU-name checks where practical.
+5. Keep Android packaging, native libraries, and game-generated outputs clearly separated.
+6. Never commit game ISOs, title updates, proprietary game assets, generated game code, shader caches, or user save data.
+7. Preserve upstream copyright notices, licenses, and attribution. Verify the exact license of every source tree and dependency before incorporating code.
+8. Do not publish APKs or packs containing copyrighted game material. Distribute only project code and permitted build outputs.
+
+## Staged implementation
+
+### Stage 1 — Source and license audit
+- Pin the exact upstream commits to be evaluated.
+- Map the Android build scripts, NDK/SDK requirements, CMake targets, native libraries, and packaging flow.
+- Record the license of each upstream project and dependency.
+- Identify which Android components are reusable without importing the other game's engine or renderer.
+
+**Exit condition:** a reproducible source map and a license/attribution checklist.
+
+### Stage 2 — Android build baseline
+- Establish the upstream Android build on a supported Linux build environment.
+- Keep build steps separate: toolchain/dependencies, host-side code generation, Android native targets, shaders, and APK packaging.
+- Add artifact checks after each stage so failures are localized.
+- Do not run a long full build until the required source trees and scripts are present.
+
+**Exit condition:** a successful baseline build for the upstream-supported Android target, with logs and artifact verification.
+
+### Stage 3 — Mali capability investigation
+- Collect Vulkan device properties, API version, extensions, and feature bits from the target phone.
+- Specifically check buffer device address, descriptor indexing, shader integer support, texture compression support, and other features required by the primary renderer.
+- Compare those requirements with the Mali reference project's documented workarounds.
+- Implement only the fallbacks that apply to the primary renderer and validate each change independently.
+
+**Exit condition:** a documented feature matrix and a minimal, reviewable set of Mali-specific changes.
+
+### Stage 4 — Device validation
+- Install a debug build on the target device.
+- Test startup, rendering, input, audio, memory use, thermal behavior, and repeated launches.
+- Capture Vulkan diagnostics and crash logs for every failure.
+- Do not claim support based only on a successful compile or APK installation.
+
+**Exit condition:** repeatable on-device test results with known limitations documented.
+
+### Stage 5 — Release preparation
+- Recheck licenses, notices, and clean-room requirements.
+- Confirm that no game-derived files or private credentials are included.
+- Verify APK contents and signing configuration.
+- Publish only permitted artifacts, with an accurate compatibility statement.
+
+## Build workflow policy
+
+The current GitHub Actions workflow is a lightweight repository-structure check only. It is not an Android build workflow. Keep expensive compilation disabled until the source audit and staged build plan are complete.
+
+Future workflows should use independent jobs or scripts for dependency setup, host tools, Android native compilation, shader processing, packaging, and artifact verification. Cache only reproducible toolchain/dependency data; never cache or upload proprietary game data.
+
+## Current status
+
+- [x] Repository skeleton and ignore rules created.
+- [x] Lightweight repository validation workflow created.
+- [x] Android/Mali investigation plan documented.
+- [ ] Audit and pin upstream source revisions.
+- [ ] Confirm licenses and dependency compatibility.
+- [ ] Establish a clean Android build baseline.
+- [ ] Inspect target-device Vulkan capabilities.
+- [ ] Implement and test Mali-specific adaptations.
+- [ ] Produce and validate a permitted APK artifact.
