@@ -13,8 +13,8 @@ This keeps the guest texture decoding logic intact and uploads uncompressed
 host formats. It is a compatibility fallback, not an ASTC transcoder.
 
 ---
- gtav/src/native/textures.cpp | 10 ++++++----
- 1 file changed, 6 insertions(+), 4 deletions(-)
+ gtav/src/native/textures.cpp | 12 ++++++++----
+ 1 file changed, 8 insertions(+), 4 deletions(-)
 
 diff --git a/gtav/src/native/textures.cpp b/gtav/src/native/textures.cpp
 --- a/gtav/src/native/textures.cpp
@@ -37,7 +37,7 @@ diff --git a/gtav/src/native/textures.cpp b/gtav/src/native/textures.cpp
  #else
  constexpr bool kDecodeBC = false;
  #endif
-@@ -392,6 +392,10 @@ static void PackOpaqueTo565(DecodedTexture* t) {
+@@ -395,1 +395,5 @@ static void PackOpaqueTo565(DecodedTexture* t) {
 +#if defined(__ANDROID__)
 +  // B5G6R5 sampling has not been verified on the target Mali device; keep BC1 as RGBA8.
 +  return;
