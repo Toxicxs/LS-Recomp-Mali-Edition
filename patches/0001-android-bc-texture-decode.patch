@@ -6,19 +6,22 @@ loader already contains BC1-BC5 CPU decoders and enables them for iOS only.
 Enable the same conversion path for Android, where BC formats are unavailable
 on the tested device.
 
+Keep decoded BC1 textures in RGBA8 on Android until B5G6R5 sampling support is
+verified on the target GPU. BC4 and BC5 use the tested R8 and R8G8 host formats.
+
 This keeps the guest texture decoding logic intact and uploads uncompressed
 host formats. It is a compatibility fallback, not an ASTC transcoder.
 
 ---
- gtav/src/native/textures.cpp | 6 +++---
- 1 file changed, 4 insertions(+), 4 deletions(-)
+ gtav/src/native/textures.cpp | 10 ++++++----
+ 1 file changed, 6 insertions(+), 4 deletions(-)
 
 diff --git a/gtav/src/native/textures.cpp b/gtav/src/native/textures.cpp
 --- a/gtav/src/native/textures.cpp
 +++ b/gtav/src/native/textures.cpp
 @@ -28,13 +28,13 @@ using plume::RenderSwizzle;
  enum class Convert { kNone, k565, k1555, k4444, k2_10_10_10, kBC1, kBC2, kBC3, kBC4, kBC5 };
- 
+
 -// Apple's phone GPUs have no BC (DXT) formats: on iOS block-compressed textures are decoded on the
 -// CPU. A block row of the guest becomes the block's 4 texel rows, one after the other, so a decoded
 -// block row is `cols * host_bytes_per_block` bytes like every other conversion here.
@@ -34,3 +37,9 @@ diff --git a/gtav/src/native/textures.cpp b/gtav/src/native/textures.cpp
  #else
  constexpr bool kDecodeBC = false;
  #endif
+@@ -392,6 +392,10 @@ static void PackOpaqueTo565(DecodedTexture* t) {
++#if defined(__ANDROID__)
++  // B5G6R5 sampling has not been verified on the target Mali device; keep BC1 as RGBA8.
++  return;
++#endif
+   if (!kDecodeBC || t->format != RenderFormat::R8G8B8A8_UNORM) return;
