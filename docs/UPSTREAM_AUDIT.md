@@ -27,6 +27,13 @@ Repository: https://github.com/andrewnakas/gtav-recomp
 - The inspected `make_spirv.sh` contains Adreno-specific shader workarounds. It must not be used unchanged as the Mali shader pipeline.
 - The Android scripts expect a local `rexglue-sdk/` checkout and host-side codegen tools; this dependency setup must be pinned and made reproducible before CI.
 
+### Texture fallback findings
+
+- The pinned `gtav/src/native/textures.cpp` already maps BC1, BC2, and BC3 to RGBA8 when its CPU BC decoder is enabled; BC4 maps to R8_UNORM and BC5 maps to R8G8_UNORM.
+- The target phone's diagnostic test passed BC4 R8 and BC5 RG8 sampled-image plus transfer-destination support, with 64 channel comparisons and zero mismatches.
+- The same source has an optional opaque-BC1 memory optimization that repacks decoded RGBA8 into B5G6R5. That Vulkan format has not yet been verified on this phone, so the Android downstream patch now skips that optimization and keeps BC1 in the already-tested RGBA8 path.
+- The diagnostic results validate synthetic data and the device's generic Vulkan path, not the game's renderer end-to-end. The next validation must compile the patched native renderer and then exercise its real texture upload path locally with the user's legally obtained game data; no game-derived output may be uploaded or published.
+
 ## Android/Mali reference
 
 Repository: https://github.com/prollynotzjay/ZMOD-Liberty
@@ -68,4 +75,4 @@ The exact source map, script roles, toolchain mismatches, and build blockers are
 
 ## Current audit outcome
 
-The primary project has an Android build path worth evaluating, but its Mali-G57 compatibility is unproven. The standalone diagnostic has now been built and tested on the target phone. Source review found an existing BC1-BC5 CPU decoder that is enabled only for iOS; a downstream patch now enables the same decoder on Android, pending patch-CI verification, native compilation, and device texture testing. A text search found no explicit clipDistance/shaderClipDistance use in the pinned primary renderer sources or the inspected Plume/ReXGlue downstream patches, but Vulkan backend feature negotiation still requires review. Direct dependency revisions and observed licenses are recorded in [ANDROID_DEPENDENCY_PINS.md](ANDROID_DEPENDENCY_PINS.md). A full game build is not yet justified.
+The primary project has an Android build path worth evaluating, but its Mali-G57 compatibility remains unproven. The standalone Vulkan diagnostic now confirms the BC1-BC5 CPU decoder vectors, synthetic RGBA upload and shader sampling, the combined BC1-BC5 CPU-decode-to-GPU path, and the BC4 R8 / BC5 RG8 host-format sampling path on the target phone. The downstream patch enables BC decoding on Android and avoids the not-yet-verified B5G6R5 optimization. These are component-level validations only; they do not prove that the real renderer starts, uploads real textures, or renders correctly. A full game build and device renderer validation remain pending. Direct dependency revisions and observed licenses are recorded in [ANDROID_DEPENDENCY_PINS.md](ANDROID_DEPENDENCY_PINS.md). No game-derived files or outputs are part of this repository.
