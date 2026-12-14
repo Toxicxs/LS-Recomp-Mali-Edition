@@ -1,0 +1,74 @@
+name: Android Compiler Self-Test APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: android-compiler-selftest
+  cancel-in-progress: false
+
+jobs:
+  build-selftest-apk:
+    name: Package ARM64 Clang and LLD self-test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platforms;android-35"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Download successful Android ARM64 LLVM artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: android-arm64-ondevice-llvm-19.1.5
+          path: tools/compiler-selftest/app/src/main/jniLibs/arm64-v8a
+          repository: Toxicxs/LS-Recomp-Mali-Edition
+          run-id: 49337670209
+          github-token: ${{ github.token }}
+
+      - name: Validate compiler executables and Android dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd tools/compiler-selftest
+          test -s app/src/main/jniLibs/arm64-v8a/clang
+          test -s app/src/main/jniLibs/arm64-v8a/lld
+          chmod 755 app/src/main/jniLibs/arm64-v8a/clang app/src/main/jniLibs/arm64-v8a/lld
+          file app/src/main/jniLibs/arm64-v8a/clang app/src/main/jniLibs/arm64-v8a/lld
+          "${ANDROID_HOME}/ndk/"*/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf -d app/src/main/jniLibs/arm64-v8a/clang | grep NEEDED || true
+          "${ANDROID_HOME}/ndk/"*/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf -d app/src/main/jniLibs/arm64-v8a/lld | grep NEEDED || true
+
+      - name: Build experimental self-test APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd tools/compiler-selftest
+          gradle --no-daemon --stacktrace assembleDebug
+          test -s app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload experimental self-test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-compiler-selftest-arm64
+          path: tools/compiler-selftest/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
