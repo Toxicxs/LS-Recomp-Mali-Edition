@@ -2,6 +2,10 @@ name: Android Compiler Self-Test APK
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/android-compiler-selftest.yml"
+      - "tools/compiler-selftest/**"
 
 permissions:
   actions: read
