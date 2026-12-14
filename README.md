@@ -11,7 +11,7 @@ The initial device target is a phone using a Unisoc T760 platform and Mali-G57 M
 - Adapt only components that are technically compatible and properly licensed.
 - Keep Android build stages separate and verify each stage before running expensive compilation jobs.
 
-See the [Android ARM64 / Mali port plan](docs/ANDROID_MALI_PORT_PLAN.md), [upstream audit](docs/UPSTREAM_AUDIT.md), and [Android build-stage map](docs/ANDROID_BUILD_STAGE_MAP.md) for the roadmap, reviewed upstream revisions, and current technical blockers. A standalone [Mali Vulkan and BC Decoder Diagnostic](tools/vulkan-diagnostic/README.md) collects device capabilities and runs native ARM64 BC1-BC5 decoder vectors.
+See the [Android ARM64 / Mali port plan](docs/ANDROID_MALI_PORT_PLAN.md), [upstream audit](docs/UPSTREAM_AUDIT.md), [Android build-stage map](docs/ANDROID_BUILD_STAGE_MAP.md), and [three-file launcher integration findings](docs/ANDROID_THREE_FILE_FLOW_BLOCKERS.md) for the roadmap, reviewed upstream revisions, and current technical blockers. A standalone [Mali Vulkan and BC Decoder Diagnostic](tools/vulkan-diagnostic/README.md) collects device capabilities and runs native ARM64 BC1-BC5 decoder vectors.
 
 ## Upstream projects and acknowledgements
 
