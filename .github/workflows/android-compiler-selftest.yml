@@ -17,9 +17,9 @@ concurrency:
 
 jobs:
   build-selftest-apk:
-    name: Package ARM64 Clang and LLD self-test
+    name: Package ARM64 Clang, LLD and NDK headers
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - name: Check out project
         uses: actions/checkout@v4
@@ -30,10 +30,23 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Install Android SDK
+      - name: Install Android SDK and NDK headers
         uses: android-actions/setup-android@v3
         with:
-          packages: "platforms;android-35"
+          packages: "platforms;android-35 ndk;27.2.12479018"
+
+      - name: Package NDK C++ and Android headers for on-device test
+        shell: bash
+        run: |
+          set -euo pipefail
+          NDK="$ANDROID_HOME/ndk/27.2.12479018"
+          SYSROOT="$NDK/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
+          test -s "$SYSROOT/usr/include/c++/v1/vector"
+          test -d "$SYSROOT/usr/include/aarch64-linux-android"
+          mkdir -p tools/compiler-selftest/app/src/main/assets
+          cd "$SYSROOT"
+          zip -qr "$GITHUB_WORKSPACE/tools/compiler-selftest/app/src/main/assets/ndk-headers.zip" usr/include
+          ls -lh "$GITHUB_WORKSPACE/tools/compiler-selftest/app/src/main/assets/ndk-headers.zip"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -57,12 +70,9 @@ jobs:
           test -s app/src/main/jniLibs/arm64-v8a/clang
           test -s app/src/main/jniLibs/arm64-v8a/lld
           chmod 755 app/src/main/jniLibs/arm64-v8a/clang app/src/main/jniLibs/arm64-v8a/lld
-          # Android's jniLibs packaging only includes shared-library files ending in .so.
-          # Keep the original executable names and add the Android package names.
           cp app/src/main/jniLibs/arm64-v8a/clang app/src/main/jniLibs/arm64-v8a/libclang.so
           cp app/src/main/jniLibs/arm64-v8a/lld app/src/main/jniLibs/arm64-v8a/liblld.so
           chmod 755 app/src/main/jniLibs/arm64-v8a/libclang.so app/src/main/jniLibs/arm64-v8a/liblld.so
-          file app/src/main/jniLibs/arm64-v8a/clang app/src/main/jniLibs/arm64-v8a/lld
           file app/src/main/jniLibs/arm64-v8a/libclang.so app/src/main/jniLibs/arm64-v8a/liblld.so
           readelf -d app/src/main/jniLibs/arm64-v8a/clang | grep NEEDED || true
           readelf -d app/src/main/jniLibs/arm64-v8a/lld | grep NEEDED || true
@@ -76,11 +86,12 @@ jobs:
           test -s app/build/outputs/apk/debug/app-debug.apk
           unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -F 'lib/arm64-v8a/libclang.so'
           unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -F 'lib/arm64-v8a/liblld.so'
+          unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -F 'assets/ndk-headers.zip'
 
       - name: Upload experimental self-test APK
         uses: actions/upload-artifact@v4
         with:
-          name: android-compiler-selftest-arm64
+          name: android-compiler-selftest-arm64-stage2
           path: tools/compiler-selftest/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
