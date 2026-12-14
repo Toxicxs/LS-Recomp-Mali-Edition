@@ -1,0 +1,90 @@
+name: Android On-Device LLVM Toolchain
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-on-device-llvm
+  cancel-in-progress: false
+
+jobs:
+  build-android-llvm:
+    name: Build ARM64 Clang and LLD for on-device experiments
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      JOBS: "2"
+      CMAKE_BUILD_PARALLEL_LEVEL: "2"
+      NATIVE_FIVE_WORKSPACE: ${{ runner.temp }}/native-five-build
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+
+      - name: Prepare pinned source trees
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/prepare-android-sources.sh
+          test -x "$NATIVE_FIVE_WORKSPACE/gtav-recomp/tools/android/build_llvm.sh"
+
+      - name: Install Java and Android build dependencies
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android NDK and CMake
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools"
+
+      - name: Install pinned NDK and host tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y ninja-build cmake build-essential python3
+          sdkmanager --install "ndk;29.0.14206865"
+          mkdir -p "$HOME/android-tools"
+          cat > "$HOME/android-tools/env.sh" <<'EOF'
+          export ANDROID_HOME="${ANDROID_HOME}"
+          export ANDROID_SDK_ROOT="${ANDROID_HOME}"
+          export ANDROID_NDK_HOME="${ANDROID_HOME}/ndk/29.0.14206865"
+          export PATH="${ANDROID_HOME}/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/bin:${PATH}"
+          EOF
+          test -f "$ANDROID_HOME/ndk/29.0.14206865/build/cmake/android.toolchain.cmake"
+          cmake --version
+          ninja --version
+          java -version
+
+      - name: Check runner memory before expensive link
+        shell: bash
+        run: |
+          set -euo pipefail
+          free -h
+          awk '/MemAvailable/ { if ($2 < 4000000) { print "Insufficient available memory for LLVM link"; exit 1 } }' /proc/meminfo
+
+      - name: Build LLVM 19.1.5 for Android ARM64
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$NATIVE_FIVE_WORKSPACE/gtav-recomp"
+          bash tools/android/build_llvm.sh 2
+          test -s build/android-llvm/out/clang
+          test -s build/android-llvm/out/lld
+          file build/android-llvm/out/clang build/android-llvm/out/lld
+          "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -h build/android-llvm/out/clang
+          "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -h build/android-llvm/out/lld
+
+      - name: Upload experimental on-device compiler binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-arm64-ondevice-llvm-19.1.5
+          path: |
+            ${{ runner.temp }}/native-five-build/gtav-recomp/build/android-llvm/out/clang
+            ${{ runner.temp }}/native-five-build/gtav-recomp/build/android-llvm/out/lld
+          if-no-files-found: error
+          retention-days: 3
