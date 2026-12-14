@@ -57,7 +57,13 @@ jobs:
           test -s app/src/main/jniLibs/arm64-v8a/clang
           test -s app/src/main/jniLibs/arm64-v8a/lld
           chmod 755 app/src/main/jniLibs/arm64-v8a/clang app/src/main/jniLibs/arm64-v8a/lld
+          # Android's jniLibs packaging only includes shared-library files ending in .so.
+          # Keep the original executable names and add the Android package names.
+          cp app/src/main/jniLibs/arm64-v8a/clang app/src/main/jniLibs/arm64-v8a/libclang.so
+          cp app/src/main/jniLibs/arm64-v8a/lld app/src/main/jniLibs/arm64-v8a/liblld.so
+          chmod 755 app/src/main/jniLibs/arm64-v8a/libclang.so app/src/main/jniLibs/arm64-v8a/liblld.so
           file app/src/main/jniLibs/arm64-v8a/clang app/src/main/jniLibs/arm64-v8a/lld
+          file app/src/main/jniLibs/arm64-v8a/libclang.so app/src/main/jniLibs/arm64-v8a/liblld.so
           readelf -d app/src/main/jniLibs/arm64-v8a/clang | grep NEEDED || true
           readelf -d app/src/main/jniLibs/arm64-v8a/lld | grep NEEDED || true
 
@@ -68,6 +74,8 @@ jobs:
           cd tools/compiler-selftest
           gradle --no-daemon --stacktrace assembleDebug
           test -s app/build/outputs/apk/debug/app-debug.apk
+          unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -F 'lib/arm64-v8a/libclang.so'
+          unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -F 'lib/arm64-v8a/liblld.so'
 
       - name: Upload experimental self-test APK
         uses: actions/upload-artifact@v4
