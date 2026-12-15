@@ -113,7 +113,7 @@ public final class MainActivity extends Activity {
         File basic = new File(work, "hello.cpp");
         File basicObj = new File(work, "hello.o");
         write(basic, "extern \"C\" int nativefive_answer() { return 42; }\n");
-        log.append("\n[1/2] Compilação C++ básica...\n");
+        log.append("\n[1/5] Compilação C++ básica...\n");
         log.append(run(new String[]{clang.getAbsolutePath(), "-target", "aarch64-linux-android30",
                 "-c", "-fPIC", "-nostdinc", basic.getAbsolutePath(), "-o", basicObj.getAbsolutePath()}, work));
         if (!basicObj.isFile() || basicObj.length() == 0) throw new Exception("Falha no teste básico");
@@ -157,7 +157,7 @@ public final class MainActivity extends Activity {
                 " std::vector<int> v{4, 1, 3, 2}; std::sort(v.begin(), v.end());\n" +
                 " std::array<int, 2> a{v.front(), v.back()}; std::string s = \"arm64\";\n" +
                 " return static_cast<int>(a[0] + a[1] + s.size()); }\n");
-        log.append("\n[2/2] Compilando vector/string/array/algorithm do libc++...\n");
+        log.append("\n[2/5] Compilando vector/string/array/algorithm do libc++...\n");
         log.append(run(new String[]{clang.getAbsolutePath(), "-target", "aarch64-linux-android30",
                 "-std=c++20", "-fPIC", "-nostdinc++",
                 "-resource-dir", new File(ndkRoot, "clang-resource").getAbsolutePath(),
@@ -171,7 +171,7 @@ public final class MainActivity extends Activity {
         if (!libcxx.isFile() || libcxx.length() == 0)
             throw new Exception("libc++_shared.so do NDK não foi empacotada");
         File linked = new File(work, "libnativefive_stltest.so");
-        log.append("\n[3/4] Linkando objeto STL com libc++ usando LLD...\n");
+        log.append("\n[3/5] Linkando objeto STL com libc++ usando LLD...\n");
         log.append(run(new String[]{lld.getAbsolutePath(), "-flavor", "gnu", "-m", "aarch64linux",
                 "-shared", "-soname", "libnativefive_stltest.so", "-o", linked.getAbsolutePath(),
                 object.getAbsolutePath(), libcxx.getAbsolutePath()}, work));
@@ -190,7 +190,7 @@ public final class MainActivity extends Activity {
         ActivityManager.MemoryInfo memoryBefore = new ActivityManager.MemoryInfo();
         activityManager.getMemoryInfo(memoryBefore);
         long compileStarted = SystemClock.elapsedRealtime();
-        log.append("\n[4/4] Compilando funções reais BC1-BC5 de textures.cpp para Android ARM64...\n");
+        log.append("\n[4/5] Compilando funções reais BC1-BC5 de textures.cpp para Android ARM64...\n");
         log.append(run(new String[]{clang.getAbsolutePath(), "-target", "aarch64-linux-android30",
                 "-std=c++17", "-O2", "-Wall", "-Wextra", "-Werror", "-fPIC", "-nostdinc++",
                 "-resource-dir", new File(ndkRoot, "clang-resource").getAbsolutePath(),
@@ -217,7 +217,7 @@ public final class MainActivity extends Activity {
         if (!decoderResults.contains("All production BC1-BC5 decoder vectors passed."))
             throw new Exception("Os vetores BC1-BC5 falharam no Android");
 
-        log.append("\nSUCESSO: Clang compilou C++ básico, STL e funções reais BC1-BC5 extraídas do textures.cpp do GTA V Recomp.\n");
+        log.append("\nSUCESSO: Clang compilou e executou os vetores das funções reais BC1-BC5 do GTA V Recomp no Android.\n");
         log.append("Objeto básico: ").append(basicObj.length()).append(" bytes\n");
         log.append("Objeto STL: ").append(object.length()).append(" bytes\n");
         log.append("Biblioteca linkada: ").append(linked.length()).append(" bytes\n");
