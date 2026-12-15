@@ -1,5 +1,14 @@
 cmake_minimum_required(VERSION 3.22.1)
-project(vulkan_probe LANGUAGES CXX)
+project(vulkan_probe LANGUAGES C CXX)
+
+set(PLUME_SOURCE_DIR "${CMAKE_CURRENT_LIST_DIR}/../../../../plume" CACHE PATH "Pinned Plume source tree")
+if(NOT EXISTS "${PLUME_SOURCE_DIR}/CMakeLists.txt")
+    message(FATAL_ERROR "Pinned Plume source tree not found: ${PLUME_SOURCE_DIR}")
+endif()
+
+set(PLUME_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+add_subdirectory("${PLUME_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/plume")
+target_compile_definitions(plume PRIVATE NDEBUG)
 
 add_library(vulkan_probe SHARED
     vulkan_probe.cpp
@@ -8,9 +17,10 @@ add_library(vulkan_probe SHARED
     vulkan_bc_upload_probe.cpp
     vulkan_bc_native_formats_probe.cpp
     bc_decoder_vectors.cpp
+    plume_vulkan_probe.cpp
 )
 
 find_library(vulkan-lib vulkan)
 find_library(log-lib log)
-
-target_link_libraries(vulkan_probe PRIVATE ${vulkan-lib} ${log-lib})
+find_library(android-lib android)
+target_link_libraries(vulkan_probe PRIVATE plume ${vulkan-lib} ${log-lib} ${android-lib})
