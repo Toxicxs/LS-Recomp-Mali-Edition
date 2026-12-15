@@ -105,3 +105,20 @@ The report now includes the core Vulkan feature `vertexPipelineStoresAndAtomics`
 The v2 diagnostic APK was built by workflow run `49647437587` on branch `migration/upstream-v0.5.0-android-build`. Download the artifact named `Mali-ARM64-Stage17-Plume-Mip-Texture-Test` from that run, install its APK, open the app, tap **Copy diagnostic report**, and share the complete text. The report header should say `Report version: 2` and include `vertexPipelineStoresAndAtomics: YES/NO` for each physical device.
 
 The successful workflow confirms that the APK compiled and was packaged for ARM64. It does not establish the feature value on the Moto G35; that value is known only after running the APK on the phone.
+
+
+## Stage 17 diagnostic refinement — pitch, offsets and row guards
+
+The Plume runtime probe has been expanded after the Moto G35 reported 139 mismatches on a 7x5 RGBA8 round trip. The new probe deliberately tests:
+
+- 1x1 tightly packed control case.
+- 7x5 with tight 28-byte rows.
+- 7x5 with padded 32-byte rows (8 texels per row).
+- 13x9 with padded rows (16 texels per row).
+- 16x8 across five mip levels with padded rows.
+- Separate non-zero, 64-byte-aligned upload and readback offsets.
+- Per-pixel patterns, per-row mismatch counts, and first actual/expected byte diagnostics.
+
+The test compares only active pixel bytes; row padding is reserved to reveal pitch handling and is not treated as image content. It continues to later cases after a failure. This is a diagnostic refinement, not a fix to Plume. The result on the phone will tell us whether the failure follows tight pitch, padded pitch, offsets, or mip-level handling. No production renderer patch should be made until the report isolates the cause.
+
+To run the revised probe, build/install the latest Mali Vulkan Stage 17 APK from the migration branch workflow, then run the Plume Vulkan backend runtime test and share the complete report.
