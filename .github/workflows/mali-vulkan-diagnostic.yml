@@ -111,6 +111,18 @@ jobs:
             tools/vulkan-diagnostic/app/src/main/cpp/bc_decoder_vectors.cpp
           test -s tools/vulkan-diagnostic/app/src/main/cpp/bc_decoder_vectors.cpp
 
+      - name: Check out pinned Plume Vulkan backend and dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --filter=blob:none --recurse-submodules https://github.com/renderbag/plume.git tools/vulkan-diagnostic/plume
+          git -C tools/vulkan-diagnostic/plume checkout --detach 0ce184b19270e49236afbb74052a6b267494b86b
+          git -C tools/vulkan-diagnostic/plume submodule update --init --recursive
+          test -s tools/vulkan-diagnostic/plume/plume_vulkan.cpp
+          test -s tools/vulkan-diagnostic/plume/contrib/volk/volk.h
+          test -s tools/vulkan-diagnostic/plume/contrib/VulkanMemoryAllocator/include/vk_mem_alloc.h
+          test -s tools/vulkan-diagnostic/plume/contrib/Vulkan-Headers/include/vulkan/vulkan.h
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
