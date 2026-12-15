@@ -120,6 +120,7 @@ public final class MainActivity extends Activity {
         log.append("\n[2/2] Compilando vector/string/array/algorithm do libc++...\n");
         log.append(run(new String[]{clang.getAbsolutePath(), "-target", "aarch64-linux-android30",
                 "-std=c++20", "-fPIC", "-nostdinc++",
+                "-resource-dir", new File(ndkRoot, "clang-resource").getAbsolutePath(),
                 "-isystem", cxx.getAbsolutePath(),
                 "-isystem", target.getAbsolutePath(),
                 "-isystem", include.getAbsolutePath(),
