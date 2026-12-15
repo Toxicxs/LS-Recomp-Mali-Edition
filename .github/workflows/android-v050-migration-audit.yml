@@ -1,6 +1,9 @@
 name: Android v0.5.0 Migration Patch Audit
 
 on:
+  push:
+    branches:
+      - migration/upstream-v0.5.0-android-build
   workflow_dispatch:
 
 permissions:
