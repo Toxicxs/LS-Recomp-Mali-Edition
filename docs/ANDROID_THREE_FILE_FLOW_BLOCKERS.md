@@ -75,3 +75,29 @@ title updates, extracted game data, generated game code, or shaders in this publ
 - The game library and shader files are present in app-private executable storage.
 - Fresh install, interrupted install/resume, invalid inputs, relaunch, Vulkan startup, and Mali-G57
   rendering are tested on the target phone.
+
+## Superseding discovery: upstream v0.5.0 adds on-device build (2026-12-15)
+
+The blockers above describe only our pinned upstream revision `2a76184f563e4b604a88bea8eeed1334e77f3220`. The official upstream `v0.5.0` tag is 147 commits ahead and includes a completed Android on-device pipeline. Its Android release notes report a Galaxy S23 FE test that generated all 811 expected source files, compiled and linked the private game library, and reached the open world.
+
+The new upstream flow is not just a modified picker:
+- `SetupActivity` calls `nativeBuildGame` after the game data is installed or adopted.
+- JNI calls `loader::RunAndroidOnDevice`.
+- The installer runs codegen, verifies generated files against reference hashes, compiles the generated ARM64 C++ sources with Clang, and links with LLD.
+- The public APK carries the compiler/recompiler tools and a clean-room kit; the private game library is built in app-private storage.
+- The release notes state about 40 GB free is needed when installing from disc images, or about 16 GB when the game data is copied from a PC installation.
+
+**This does not mean the feature is already present in this Mali fork.** Our source-preparation script still checks out the older pin, and our downstream Mali patches have not yet been rebased onto v0.5.0. In particular, the new upstream shader path includes Adreno-specific assumptions; it must not replace our Mali shader handling.
+
+### Device feasibility warning
+
+Upstream's published Android baseline is Snapdragon 845 or newer, tested on Snapdragon 8 Gen 1. The Moto G35 (Unisoc T760, Mali-G57, 4 GB RAM) is outside that tested baseline. Upstream's Android compiler scheduler uses live `MemAvailable`, reserves 1536 MB, and estimates 384 MB per Clang job; this can reduce concurrency to one job, but it is not proof that a 4 GB device will avoid OOM during the largest translation unit or final link.
+
+### Updated status and next steps
+
+- On-device build architecture: **implemented and tested upstream**.
+- Integration into `LS-Recomp-Mali-Edition`: **not yet performed**.
+- Full build on Moto G35: **not tested**.
+- Mali shader compatibility and final game launch: **not proven by the upstream Adreno/S23 FE test**.
+
+Before changing the source pin, rebase and test both downstream patches against the v0.5.0 source tree, inspect its SDK and XenosRecomp revisions, and preserve the Plume/Mali work. Keep the existing game-pack route as fallback until the new path passes device tests. Never upload the user's discs, generated C++, game library, shaders or private pack to public GitHub Actions or releases.
