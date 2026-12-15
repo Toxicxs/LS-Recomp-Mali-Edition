@@ -52,13 +52,19 @@ Java_org_nativefive_vulkandiagnostic_PlumeVulkanProbe_runNative(JNIEnv* env, jcl
         const TestCase cases[] = {
             {1, 1, 1, 1, 64, 128, "1x1 tight control"},
             {7, 5, 1, 1, 64, 128, "7x5 tight control"},
-            {7, 5, 1, 4, 64, 128, "7x5 padded control"},
+            {7, 5, 1, 4, 64, 128, "7x5 padded 32-byte pitch baseline"},
+            {7, 5, 1, 16, 256, 512, "7x5 padded 64-byte pitch isolated"},
             {13, 9, 1, 1, 64, 128, "13x9 tight 52-byte pitch"},
             {13, 9, 1, 14, 64, 128, "13x9 padded 56-byte pitch"},
             {13, 9, 1, 15, 64, 128, "13x9 padded 60-byte pitch"},
             {13, 9, 1, 16, 64, 128, "13x9 padded 64-byte pitch"},
             {13, 9, 1, 16, 192, 320, "13x9 64-byte pitch shifted offsets"},
-            {16, 8, 5, 4, 64, 128, "16x8 mip chain 64-byte pitch"}
+            {16, 8, 5, 16, 64, 128, "16x8 full mip chain 64-byte pitch"},
+            {16, 8, 1, 16, 64, 128, "isolated mip 0: 16x8"},
+            {8, 4, 1, 16, 64, 128, "isolated mip 1: 8x4"},
+            {4, 2, 1, 16, 64, 128, "isolated mip 2: 4x2"},
+            {2, 1, 1, 16, 64, 128, "isolated mip 3: 2x1"},
+            {1, 1, 1, 16, 64, 128, "isolated mip 4: 1x1"}
         };
         uint32_t totalBytesCompared = 0;
         uint32_t totalMipsPassed = 0;
@@ -160,9 +166,10 @@ Java_org_nativefive_vulkandiagnostic_PlumeVulkanProbe_runNative(JNIEnv* env, jcl
             }
             const auto *actual = static_cast<const uint8_t *>(readbackMap);
             uint32_t mismatches = 0;
-            uint32_t firstRow = 0, firstColumn = 0, firstChannel = 0;
+            uint32_t firstMip = 0, firstRow = 0, firstColumn = 0, firstChannel = 0;
             uint8_t firstActual = 0, firstExpected = 0;
             std::vector<uint32_t> rowMismatches;
+            std::vector<uint32_t> mipMismatches(mips.size(), 0);
             for (uint32_t level = 0; level < mips.size(); ++level) {
                 const auto &m = mips[level];
                 for (uint32_t y = 0; y < m.height; ++y) {
@@ -175,11 +182,12 @@ Java_org_nativefive_vulkandiagnostic_PlumeVulkanProbe_runNative(JNIEnv* env, jcl
                             const uint8_t got = actual[dstAt];
                             if (got != expected) {
                                 if (mismatches == 0) {
-                                    firstRow = y; firstColumn = x; firstChannel = c;
+                                    firstMip = level; firstRow = y; firstColumn = x; firstChannel = c;
                                     firstActual = got; firstExpected = expected;
                                 }
                                 ++mismatches;
                                 ++rowErrors;
+                                ++mipMismatches[level];
                             }
                         }
                     }
@@ -194,12 +202,14 @@ Java_org_nativefive_vulkandiagnostic_PlumeVulkanProbe_runNative(JNIEnv* env, jcl
                     << ", row pitch " << mips[0].rowWidth * 4u << " bytes, upload offset "
                     << uploadBase << ", readback offset " << readbackBase << ") mismatches: "
                     << mismatches << "\n";
-                out << "First mismatch: mip 0 row " << firstRow << ", pixel " << firstColumn
+                out << "First mismatch: mip " << firstMip << " row " << firstRow << ", pixel " << firstColumn
                     << ", channel " << firstChannel << ", actual="
                     << static_cast<uint32_t>(firstActual) << ", expected="
                     << static_cast<uint32_t>(firstExpected) << "\n";
                 out << "Per-row mismatches:";
                 for (uint32_t n : rowMismatches) out << " " << n;
+                out << "\\nMip mismatches:";
+                for (uint32_t n : mipMismatches) out << " " << n;
                 out << "\n";
                 continue;
             }
