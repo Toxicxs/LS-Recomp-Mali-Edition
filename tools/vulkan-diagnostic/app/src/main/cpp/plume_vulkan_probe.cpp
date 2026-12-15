@@ -1,7 +1,6 @@
 #include <jni.h>
 #include "plume_vulkan.h"
 #include <algorithm>
-#include <array>
 #include <cstdint>
 #include <cstring>
 #include <memory>
@@ -27,7 +26,6 @@ Java_org_nativefive_vulkandiagnostic_PlumeVulkanProbe_runNative(JNIEnv* env, jcl
         std::unique_ptr<plume::RenderDevice> device = renderInterface.createDevice(std::string{});
         if (!device) {
             out << "FAIL: Plume could not create a logical Vulkan device.\n";
-            out << "Required device extensions/features or queue setup may be incompatible.\n";
             return env->NewStringUTF(out.str().c_str());
         }
         out << "PASS: Plume logical Vulkan device created.\n";
@@ -38,133 +36,188 @@ Java_org_nativefive_vulkandiagnostic_PlumeVulkanProbe_runNative(JNIEnv* env, jcl
             out << "FAIL: Plume COPY command queue creation returned null.\n";
             return env->NewStringUTF(out.str().c_str());
         }
-        std::unique_ptr<plume::RenderCommandList> commands = queue->createCommandList();
-        std::unique_ptr<plume::RenderCommandFence> fence = device->createCommandFence();
-        if (!commands || !fence) {
+        auto emptyCommands = queue->createCommandList();
+        auto emptyFence = device->createCommandFence();
+        if (!emptyCommands || !emptyFence) {
             out << "FAIL: Plume command list or fence creation returned null.\n";
             return env->NewStringUTF(out.str().c_str());
         }
-        commands->begin();
-        commands->end();
-        queue->executeCommandLists(commands.get(), fence.get());
-        queue->waitForCommandFence(fence.get());
+        emptyCommands->begin();
+        emptyCommands->end();
+        queue->executeCommandLists(emptyCommands.get(), emptyFence.get());
+        queue->waitForCommandFence(emptyFence.get());
         out << "PASS: Plume COPY command list recorded, submitted and completed.\n";
 
-        // Stage 17: exercise Plume's real texture-copy path across non-square,
-        // odd-sized and mipmapped RGBA8 subresources using synthetic bytes only.
-        struct TextureCase { uint32_t width; uint32_t height; uint32_t mipLevels; const char *label; };
-        const TextureCase cases[] = {
-            {1, 1, 1, "1x1"},
-            {7, 5, 1, "7x5 odd/non-square"},
-            {13, 9, 1, "13x9 odd/non-square"},
-            {16, 8, 5, "16x8 mip chain"}
+        struct TestCase { uint32_t width, height, mipLevels, pitchAlignment; const char *label; };
+        const TestCase cases[] = {
+            {1, 1, 1, 1, "1x1 tight"},
+            {7, 5, 1, 1, "7x5 tight pitch"},
+            {7, 5, 1, 4, "7x5 padded pitch"},
+            {13, 9, 1, 4, "13x9 padded pitch"},
+            {16, 8, 5, 4, "16x8 mip chain"}
         };
-        uint32_t totalBytesVerified = 0;
-        uint32_t totalMipsVerified = 0;
-        for (const TextureCase &testCase : cases) {
-            const auto format = plume::RenderFormat::R8G8B8A8_UNORM;
+        uint32_t totalBytesCompared = 0;
+        uint32_t totalMipsPassed = 0;
+        uint32_t failedCases = 0;
+        const auto format = plume::RenderFormat::R8G8B8A8_UNORM;
+
+        for (const TestCase &tc : cases) {
             auto texture = device->createTexture(plume::RenderTextureDesc::Texture2D(
-                testCase.width, testCase.height, testCase.mipLevels, format));
+                tc.width, tc.height, tc.mipLevels, format));
             if (!texture) {
-                out << "FAIL: Plume texture allocation failed for " << testCase.label << ".\\n";
-                return env->NewStringUTF(out.str().c_str());
+                out << "FAIL: texture allocation: " << tc.label << "\n";
+                ++failedCases;
+                continue;
             }
 
-            struct MipRecord { uint32_t width; uint32_t height; uint64_t offset; uint64_t size; };
-            std::vector<MipRecord> mips;
+            struct Mip { uint32_t width, height, rowWidth; uint64_t offset, size; };
+            std::vector<Mip> mips;
             uint64_t totalSize = 0;
-            for (uint32_t mip = 0; mip < testCase.mipLevels; ++mip) {
-                const uint32_t mipWidth = std::max(1u, testCase.width >> mip);
-                const uint32_t mipHeight = std::max(1u, testCase.height >> mip);
-                totalSize = (totalSize + 15u) & ~uint64_t(15u);
-                const uint64_t mipSize = uint64_t(mipWidth) * mipHeight * 4u;
-                mips.push_back({mipWidth, mipHeight, totalSize, mipSize});
-                totalSize += mipSize;
+            for (uint32_t level = 0; level < tc.mipLevels; ++level) {
+                const uint32_t w = std::max(1u, tc.width >> level);
+                const uint32_t h = std::max(1u, tc.height >> level);
+                const uint32_t pitch = ((w + tc.pitchAlignment - 1) / tc.pitchAlignment) * tc.pitchAlignment;
+                totalSize = (totalSize + 63u) & ~uint64_t(63u);
+                const uint64_t bytes = uint64_t(pitch) * h * 4u;
+                mips.push_back({w, h, pitch, totalSize, bytes});
+                totalSize += bytes;
             }
-            auto upload = device->createBuffer(plume::RenderBufferDesc::UploadBuffer(totalSize));
-            auto readback = device->createBuffer(plume::RenderBufferDesc::ReadbackBuffer(totalSize));
+            // Distinct non-zero, 64-byte-aligned offsets expose offset handling.
+            const uint64_t uploadBase = 64;
+            const uint64_t readbackBase = 128;
+            const uint64_t bufferSize = totalSize + readbackBase + 64;
+            auto upload = device->createBuffer(plume::RenderBufferDesc::UploadBuffer(bufferSize));
+            auto readback = device->createBuffer(plume::RenderBufferDesc::ReadbackBuffer(bufferSize));
             if (!upload || !readback) {
-                out << "FAIL: Plume staging buffer allocation failed for " << testCase.label << ".\\n";
-                return env->NewStringUTF(out.str().c_str());
+                out << "FAIL: staging allocation: " << tc.label << "\n";
+                ++failedCases;
+                continue;
             }
-            std::vector<uint8_t> expected(static_cast<size_t>(totalSize), 0);
-            for (uint32_t mip = 0; mip < mips.size(); ++mip) {
-                const auto &record = mips[mip];
-                for (uint64_t i = 0; i < record.size; ++i) {
-                    expected[static_cast<size_t>(record.offset + i)] =
-                        static_cast<uint8_t>((i * 37u + mip * 53u + record.width * 3u + record.height * 7u) & 0xffu);
+
+            std::vector<uint8_t> uploadBytes(static_cast<size_t>(bufferSize), 0xA5);
+            for (uint32_t level = 0; level < mips.size(); ++level) {
+                const auto &m = mips[level];
+                for (uint32_t y = 0; y < m.height; ++y) {
+                    for (uint32_t x = 0; x < m.width; ++x) {
+                        const uint64_t at = uploadBase + m.offset + (uint64_t(y) * m.rowWidth + x) * 4u;
+                        for (uint32_t c = 0; c < 4; ++c)
+                            uploadBytes[static_cast<size_t>(at + c)] =
+                                static_cast<uint8_t>((x * 17u + y * 29u + level * 43u + c * 61u + 7u) & 0xffu);
+                    }
                 }
             }
-            plume::RenderRange fullRange(0, totalSize);
-            void *uploadMemory = upload->map(0, &fullRange);
-            if (!uploadMemory) {
-                out << "FAIL: Plume upload map failed for " << testCase.label << ".\\n";
-                return env->NewStringUTF(out.str().c_str());
-            }
-            std::memcpy(uploadMemory, expected.data(), static_cast<size_t>(totalSize));
-            upload->unmap(0, &fullRange);
 
-            commands = queue->createCommandList();
-            fence = device->createCommandFence();
+            plume::RenderRange uploadRange(0, bufferSize);
+            void *uploadMap = upload->map(0, &uploadRange);
+            if (!uploadMap) {
+                out << "FAIL: upload map: " << tc.label << "\n";
+                ++failedCases;
+                continue;
+            }
+            std::memcpy(uploadMap, uploadBytes.data(), uploadBytes.size());
+            upload->unmap(0, &uploadRange);
+
+            auto commands = queue->createCommandList();
+            auto fence = device->createCommandFence();
             if (!commands || !fence) {
-                out << "FAIL: Plume transfer command allocation failed for " << testCase.label << ".\\n";
-                return env->NewStringUTF(out.str().c_str());
+                out << "FAIL: command allocation: " << tc.label << "\n";
+                ++failedCases;
+                continue;
             }
             commands->begin();
             commands->barriers(plume::RenderBarrierStage::COPY,
                 plume::RenderTextureBarrier(texture.get(), plume::RenderTextureLayout::COPY_DEST));
-            for (uint32_t mip = 0; mip < mips.size(); ++mip) {
-                const auto &record = mips[mip];
+            for (uint32_t level = 0; level < mips.size(); ++level) {
+                const auto &m = mips[level];
                 commands->copyTextureRegion(
-                    plume::RenderTextureCopyLocation::Subresource(texture.get(), mip),
+                    plume::RenderTextureCopyLocation::Subresource(texture.get(), level),
                     plume::RenderTextureCopyLocation::PlacedFootprint(
-                        upload.get(), format, record.width, record.height, 1, record.width, record.offset));
+                        upload.get(), format, m.width, m.height, 1, m.rowWidth, uploadBase + m.offset));
             }
             commands->barriers(plume::RenderBarrierStage::COPY,
                 plume::RenderTextureBarrier(texture.get(), plume::RenderTextureLayout::COPY_SOURCE));
-            for (uint32_t mip = 0; mip < mips.size(); ++mip) {
-                const auto &record = mips[mip];
+            for (uint32_t level = 0; level < mips.size(); ++level) {
+                const auto &m = mips[level];
                 commands->copyTextureRegion(
                     plume::RenderTextureCopyLocation::PlacedFootprint(
-                        readback.get(), format, record.width, record.height, 1, record.width, record.offset),
-                    plume::RenderTextureCopyLocation::Subresource(texture.get(), mip));
+                        readback.get(), format, m.width, m.height, 1, m.rowWidth, readbackBase + m.offset),
+                    plume::RenderTextureCopyLocation::Subresource(texture.get(), level));
             }
             commands->end();
             queue->executeCommandLists(commands.get(), fence.get());
             queue->waitForCommandFence(fence.get());
 
-            void *readbackMemory = readback->map(0, &fullRange);
-            if (!readbackMemory) {
-                out << "FAIL: Plume readback map failed for " << testCase.label << ".\\n";
-                return env->NewStringUTF(out.str().c_str());
+            plume::RenderRange readbackRange(0, bufferSize);
+            void *readbackMap = readback->map(0, &readbackRange);
+            if (!readbackMap) {
+                out << "FAIL: readback map: " << tc.label << "\n";
+                ++failedCases;
+                continue;
             }
-            const auto *actual = static_cast<const uint8_t *>(readbackMemory);
+            const auto *actual = static_cast<const uint8_t *>(readbackMap);
             uint32_t mismatches = 0;
-            uint64_t firstMismatch = 0;
-            for (const auto &record : mips) {
-                for (uint64_t i = 0; i < record.size; ++i) {
-                    const uint64_t index = record.offset + i;
-                    if (actual[index] != expected[static_cast<size_t>(index)]) {
-                        if (mismatches == 0) firstMismatch = index;
-                        ++mismatches;
+            uint32_t firstRow = 0, firstColumn = 0, firstChannel = 0;
+            uint8_t firstActual = 0, firstExpected = 0;
+            std::vector<uint32_t> rowMismatches;
+            for (uint32_t level = 0; level < mips.size(); ++level) {
+                const auto &m = mips[level];
+                for (uint32_t y = 0; y < m.height; ++y) {
+                    uint32_t rowErrors = 0;
+                    for (uint32_t x = 0; x < m.width; ++x) {
+                        for (uint32_t c = 0; c < 4; ++c) {
+                            const uint64_t srcAt = uploadBase + m.offset + (uint64_t(y) * m.rowWidth + x) * 4u + c;
+                            const uint64_t dstAt = readbackBase + m.offset + (uint64_t(y) * m.rowWidth + x) * 4u + c;
+                            const uint8_t expected = uploadBytes[static_cast<size_t>(srcAt)];
+                            const uint8_t got = actual[dstAt];
+                            if (got != expected) {
+                                if (mismatches == 0) {
+                                    firstRow = y; firstColumn = x; firstChannel = c;
+                                    firstActual = got; firstExpected = expected;
+                                }
+                                ++mismatches;
+                                ++rowErrors;
+                            }
+                        }
                     }
+                    rowMismatches.push_back(rowErrors);
                 }
             }
-            readback->unmap(0, &fullRange);
-            if (mismatches != 0) {
-                out << "FAIL: " << testCase.label << " readback mismatches: " << mismatches
-                    << ", first byte offset: " << firstMismatch << ".\\n";
-                return env->NewStringUTF(out.str().c_str());
+            readback->unmap(0, &readbackRange);
+
+            if (mismatches) {
+                ++failedCases;
+                out << "FAIL: " << tc.label << " (" << tc.width << "x" << tc.height
+                    << ", row pitch " << mips[0].rowWidth * 4u << " bytes, upload offset "
+                    << uploadBase << ", readback offset " << readbackBase << ") mismatches: "
+                    << mismatches << "\n";
+                out << "First mismatch: mip 0 row " << firstRow << ", pixel " << firstColumn
+                    << ", channel " << firstChannel << ", actual="
+                    << static_cast<uint32_t>(firstActual) << ", expected="
+                    << static_cast<uint32_t>(firstExpected) << "\n";
+                out << "Per-row mismatches:";
+                for (uint32_t n : rowMismatches) out << " " << n;
+                out << "\n";
+                continue;
             }
-            totalBytesVerified += static_cast<uint32_t>(totalSize);
-            totalMipsVerified += testCase.mipLevels;
-            out << "PASS: Plume " << testCase.label << " texture upload/readback, "
-                << testCase.mipLevels << " mip(s), " << totalSize << " staging bytes, 0 mismatches.\\n";
+
+            uint32_t meaningful = 0;
+            for (const auto &m : mips) meaningful += m.width * m.height * 4u;
+            totalBytesCompared += meaningful;
+            totalMipsPassed += tc.mipLevels;
+            out << "PASS: " << tc.label << ", " << tc.mipLevels
+                << " mip(s), pitch " << mips[0].rowWidth * 4u
+                << " bytes, non-zero offsets, " << meaningful << " pixel bytes, 0 mismatches.\n";
         }
-        out << "PLUME VULKAN ANDROID MULTI-EXTENT/MIP TRANSFER TEST PASSED\\n";
-        out << "Verified mip subresources: " << totalMipsVerified
-            << "; meaningful bytes compared: " << totalBytesVerified << ".\\n";
-        out << "Not tested: BC-compressed Plume formats, GTA V texture cache, or game rendering.\\n";
+
+        out << "Plume transfer cases passed: " << (sizeof(cases) / sizeof(cases[0]) - failedCases)
+            << "/" << (sizeof(cases) / sizeof(cases[0])) << "\n";
+        out << "Verified mip subresources: " << totalMipsPassed
+            << "; meaningful bytes compared: " << totalBytesCompared << "\n";
+        if (failedCases == 0)
+            out << "PLUME VULKAN ANDROID PITCH/OFFSET/MIP TEST PASSED\n";
+        else
+            out << "PLUME VULKAN ANDROID PITCH/OFFSET/MIP TEST FAILED\n";
+        out << "Diagnostic only: no game data, BC-compressed Plume formats, or GTA V rendering.\n";
     } catch (const std::exception& error) {
         out << "FAIL: C++ exception: " << error.what() << "\n";
     } catch (...) {
