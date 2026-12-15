@@ -204,3 +204,22 @@ The Mali-G57 reports textureCompressionBC = NO and native BC1/BC3/BC7 sampling u
 6. [ ] Build a focused integration test around the actual pinned Plume Vulkan texture-copy implementation, preserving the synthetic-data-only boundary.
 7. [ ] Add deterministic synthetic Xenos texture fixtures that pass through the production decode/layout helpers and compare known host pixels.
 8. [ ] Only after those integration gates, build and test the complete renderer/runtime path; separately validate shader compatibility and performance on the target phone.
+
+
+## Pinned Plume Vulkan copy mapping fixtures (Stage 14, 2026-12-15)
+
+Added `scripts/test-plume-vulkan-copy-fixtures.py` and the dedicated workflow `.github/workflows/plume-vulkan-copy-fixtures.yml`. CI checks out the exact Plume revision `0ce184b19270e49236afbb74052a6b267494b86b`, verifies the production `VulkanCommandList::copyTextureRegion` upload and readback branches, and runs deterministic field-mapping/footprint arithmetic fixtures.
+
+The source-derived checks cover:
+- Upload staging offset, row length and image height rounding, destination mip and array layer, destination XYZ offset, extent, and `vkCmdCopyBufferToImage`.
+- Readback row/image byte pitches, block-coordinate byte offset, source mip/layer, optional source box offsets/extents, and `vkCmdCopyImageToBuffer`.
+- RGBA8, R8, RG8, BC1 and BC3 footprint examples, including odd dimensions and nonzero subresource/offset cases.
+
+Workflow run [49614130969](https://github.com/Toxicxs/LS-Recomp-Mali-Edition/actions/runs/49614130969) completed successfully. This is stronger source-derived regression coverage for the exact pinned Plume implementation, but it does **not** compile or execute Plume's C++ backend and does not submit commands to the Mali GPU. The existing Android footprint test remains a direct Vulkan API probe, not a Plume runtime test.
+
+## Next integration gate
+
+1. [x] Add source-derived tests for the exact pinned Plume upload/readback field mapping and row-pitch arithmetic.
+2. [ ] Build a small Android integration target that links the pinned Plume Vulkan backend and exercises its public texture-copy API with synthetic data on the Moto G35. Keep all game files and game-derived data out of the test.
+3. [ ] Compare Plume-path readback bytes against deterministic expected RGBA8/R8/RG8 patterns, including mip/layer and padded-footprint cases.
+4. [ ] Only after the Plume integration passes, proceed to real production texture-cache integration and renderer startup testing.
