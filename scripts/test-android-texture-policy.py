@@ -24,7 +24,7 @@ for fmt, convert, host, bpb in [
 ]:
     pattern = rf"case xenos::TextureFormat::{fmt}:.*?kDecodeBC \? HostFormat\{{RenderFormat::{host}, Convert::{convert}, {bpb}\}}"
     require(pattern, f"{fmt} maps to {host} with {convert} decode")
-require(r"#if defined\(__ANDROID__\).*?PackOpaqueTo565.*?return;.*?#endif",
+require(r"static void PackOpaqueTo565.*?#if defined\(__ANDROID__\).*?return;.*?#endif",
         "Android keeps BC1 in RGBA8 pending verified 565 sampling")
 require(r"case T::k_DXT5A:\s*return \{0, 0, 0, 0\};",
         "BC4 guest component mapping replicates its single channel")
