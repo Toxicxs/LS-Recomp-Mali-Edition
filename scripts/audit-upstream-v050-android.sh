@@ -22,5 +22,23 @@ echo "==> Check portable Android environment patch"
 git -C "$SRC" apply --check "$ROOT/patches/0002-portable-android-build-environment.patch"
 git -C "$SRC" apply "$ROOT/patches/0002-portable-android-build-environment.patch"
 
+
+echo "==> Verify the upstream on-device build stages exist at the pinned revision"
+grep -Fq 'bool RunAndroidOnDevice(' "$SRC/loader/src/install.cpp"
+grep -Fq 'bool Codegen()' "$SRC/loader/src/install.cpp"
+grep -Fq 'bool CheckGenerated()' "$SRC/loader/src/install.cpp"
+grep -Fq 'bool Compile()' "$SRC/loader/src/install.cpp"
+grep -Fq 'bool LinkAndroid(' "$SRC/loader/src/install.cpp"
+grep -Fq 'nativeBuildGame' "$SRC/tools/android/app/java/com/gtavrecomp/app/SetupActivity.java"
+grep -Fq 'MemAvailable:' "$SRC/loader/src/install.cpp"
+grep -Fq 'by_ram_mb = (avail_mb - 1536) / 384' "$SRC/loader/src/install.cpp"
+
+echo "==> Flag the upstream Adreno-specific shader-kit rewrite for downstream review"
+grep -Fq 'Adreno compiler' "$SRC/tools/android/make_kit.sh"
+grep -Fq 'RawBufferLoad<float2>' "$SRC/tools/android/make_kit.sh"
+grep -Fq '(1ull << semanticIndex)' "$SRC/tools/android/make_kit.sh"
+
+echo "PASS: source contains the on-device codegen/compile/link pipeline and the known Adreno-specific kit rewrite."
+
 echo "PASS: both downstream patches apply cleanly to upstream $UPSTREAM_SHA."
 echo "This is a source compatibility check only; no native compilation or game-data processing occurred."
