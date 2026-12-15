@@ -12,7 +12,7 @@
 extern "C" JNIEXPORT jstring JNICALL
 Java_org_nativefive_vulkandiagnostic_PlumeVulkanProbe_runNative(JNIEnv* env, jclass) {
     std::ostringstream out;
-    out << "PLUME VULKAN BACKEND — ANDROID RUNTIME TEST\n";
+    out << "PLUME VULKAN BACKEND — ANDROID RUNTIME TEST\n    Stage: 19 isolated pitch and mip diagnostics\n";
     out << "Pinned backend: renderbag/plume 0ce184b19270e49236afbb74052a6b267494b86b\n";
     out << "No game files are accessed.\n\n";
     try {
