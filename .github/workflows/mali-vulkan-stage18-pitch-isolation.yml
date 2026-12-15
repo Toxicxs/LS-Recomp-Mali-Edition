@@ -1,4 +1,4 @@
-name: Mali Vulkan Stage 20 - Vulkan Copy Alignment and Plume Transfer
+name: Mali Vulkan Stage 21 - Host Cache Maintenance and Plume Transfer
 
 on:
   workflow_dispatch:
@@ -123,6 +123,55 @@ jobs:
           test -s tools/vulkan-diagnostic/plume/contrib/VulkanMemoryAllocator/include/vk_mem_alloc.h
           test -s tools/vulkan-diagnostic/plume/contrib/Vulkan-Headers/include/vulkan/vulkan.h
 
+
+      - name: Apply diagnostic-only host cache maintenance probe to pinned Plume
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("tools/vulkan-diagnostic/plume/plume_vulkan.cpp")
+          s = p.read_text()
+          old_map = """        VkResult res = vmaMapMemory(device->allocator, allocation, &data);
+          if (res != VK_SUCCESS) {
+              fprintf(stderr, "vmaMapMemory failed with error code 0x%X.\\n", res);
+              return nullptr;
+          }
+
+          return data;"""
+          new_map = """        VkResult res = vmaMapMemory(device->allocator, allocation, &data);
+          if (res != VK_SUCCESS) {
+              fprintf(stderr, "vmaMapMemory failed with error code 0x%X.\\n", res);
+              return nullptr;
+          }
+          if (desc.heapType == RenderHeapType::READBACK) {
+              res = vmaInvalidateAllocation(device->allocator, allocation, 0, VK_WHOLE_SIZE);
+              if (res != VK_SUCCESS) {
+                  fprintf(stderr, "vmaInvalidateAllocation failed with error code 0x%X.\\n", res);
+                  vmaUnmapMemory(device->allocator, allocation);
+                  return nullptr;
+              }
+          }
+
+          return data;"""
+          old_unmap = """    void VulkanBuffer::unmap(uint32_t subresource, const RenderRange *writtenRange) {
+          vmaUnmapMemory(device->allocator, allocation);
+      }"""
+          new_unmap = """    void VulkanBuffer::unmap(uint32_t subresource, const RenderRange *writtenRange) {
+          if (desc.heapType == RenderHeapType::UPLOAD) {
+              VkResult res = vmaFlushAllocation(device->allocator, allocation, 0, VK_WHOLE_SIZE);
+              if (res != VK_SUCCESS)
+                  fprintf(stderr, "vmaFlushAllocation failed with error code 0x%X.\\n", res);
+          }
+          vmaUnmapMemory(device->allocator, allocation);
+      }"""
+          if old_map not in s or old_unmap not in s:
+              raise SystemExit("Pinned Plume map/unmap source did not match expected diagnostic patch context")
+          s = s.replace(old_map, new_map, 1).replace(old_unmap, new_unmap, 1)
+          p.write_text(s)
+          print("Applied explicit VMA invalidate for READBACK and flush for UPLOAD")
+          PY
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -143,7 +192,7 @@ jobs:
       - name: Upload diagnostic APK
         uses: actions/upload-artifact@v4
         with:
-          name: Mali-ARM64-Stage20-Vulkan-Copy-Alignment-Test
+          name: Mali-ARM64-Stage21-Vulkan-Copy-Alignment-Test
           path: tools/vulkan-diagnostic/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
