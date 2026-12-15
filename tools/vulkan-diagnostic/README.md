@@ -96,3 +96,12 @@ A successful diagnostic report does not prove that the game renderer works. It i
 The Plume Android runtime probe now exercises the pinned backend's real texture-copy API with synthetic RGBA8 data across four cases: 1x1, 7x5, 13x9, and a 16x8 texture with five mip levels. Each mip is uploaded through a Plume placed footprint, copied back through Plume, and compared byte-for-byte. Staging offsets are 16-byte aligned and each mip uses its own dimensions and row width.
 
 This is an on-device test once the APK is installed and run. A successful GitHub Actions build only proves compilation and packaging. The phone report must show all four cases passing with zero mismatches. It still does not test Plume BC-compressed texture formats, GTA V's production texture cache, real Xenos captures, shaders, or game rendering.
+
+
+## Report version 2 — renderer feature gate
+
+The report now includes the core Vulkan feature `vertexPipelineStoresAndAtomics`. This is important because the Android renderer may conditionally enable GPU paths that require vertex-stage storage-buffer writes and atomics. A device reporting `NO` must not be treated as proof that all rendering is impossible; it means the renderer must use a supported fallback or disable only the dependent path.
+
+The v2 diagnostic APK was built by workflow run `49647437587` on branch `migration/upstream-v0.5.0-android-build`. Download the artifact named `Mali-ARM64-Stage17-Plume-Mip-Texture-Test` from that run, install its APK, open the app, tap **Copy diagnostic report**, and share the complete text. The report header should say `Report version: 2` and include `vertexPipelineStoresAndAtomics: YES/NO` for each physical device.
+
+The successful workflow confirms that the APK compiled and was packaged for ARM64. It does not establish the feature value on the Moto G35; that value is known only after running the APK on the phone.
