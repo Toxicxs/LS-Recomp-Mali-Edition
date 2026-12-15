@@ -36,8 +36,8 @@ extern "C" JNIEXPORT jstring JNICALL
 Java_org_nativefive_vulkandiagnostic_VulkanTextureProbe_runNative(
         JNIEnv* env, jclass) {
     std::ostringstream out;
-    out << "VULKAN RGBA TEXTURE UPLOAD/READBACK TEST\n";
-    out << "Synthetic 8x8 RGBA8 pattern; no game data is accessed.\n";
+    out << "VULKAN RGBA FOOTPRINT UPLOAD/READBACK TEST\n";
+    out << "Synthetic 4x4 RGBA8 mip/layer pattern; no game data is accessed.\n";
 
     VkInstance instance = VK_NULL_HANDLE;
     VkDevice device = VK_NULL_HANDLE;
@@ -120,10 +120,15 @@ Java_org_nativefive_vulkandiagnostic_VulkanTextureProbe_runNative(
         else vkGetDeviceQueue(device, queueFamily, 0, &queue);
     }
 
-    constexpr uint32_t width = 8, height = 8;
-    constexpr VkDeviceSize bytes = width * height * 4;
-    std::array<uint8_t, bytes> expected{};
-    std::array<uint8_t, bytes> actual{};
+    constexpr uint32_t imageWidth = 8, imageHeight = 8;
+    constexpr uint32_t width = 4, height = 4;
+    constexpr uint32_t mipLevel = 1, arrayLayer = 1;
+    constexpr uint32_t bufferRowLength = 6, bufferImageHeight = 4;
+    constexpr VkDeviceSize uploadOffset = 16, readbackOffset = 128;
+    constexpr VkDeviceSize rowPitch = bufferRowLength * 4;
+    constexpr VkDeviceSize bytes = readbackOffset + rowPitch * bufferImageHeight;
+    std::array<uint8_t, width * height * 4> expected{};
+    std::array<uint8_t, width * height * 4> actual{};
     for (uint32_t y = 0; y < height; ++y) {
         for (uint32_t x = 0; x < width; ++x) {
             size_t p = (y * width + x) * 4;
@@ -178,7 +183,11 @@ Java_org_nativefive_vulkandiagnostic_VulkanTextureProbe_runNative(
         result = vkMapMemory(device, stagingMemory, 0, bytes, 0, &mapped);
         if (result != VK_SUCCESS) failure = "vkMapMemory(upload): " + resultName(result);
         else {
-            std::memcpy(mapped, expected.data(), bytes);
+            std::memset(mapped, 0xCD, bytes);
+            for (uint32_t y = 0; y < height; ++y) {
+                std::memcpy(static_cast<uint8_t*>(mapped) + uploadOffset + y * rowPitch,
+                            expected.data() + y * width * 4, width * 4);
+            }
             vkUnmapMemory(device, stagingMemory);
         }
     }
@@ -187,9 +196,9 @@ Java_org_nativefive_vulkandiagnostic_VulkanTextureProbe_runNative(
         VkImageCreateInfo ici2{VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO};
         ici2.imageType = VK_IMAGE_TYPE_2D;
         ici2.format = VK_FORMAT_R8G8B8A8_UNORM;
-        ici2.extent = {width, height, 1};
-        ici2.mipLevels = 1;
-        ici2.arrayLayers = 1;
+        ici2.extent = {imageWidth, imageHeight, 1};
+        ici2.mipLevels = 2;
+        ici2.arrayLayers = 2;
         ici2.samples = VK_SAMPLE_COUNT_1_BIT;
         ici2.tiling = VK_IMAGE_TILING_OPTIMAL;
         ici2.usage = VK_IMAGE_USAGE_TRANSFER_DST_BIT |
@@ -249,12 +258,15 @@ Java_org_nativefive_vulkandiagnostic_VulkanTextureProbe_runNative(
         toDst.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
         toDst.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
         toDst.image = image;
-        toDst.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
+        toDst.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, mipLevel, 1, arrayLayer, 1};
         vkCmdPipelineBarrier(command, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT,
             VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0, nullptr, 0, nullptr, 1, &toDst);
 
         VkBufferImageCopy upload{};
-        upload.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1};
+        upload.bufferOffset = uploadOffset;
+        upload.bufferRowLength = bufferRowLength;
+        upload.bufferImageHeight = bufferImageHeight;
+        upload.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, mipLevel, arrayLayer, 1};
         upload.imageExtent = {width, height, 1};
         vkCmdCopyBufferToImage(command, staging, image,
             VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &upload);
@@ -267,12 +279,15 @@ Java_org_nativefive_vulkandiagnostic_VulkanTextureProbe_runNative(
         toSrc.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
         toSrc.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
         toSrc.image = image;
-        toSrc.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
+        toSrc.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, mipLevel, 1, arrayLayer, 1};
         vkCmdPipelineBarrier(command, VK_PIPELINE_STAGE_TRANSFER_BIT,
             VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0, nullptr, 0, nullptr, 1, &toSrc);
 
         VkBufferImageCopy download{};
-        download.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1};
+        download.bufferOffset = readbackOffset;
+        download.bufferRowLength = bufferRowLength;
+        download.bufferImageHeight = bufferImageHeight;
+        download.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, mipLevel, arrayLayer, 1};
         download.imageExtent = {width, height, 1};
         vkCmdCopyImageToBuffer(command, image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
             staging, 1, &download);
@@ -300,30 +315,35 @@ Java_org_nativefive_vulkandiagnostic_VulkanTextureProbe_runNative(
         result = vkMapMemory(device, stagingMemory, 0, bytes, 0, &mapped);
         if (result != VK_SUCCESS) failure = "vkMapMemory(readback): " + resultName(result);
         else {
-            std::memcpy(actual.data(), mapped, bytes);
+            for (uint32_t y = 0; y < height; ++y) {
+                std::memcpy(actual.data() + y * width * 4,
+                            static_cast<uint8_t*>(mapped) + readbackOffset + y * rowPitch,
+                            width * 4);
+            }
             vkUnmapMemory(device, stagingMemory);
         }
     }
 
     if (failure.empty()) {
         size_t mismatches = 0;
-        size_t first = bytes;
-        for (size_t i = 0; i < bytes; ++i) {
+        size_t first = expected.size();
+        for (size_t i = 0; i < expected.size(); ++i) {
             if (expected[i] != actual[i]) {
                 if (first == bytes) first = i;
                 ++mismatches;
             }
         }
-        out << "Image: 8x8 VK_FORMAT_R8G8B8A8_UNORM\n";
-        out << "Operations: staging upload -> optimal VkImage -> staging readback\n";
-        out << "Byte comparisons: " << bytes << "\n";
+        out << "Image: 8x8, selected mip 1 (4x4), array layer 1\n";
+        out << "Footprint: upload offset 16, readback offset 128, row length 6 texels (4 padding bytes/row)\n";
+        out << "Operations: placed-footprint staging upload -> optimal VkImage -> placed-footprint readback\n";
+        out << "Byte comparisons: " << expected.size() << "\n";
         out << "Mismatched bytes: " << mismatches << "\n";
-        if (mismatches == 0) out << "VULKAN RGBA UPLOAD/READBACK PASSED\n";
-        else out << "VULKAN RGBA UPLOAD/READBACK FAILED; first mismatch byte "
+        if (mismatches == 0) out << "VULKAN RGBA FOOTPRINT UPLOAD/READBACK PASSED\n";
+        else out << "VULKAN RGBA FOOTPRINT UPLOAD/READBACK FAILED; first mismatch byte "
                  << first << ", expected " << static_cast<int>(expected[first])
                  << ", got " << static_cast<int>(actual[first]) << "\n";
     } else {
-        out << "VULKAN RGBA UPLOAD/READBACK NOT COMPLETED\n";
+        out << "VULKAN RGBA FOOTPRINT UPLOAD/READBACK NOT COMPLETED\n";
         out << failure << "\n";
     }
 
