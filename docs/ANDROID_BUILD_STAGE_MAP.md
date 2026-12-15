@@ -145,3 +145,14 @@ The fixture checks:
 - Monotonic 2D macro-tile origin ordering.
 
 These are equation-level synthetic/property tests. They do not yet exercise the compiled SDK implementation, packed mip-tail placement, endian transformations, guest swizzles, or real captured Xenos texture bytes. The workflow runs both these fixtures and static guards against the exact pinned production decoder.
+
+
+## Synthetic Xenos packed-mip, endian and swizzle fixtures (2026-12-15)
+
+Added `scripts/test-xenos-mip-endian-swizzle.py`, based on the pinned ReXGlue SDK `info.cpp` / `info.h` at `f5337cdc947ff6d4c4196737e2c807a48f2a1fc2` and the pinned GTA V production `textures.cpp` at `2a76184f563e4b604a88bea8eeed1334e77f3220`. CI now runs fixed expected-value fixtures for:
+
+- Packed mip-tail offsets for square 32x32, wide 64x16 and tall 16x64 layouts, including BC block-coordinate conversion and the non-packed threshold.
+- Xenos endian modes `8in16`, `8in32`, and `16in32`, plus unchanged bytes for no-swap and incomplete trailing groups.
+- Fetch-component swizzles for RGBA, single-channel, two-channel and RGB565 host mappings, including constant ZERO/ONE selectors.
+
+These tests are deterministic helper-level fixtures, not real captured Xbox texture payloads. They do not yet validate the complete `TextureInfo::Prepare` memory sizing against hardware captures, all texture formats/dimensions, the downstream Plume image-copy path, or visual output from the game renderer on the Moto G35. The existing tiled-address and production source guards remain enabled.
