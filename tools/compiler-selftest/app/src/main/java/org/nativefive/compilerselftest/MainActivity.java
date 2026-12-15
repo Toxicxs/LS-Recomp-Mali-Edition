@@ -1,12 +1,14 @@
 package org.nativefive.compilerselftest;
 
 import android.app.Activity;
+import android.app.ActivityManager;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -35,7 +37,7 @@ public final class MainActivity extends Activity {
         root.setPadding(24, 24, 24, 24);
         root.setBackgroundColor(Color.BLACK);
         TextView title = new TextView(this);
-        title.setText("Clang + LLD | Teste ARM64\nEtapa 3: Linkagem libc++");
+        title.setText("Clang + LLD | Teste ARM64\nEtapa 4: Código real GTA V Recomp");
         title.setTextSize(22);
         title.setTextColor(Color.WHITE);
         root.addView(title);
@@ -168,17 +170,49 @@ public final class MainActivity extends Activity {
         if (!libcxx.isFile() || libcxx.length() == 0)
             throw new Exception("libc++_shared.so do NDK não foi empacotada");
         File linked = new File(work, "libnativefive_stltest.so");
-        log.append("\n[3/3] Linkando objeto STL com libc++ usando LLD...\n");
+        log.append("\n[3/4] Linkando objeto STL com libc++ usando LLD...\n");
         log.append(run(new String[]{lld.getAbsolutePath(), "-flavor", "gnu", "-m", "aarch64linux",
                 "-shared", "-soname", "libnativefive_stltest.so", "-o", linked.getAbsolutePath(),
                 object.getAbsolutePath(), libcxx.getAbsolutePath()}, work));
         if (!linked.isFile() || linked.length() == 0)
             throw new Exception("LLD não gerou a biblioteca STL");
-        log.append("\nSUCESSO: Clang compilou C++ básico e STL; LLD gerou biblioteca ARM64 ligada à libc++_shared.so.\n");
+
+        File productionSource = new File(work, "bc_decoder_test.cpp");
+        try (InputStream in = getAssets().open("bc_decoder_test.cpp");
+             FileOutputStream out = new FileOutputStream(productionSource)) {
+            byte[] buffer = new byte[8192];
+            int count;
+            while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+        }
+        File productionObject = new File(work, "gtav_production_bc_decoder.o");
+        ActivityManager activityManager = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
+        ActivityManager.MemoryInfo memoryBefore = new ActivityManager.MemoryInfo();
+        activityManager.getMemoryInfo(memoryBefore);
+        long compileStarted = SystemClock.elapsedRealtime();
+        log.append("\n[4/4] Compilando funções reais BC1-BC5 de textures.cpp para Android ARM64...\n");
+        log.append(run(new String[]{clang.getAbsolutePath(), "-target", "aarch64-linux-android30",
+                "-std=c++17", "-O2", "-Wall", "-Wextra", "-Werror", "-fPIC", "-nostdinc++",
+                "-resource-dir", new File(ndkRoot, "clang-resource").getAbsolutePath(),
+                "-isystem", cxx.getAbsolutePath(),
+                "-isystem", target.getAbsolutePath(),
+                "-isystem", include.getAbsolutePath(),
+                "-c", productionSource.getAbsolutePath(), "-o", productionObject.getAbsolutePath()}, work));
+        long compileMillis = SystemClock.elapsedRealtime() - compileStarted;
+        ActivityManager.MemoryInfo memoryAfter = new ActivityManager.MemoryInfo();
+        activityManager.getMemoryInfo(memoryAfter);
+        if (!productionObject.isFile() || productionObject.length() == 0)
+            throw new Exception("Clang não gerou objeto com os decodificadores reais BC1-BC5");
+
+        log.append("\nSUCESSO: Clang compilou C++ básico, STL e funções reais BC1-BC5 extraídas do textures.cpp do GTA V Recomp.\n");
         log.append("Objeto básico: ").append(basicObj.length()).append(" bytes\n");
         log.append("Objeto STL: ").append(object.length()).append(" bytes\n");
         log.append("Biblioteca linkada: ").append(linked.length()).append(" bytes\n");
         log.append("libc++_shared.so: ").append(libcxx.length()).append(" bytes\n");
+        log.append("Fonte real BC1-BC5: ").append(productionSource.length()).append(" bytes\n");
+        log.append("Objeto real BC1-BC5: ").append(productionObject.length()).append(" bytes\n");
+        log.append("Tempo compilação BC1-BC5: ").append(compileMillis).append(" ms\n");
+        log.append("Memória disponível antes/depois: ").append(memoryBefore.availMem / (1024 * 1024))
+                .append("/").append(memoryAfter.availMem / (1024 * 1024)).append(" MiB\n");
         log.append("Diretório: ").append(work.getAbsolutePath()).append("\n");
         log.append("Observação: valida linkagem nativa de teste; não compila nem executa o jogo.\n");
         return log.toString();
