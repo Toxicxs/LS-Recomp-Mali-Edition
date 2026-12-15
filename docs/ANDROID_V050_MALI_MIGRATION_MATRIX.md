@@ -19,6 +19,10 @@ This document is a source-level integration plan. It does not claim that an Andr
 | Target device completes full codegen, Clang compile and LLD link | No device run | NOT TESTED |
 | Full GTA V renderer starts on Mali-G57 | No renderer run | NOT TESTED |
 
+## Downstream application inventory
+
+The current repository tree contains the Vulkan diagnostic app and compiler self-test app, but no GTA V launcher application, `SetupActivity.java`, `BuildService.java`, or `tools/android/` packaging scripts. Those files must be introduced from the pinned upstream Android implementation and integrated with this fork's native libraries; they are not an existing downstream setup flow that can simply be patched. This was checked against the complete Git tree for both `main` and this migration branch.
+
 ## Components to port
 
 | Upstream component | Purpose | Mali migration rule |
@@ -56,7 +60,7 @@ Do not lower the upstream 1536 MB reserve without device evidence. If a single t
 
 ## Next implementation order
 
-1. Port the installer build pipeline and JNI entry point as a separate, opt-in build action. Keep the existing four-input flow until the new route is proven.
+1. Introduce the upstream Android launcher/setup application and its four-input data-install UI, then port the installer build pipeline and JNI entry point as a separate, opt-in build action.
 2. Port foreground build service and app-private build directory handling.
 3. Package public Clang/LLD/codegen tools and clean-room kit; keep all user game inputs and generated game-specific outputs on-device.
 4. Add a Mali shader-kit path that does not apply Adreno-only rewrites.
@@ -72,6 +76,7 @@ The public APK may contain generic compiler tools, code generators, clean-room m
 
 - Patch compatibility: PASS.
 - Source migration design: documented.
+- Downstream GTA V launcher / SetupActivity / BuildService inventory: absent; upstream Android app must be introduced.
 - Installer/JNI/Java integration: NOT STARTED.
 - Mali-safe shader kit: NOT IMPLEMENTED.
 - Full native Android build: NOT RUN.
