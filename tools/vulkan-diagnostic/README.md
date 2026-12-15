@@ -44,6 +44,22 @@ In the app, run **Run BC1–BC5 CPU decode → Vulkan GPU test**. A pass is repo
 
 This validates synthetic texture upload and GPU sampling, not GTA V's full renderer, its production shaders, frame presentation, visual quality, or game performance. Share the complete copied diagnostic report, including any Vulkan error code, even if a test fails.
 
+## Stage 7: production texture host-format policy
+
+The pinned GTA V renderer source `gtav/src/native/textures.cpp` has been audited against the target Mali-G57 capabilities and the on-device Stage 6 results. Its Android BC fallback policy is:
+
+| Guest format | CPU conversion | Host texture format |
+|---|---|---|
+| DXT1 / BC1 | BC1 decode | RGBA8 UNORM |
+| DXT2/3 / BC2 | BC2 decode | RGBA8 UNORM |
+| DXT4/5 / BC3 | BC3 decode | RGBA8 UNORM |
+| DXT5A / BC4 | BC4 decode | R8 UNORM |
+| DXN / BC5 | BC5 decode | R8G8 UNORM |
+
+The renderer's component mapping also matters: BC4 is a single-channel guest texture, while BC5 exposes R/G and replicates G into the remaining host components. Android deliberately skips the opaque-BC1-to-B5G6R5 optimization until that host format is independently verified.
+
+The new CI regression script `scripts/test-android-texture-policy.py` checks these exact policy decisions against the pinned upstream source after applying the downstream Android patch. This is a source-policy regression check, not a runtime test of the full texture cache or render pipeline. Stage 6 separately verified Vulkan upload and shader sampling on the phone for the synthetic fallback formats.
+
 ## Decoder vectors covered
 
 - BC1 opaque color and punch-through transparency
