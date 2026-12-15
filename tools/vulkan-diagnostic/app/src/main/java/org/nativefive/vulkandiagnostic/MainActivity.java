@@ -20,6 +20,7 @@ public final class MainActivity extends Activity {
     private String samplingReport = "Vulkan shader texture sampling test has not been run yet.";
     private String bcUploadReport = "BC1–BC5 CPU decode to Vulkan GPU sampling test has not been run yet.";
     private String bcNativeFormatsReport = "BC4 R8_UNORM / BC5 R8G8_UNORM GPU sampling test has not been run yet.";
+    private String plumeReport = "Plume Vulkan backend runtime test has not been run yet.";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -129,6 +130,23 @@ public final class MainActivity extends Activity {
         layout.addView(runNativeFormats, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         layout.addView(nativeFormatsContent, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        Button runPlume = new Button(this);
+        runPlume.setText("Run Plume Vulkan backend runtime test");
+        TextView plumeContent = new TextView(this);
+        plumeContent.setText(plumeReport);
+        plumeContent.setTextSize(14);
+        plumeContent.setTextColor(Color.WHITE);
+        runPlume.setOnClickListener(view -> {
+            plumeReport = PlumeVulkanProbe.runNative();
+            plumeContent.setText(plumeReport);
+            runPlume.setText(plumeReport.contains("PLUME VULKAN ANDROID BACKEND SMOKE TEST PASSED")
+                    ? "Plume backend test passed" : "Plume backend test finished");
+        });
+        layout.addView(runPlume, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        layout.addView(plumeContent, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         Button copy = new Button(this);
