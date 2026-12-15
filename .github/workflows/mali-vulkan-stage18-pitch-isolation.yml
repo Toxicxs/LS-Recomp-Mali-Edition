@@ -1,0 +1,149 @@
+name: Mali Vulkan Stage 18 - Plume Mip and Odd-Size Texture Transfer
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "tools/vulkan-diagnostic/**"
+      - "scripts/generate-bc-android-test.py"
+      - ".github/workflows/mali-vulkan-stage18-pitch-isolation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mali-vulkan-diagnostic-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-diagnostic-apk:
+    name: Build Android ARM64 Mali diagnostic APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install Android SDK, NDK, and CMake
+        run: |
+          sdkmanager --install \
+            "platforms;android-35" \
+            "build-tools;35.0.0" \
+            "ndk;27.2.12479018" \
+            "cmake;3.22.1"
+
+      - name: Install GLSL compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y glslc
+
+      - name: Compile Vulkan compute shader
+        shell: bash
+        run: |
+          set -euo pipefail
+          glslc --target-env=vulkan1.1 tools/vulkan-diagnostic/app/src/main/cpp/shader_sampling.comp -o "$RUNNER_TEMP/shader_sampling.spv"
+          python3 - <<'PY'
+          import os
+          import pathlib
+          import struct
+          data = pathlib.Path(os.environ["RUNNER_TEMP"], "shader_sampling.spv").read_bytes()
+          words = struct.unpack("<" + "I" * (len(data) // 4), data)
+          lines = ["#pragma once", "#include <cstdint>", "static const uint32_t shader_sampling_spv[] = {"]
+          for i in range(0, len(words), 8):
+              lines.append("    " + ", ".join("0x%08xu" % x for x in words[i:i+8]) + ",")
+          lines.append("};")
+          pathlib.Path("tools/vulkan-diagnostic/app/src/main/cpp/shader_sampling_spv.h").write_text("\n".join(lines) + "\n")
+          PY
+          test -s tools/vulkan-diagnostic/app/src/main/cpp/shader_sampling_spv.h
+          glslc --target-env=vulkan1.1 tools/vulkan-diagnostic/app/src/main/cpp/bc_sampling.comp -o "$RUNNER_TEMP/bc_sampling.spv"
+          python3 - <<'PY'
+          import os
+          import pathlib
+          import struct
+          data = pathlib.Path(os.environ["RUNNER_TEMP"], "bc_sampling.spv").read_bytes()
+          words = struct.unpack("<" + "I" * (len(data) // 4), data)
+          lines = ["#pragma once", "#include <cstdint>", "static const uint32_t bc_sampling_spv[] = {"]
+          for i in range(0, len(words), 8):
+              lines.append("    " + ", ".join("0x%08xu" % x for x in words[i:i+8]) + ",")
+          lines.append("};")
+          pathlib.Path("tools/vulkan-diagnostic/app/src/main/cpp/bc_sampling_spv.h").write_text("\n".join(lines) + "\n")
+          PY
+          test -s tools/vulkan-diagnostic/app/src/main/cpp/bc_sampling_spv.h
+          glslc --target-env=vulkan1.1 tools/vulkan-diagnostic/app/src/main/cpp/bc_native_formats.comp -o "$RUNNER_TEMP/bc_native_formats.spv"
+          python3 - <<'PY'
+          import os
+          import pathlib
+          import struct
+          data = pathlib.Path(os.environ["RUNNER_TEMP"], "bc_native_formats.spv").read_bytes()
+          words = struct.unpack("<" + "I" * (len(data) // 4), data)
+          lines = ["#pragma once", "#include <cstdint>", "static const uint32_t bc_native_formats_spv[] = {"]
+          for i in range(0, len(words), 8):
+              lines.append("    " + ", ".join("0x%08xu" % x for x in words[i:i+8]) + ",")
+          lines.append("};")
+          pathlib.Path("tools/vulkan-diagnostic/app/src/main/cpp/bc_native_formats_spv.h").write_text("\n".join(lines) + "\n")
+          PY
+          test -s tools/vulkan-diagnostic/app/src/main/cpp/bc_native_formats_spv.h
+
+      - name: Check out pinned upstream decoder source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --filter=blob:none https://github.com/andrewnakas/gtav-recomp.git "$RUNNER_TEMP/gtav-recomp"
+          git -C "$RUNNER_TEMP/gtav-recomp" checkout --detach 2a76184f563e4b604a88bea8eeed1334e77f3220
+
+      - name: Generate ARM64 test from production decoder functions
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/generate-bc-android-test.py \
+            "$RUNNER_TEMP/gtav-recomp/gtav/src/native/textures.cpp" \
+            tools/vulkan-diagnostic/app/src/main/cpp/bc_decoder_vectors.cpp
+          test -s tools/vulkan-diagnostic/app/src/main/cpp/bc_decoder_vectors.cpp
+
+      - name: Check out pinned Plume Vulkan backend and dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --filter=blob:none --no-recurse-submodules https://github.com/renderbag/plume.git tools/vulkan-diagnostic/plume
+          git -C tools/vulkan-diagnostic/plume checkout --detach 0ce184b19270e49236afbb74052a6b267494b86b
+          git -C tools/vulkan-diagnostic/plume submodule update --init --recursive
+          test -s tools/vulkan-diagnostic/plume/plume_vulkan.cpp
+          test -s tools/vulkan-diagnostic/plume/contrib/volk/volk.h
+          test -s tools/vulkan-diagnostic/plume/contrib/VulkanMemoryAllocator/include/vk_mem_alloc.h
+          test -s tools/vulkan-diagnostic/plume/contrib/Vulkan-Headers/include/vulkan/vulkan.h
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build ARM64 diagnostic APK
+        working-directory: tools/vulkan-diagnostic
+        run: gradle --no-daemon --stacktrace :app:assembleDebug
+
+      - name: Verify APK ABI and native test entry point
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="tools/vulkan-diagnostic/app/build/outputs/apk/debug/app-debug.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "native-code: 'arm64-v8a'"
+          unzip -l "$APK" | grep -F "lib/arm64-v8a/libvulkan_probe.so"
+
+      - name: Upload diagnostic APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mali-ARM64-Stage18-Plume-Pitch-Isolation-Test
+          path: tools/vulkan-diagnostic/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
