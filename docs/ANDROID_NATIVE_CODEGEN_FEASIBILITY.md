@@ -193,3 +193,19 @@ The remaining major device risk is 4 GB RAM and the untested Unisoc T760/Mali-G5
 ### Migration workspace
 
 Created Git branch `migration/upstream-v0.5.0-android-build` from main commit `7b1ba4c158fc170355d29ed87bf9944a8df8a9bb`. This branch is reserved for comparing and porting the upstream v0.5.0 Android build pipeline without destabilizing the current main branch. No game files are present in this branch.
+
+### Exact Android release source pin correction (2026-12-15)
+
+A closer check of the official Android v0.5.0 release notes identifies the exact source used to build the APK: commit `51d0fea` on the upstream `max-perf` branch. The documentation-only tag `v0.5.0-android` points to this release information. This is **110 commits ahead** of our old upstream pin `2a76184f563e4b604a88bea8eeed1334e77f3220`. The generic upstream tag `v0.5.0` is 147 commits ahead, but it is not the exact source revision named by the Android release notes. Use `51d0fea` as the Android migration target, not the generic tag.
+
+The exact Android source at `51d0fea` confirms:
+- `Installer::RunAndroidOnDevice` validates the required tools, loads reference hashes, runs codegen, checks all generated files, compiles and links the game library, then removes the temporary build directory.
+- `JobCount` reads `MemAvailable`; on Android it estimates 384 MB per concurrent compiler job after reserving 1536 MB. On a 4 GB phone this should usually clamp to one job, but the largest source file and final link can still exceed available memory.
+- The build is staged under app-private internal storage, and the generated game library is made read-only after a successful build.
+- The Android release's `make_kit.sh` and `install.cpp` contain explicit Adreno assumptions. In particular, the kit rewrites `shader_common.h` for Adreno compiler limitations, while the runtime backend comments tune formats/behavior for the Snapdragon 8 Gen 1 Adreno GPU. Those edits must not be imported wholesale into our Mali renderer.
+
+### Migration audit automation
+
+Added `scripts/audit-upstream-v050-android.sh` and workflow `.github/workflows/android-v050-migration-audit.yml` on this migration branch. The workflow clones only public source at `51d0fea` and checks whether the two existing downstream patches (Android BC decode and portable build environment) apply cleanly. It does not compile native code, download game files, create a game pack, or upload game-derived content.
+
+The audit has not yet been run. A passing patch check is only a compatibility gate; it does not prove the SDK dependency patch, Mali renderer, APK packaging, or on-device code generation works.
