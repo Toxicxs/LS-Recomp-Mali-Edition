@@ -1,11 +1,13 @@
 #include <jni.h>
 #include "plume_vulkan.h"
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <cstring>
 #include <memory>
 #include <sstream>
 #include <string>
+#include <vector>
 #include <exception>
 
 extern "C" JNIEXPORT jstring JNICALL
