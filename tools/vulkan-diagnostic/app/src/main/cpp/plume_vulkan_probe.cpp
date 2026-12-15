@@ -19,7 +19,7 @@ Java_org_nativefive_vulkandiagnostic_PlumeVulkanProbe_runNative(JNIEnv* env, jcl
         }
         out << "PASS: Plume Vulkan instance initialized.\n";
         out << "Enumerated devices: " << renderInterface.getDeviceNames().size() << "\n";
-        std::unique_ptr<plume::RenderDevice> device = renderInterface.createDevice();
+        std::unique_ptr<plume::RenderDevice> device = renderInterface.createDevice(std::string{});
         if (!device) {
             out << "FAIL: Plume could not create a logical Vulkan device.\n";
             out << "Required device extensions/features or queue setup may be incompatible.\n";
