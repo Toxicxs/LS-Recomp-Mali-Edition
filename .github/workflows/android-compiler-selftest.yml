@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   build-selftest-apk:
-    name: Package ARM64 Clang, LLD, NDK headers and libc++
+    name: Package ARM64 Clang, LLD, NDK and production decoder test
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -60,6 +60,21 @@ jobs:
           echo "NDK builtin headers: $RESOURCE_DIR/include"
           echo "NDK libc++ runtime: $LIBCXX_SO"
 
+      - name: Extract and host-validate production GTA V BC decoders
+        shell: bash
+        run: |
+          set -euo pipefail
+          UPSTREAM="$RUNNER_TEMP/gtav-recomp"
+          git clone --filter=blob:none https://github.com/andrewnakas/gtav-recomp.git "$UPSTREAM"
+          git -C "$UPSTREAM" checkout --detach 2a76184f563e4b604a88bea8eeed1334e77f3220
+          git -C "$UPSTREAM" apply "$GITHUB_WORKSPACE/patches/0001-android-bc-texture-decode.patch"
+          mkdir -p "$GITHUB_WORKSPACE/tools/compiler-selftest/app/src/main/assets"
+          python3 "$GITHUB_WORKSPACE/scripts/test-bc-decoder.py" \
+            "$UPSTREAM/gtav/src/native/textures.cpp" \
+            "$GITHUB_WORKSPACE/tools/compiler-selftest/app/src/main/assets/bc_decoder_test.cpp"
+          test -s "$GITHUB_WORKSPACE/tools/compiler-selftest/app/src/main/assets/bc_decoder_test.cpp"
+          grep -q "DecodeBCRow" "$GITHUB_WORKSPACE/tools/compiler-selftest/app/src/main/assets/bc_decoder_test.cpp"
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -99,11 +114,12 @@ jobs:
           unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -F 'lib/arm64-v8a/libclang.so'
           unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -F 'lib/arm64-v8a/liblld.so'
           unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -F 'assets/ndk-headers.zip'
+          unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -F 'assets/bc_decoder_test.cpp'
 
       - name: Upload experimental self-test APK
         uses: actions/upload-artifact@v4
         with:
-          name: android-compiler-selftest-arm64-stage3
+          name: android-compiler-selftest-arm64-stage4
           path: tools/compiler-selftest/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
