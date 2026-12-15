@@ -223,3 +223,16 @@ Workflow run [49614130969](https://github.com/Toxicxs/LS-Recomp-Mali-Edition/act
 2. [ ] Build a small Android integration target that links the pinned Plume Vulkan backend and exercises its public texture-copy API with synthetic data on the Moto G35. Keep all game files and game-derived data out of the test.
 3. [ ] Compare Plume-path readback bytes against deterministic expected RGBA8/R8/RG8 patterns, including mip/layer and padded-footprint cases.
 4. [ ] Only after the Plume integration passes, proceed to real production texture-cache integration and renderer startup testing.
+
+
+## Stage 15 — pinned Plume Android backend runtime smoke test (2026-12-15)
+
+Added a diagnostic entry point that compiles the exact pinned Plume Vulkan backend (renderbag/plume, commit 0ce184b19270e49236afbb74052a6b267494b86b) and invokes its real VulkanInterface on Android. The on-device test will:
+
+- Initialize Plume's Vulkan instance and enumerate devices.
+- Ask Plume to create its logical Vulkan device using the backend's own extension/feature negotiation.
+- Create a Plume COPY queue, command list, and fence; submit an empty command list and wait for completion.
+
+The diagnostic workflow checks out Plume and its declared submodules at the pinned revision, then compiles the backend into the ARM64 APK. This is the first direct build/runtime integration gate for Plume rather than a source-derived contract check. A successful build does not mean the phone test passed: the user must run the new in-app test and share its report.
+
+Scope limitation: this smoke test does not yet allocate/copy/read back a texture through Plume, exercise the GTA V production texture cache, initialize the game renderer, or prove game compatibility. Those remain subsequent gates. No game files are accessed or packaged.
