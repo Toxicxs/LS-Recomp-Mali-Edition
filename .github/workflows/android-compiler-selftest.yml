@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   build-selftest-apk:
-    name: Package ARM64 Clang, LLD, NDK and production decoder test
+    name: Package ARM64 Clang, LLD, NDK and production BC decoder execution test
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -100,7 +100,10 @@ jobs:
           cp app/src/main/jniLibs/arm64-v8a/clang app/src/main/jniLibs/arm64-v8a/libclang.so
           cp app/src/main/jniLibs/arm64-v8a/lld app/src/main/jniLibs/arm64-v8a/liblld.so
           chmod 755 app/src/main/jniLibs/arm64-v8a/libclang.so app/src/main/jniLibs/arm64-v8a/liblld.so
-          file app/src/main/jniLibs/arm64-v8a/libclang.so app/src/main/jniLibs/arm64-v8a/liblld.so
+          LIBCXX_SO="$(find "$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android" -type f -name 'libc++_shared.so' | head -n 1)"
+          test -s "$LIBCXX_SO"
+          cp "$LIBCXX_SO" app/src/main/jniLibs/arm64-v8a/libc++_shared.so
+          file app/src/main/jniLibs/arm64-v8a/libclang.so app/src/main/jniLibs/arm64-v8a/liblld.so app/src/main/jniLibs/arm64-v8a/libc++_shared.so
           readelf -d app/src/main/jniLibs/arm64-v8a/clang | grep NEEDED || true
           readelf -d app/src/main/jniLibs/arm64-v8a/lld | grep NEEDED || true
 
@@ -115,11 +118,12 @@ jobs:
           unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -F 'lib/arm64-v8a/liblld.so'
           unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -F 'assets/ndk-headers.zip'
           unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -F 'assets/bc_decoder_test.cpp'
+          unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -F 'lib/arm64-v8a/libc++_shared.so'
 
       - name: Upload experimental self-test APK
         uses: actions/upload-artifact@v4
         with:
-          name: android-compiler-selftest-arm64-stage4
+          name: android-compiler-selftest-arm64-stage5
           path: tools/compiler-selftest/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
