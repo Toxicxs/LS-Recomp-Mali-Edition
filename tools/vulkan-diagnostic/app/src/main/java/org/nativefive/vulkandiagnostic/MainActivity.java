@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.ViewGroup;
@@ -29,19 +30,28 @@ public final class MainActivity extends Activity {
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setPadding(24, 24, 24, 24);
+        layout.setBackgroundColor(Color.BLACK);
 
         TextView heading = new TextView(this);
-        heading.setText("Mali Vulkan + BC Decoder Diagnostic");
+        heading.setText("Mali Vulkan | Etapa 6\nBC1–BC5 → GPU");
         heading.setTextSize(22);
+        heading.setTextColor(Color.WHITE);
         heading.setGravity(Gravity.CENTER_VERTICAL);
         layout.addView(heading, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        TextView warning = new TextView(this);
+        warning.setText("Teste sintético: decodifica blocos BC1–BC5 na CPU, envia textura RGBA8 ao Vulkan, amostra na GPU e compara a leitura de retorno. Não usa arquivos do jogo.");
+        warning.setTextColor(Color.LTGRAY);
+        warning.setPadding(0, 12, 0, 16);
+        layout.addView(warning);
 
         Button runBc = new Button(this);
         runBc.setText("Run BC1–BC5 ARM64 tests");
         TextView bcContent = new TextView(this);
         bcContent.setText(bcReport);
         bcContent.setTextSize(14);
+        bcContent.setTextColor(Color.WHITE);
         runBc.setOnClickListener(view -> {
             bcReport = BcDecoderProbe.runNative();
             bcContent.setText(bcReport);
@@ -58,6 +68,7 @@ public final class MainActivity extends Activity {
         TextView textureContent = new TextView(this);
         textureContent.setText(textureReport);
         textureContent.setTextSize(14);
+        textureContent.setTextColor(Color.WHITE);
         runTexture.setOnClickListener(view -> {
             textureReport = VulkanTextureProbe.runNative();
             textureContent.setText(textureReport);
@@ -74,6 +85,7 @@ public final class MainActivity extends Activity {
         TextView samplingContent = new TextView(this);
         samplingContent.setText(samplingReport);
         samplingContent.setTextSize(14);
+        samplingContent.setTextColor(Color.WHITE);
         runSampling.setOnClickListener(view -> {
             samplingReport = VulkanShaderSamplingProbe.runNative();
             samplingContent.setText(samplingReport);
@@ -90,6 +102,7 @@ public final class MainActivity extends Activity {
         TextView bcUploadContent = new TextView(this);
         bcUploadContent.setText(bcUploadReport);
         bcUploadContent.setTextSize(14);
+        bcUploadContent.setTextColor(Color.WHITE);
         runBcUpload.setOnClickListener(view -> {
             bcUploadReport = VulkanBcUploadProbe.runNative();
             bcUploadContent.setText(bcUploadReport);
@@ -106,6 +119,7 @@ public final class MainActivity extends Activity {
         TextView nativeFormatsContent = new TextView(this);
         nativeFormatsContent.setText(bcNativeFormatsReport);
         nativeFormatsContent.setTextSize(14);
+        nativeFormatsContent.setTextColor(Color.WHITE);
         runNativeFormats.setOnClickListener(view -> {
             bcNativeFormatsReport = VulkanBcNativeFormatsProbe.runNative();
             nativeFormatsContent.setText(bcNativeFormatsReport);
@@ -136,10 +150,12 @@ public final class MainActivity extends Activity {
         TextView content = new TextView(this);
         content.setText(report);
         content.setTextSize(13);
+        content.setTextColor(Color.WHITE);
         content.setTextIsSelectable(true);
         content.setPadding(0, 16, 0, 16);
 
         ScrollView scroll = new ScrollView(this);
+        scroll.setBackgroundColor(Color.BLACK);
         scroll.addView(content);
         layout.addView(scroll, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
