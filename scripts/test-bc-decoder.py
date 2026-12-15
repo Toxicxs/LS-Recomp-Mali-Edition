@@ -121,11 +121,18 @@ int main() {
 }
 """
 
+cpp_text = harness.replace("DECODER_BLOCK", decoder)
+if len(sys.argv) > 2:
+    output = Path(sys.argv[2])
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(cpp_text, encoding="utf-8")
+    print(f"Exported production decoder test source: {output} ({output.stat().st_size} bytes)")
+
 with tempfile.TemporaryDirectory(prefix="bc-decoder-test-") as tmp:
     tmp_path = Path(tmp)
     cpp = tmp_path / "bc_decoder_test.cpp"
     binary = tmp_path / "bc_decoder_test"
-    cpp.write_text(harness.replace("DECODER_BLOCK", decoder), encoding="utf-8")
+    cpp.write_text(cpp_text, encoding="utf-8")
     subprocess.run(["c++", "-std=c++17", "-O2", "-Wall", "-Wextra",
                     "-Werror", str(cpp), "-o", str(binary)], check=True)
     subprocess.run([str(binary)], check=True)
