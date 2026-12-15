@@ -214,7 +214,7 @@ public final class MainActivity extends Activity {
         log.append("Memória disponível antes/depois: ").append(memoryBefore.availMem / (1024 * 1024))
                 .append("/").append(memoryAfter.availMem / (1024 * 1024)).append(" MiB\n");
         log.append("Diretório: ").append(work.getAbsolutePath()).append("\n");
-        log.append("Observação: valida linkagem nativa de teste; não compila nem executa o jogo.\n");
+        log.append("Observação: compila funções reais do decodificador; não compila nem executa o jogo.\n");
         return log.toString();
     }
 
