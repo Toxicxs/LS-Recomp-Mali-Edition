@@ -109,3 +109,42 @@ The public APK may contain generic compiler tools, code generators, clean-room m
 - Full native Android build: NOT RUN.
 - Moto G35 game code generation and link: NOT RUN.
 - GTA V renderer/gameplay: NOT TESTED.
+
+
+## Updated phone test results — 2026-12-15
+
+The user's latest combined report supersedes earlier “not run yet” placeholders where a later result is explicitly present:
+
+| Test | Latest result |
+|---|---|
+| BC1–BC5 decoder vectors | PASS (8/8) |
+| BC1–BC5 CPU decode to Vulkan GPU sampling | PASS (320 channel comparisons, 0 mismatches) |
+| BC4/R8 and BC5/RG8 native-format GPU sampling | PASS (64 comparisons, 0 mismatches) |
+| Vulkan RGBA8 footprint upload/readback, mip/layer/offset/padded-row case | PASS (64 bytes, 0 mismatches) |
+| Vulkan compute shader texture sampling | PASS (256 channel comparisons, 0 mismatches) |
+| Plume instance/device/COPY queue | PASS |
+| Plume 1x1 texture round trip | PASS (4 bytes, 0 mismatches) |
+| Plume 7x5 odd-size texture round trip | FAIL (139 mismatches, first offset 0) |
+| Plume 13x9 and 16x8 mip chain | NOT REACHED in the failing run |
+
+The latest report includes older duplicated placeholder text, so only explicit PASS/FAIL result blocks above are treated as executed tests.
+
+## Plume odd-width transfer failure
+
+The probe stops immediately after the 7x5 failure, so larger odd extents and mip-chain behavior remain unknown. The pinned Plume Vulkan backend translates placed-footprint `rowWidth` into Vulkan `bufferRowLength`; the current probe passes a tight 7-texel row width for RGBA8 (28 bytes). The observed mismatch does not yet identify whether the issue is footprint pitch/alignment, mapped staging-buffer cache handling, or the driver.
+
+Next action: expand the isolated probe to compare tight versus padded row pitches, non-zero aligned offsets, and per-row guard patterns; log actual/expected values and continue all cases. Do not apply a guessed production fix based on the single failure.
+
+## Current test status update
+
+- BC1–BC5 CPU decoder vectors: PASS on device.
+- BC1–BC5 decode + GPU sample path: PASS on device.
+- BC4/R8 and BC5/RG8 host-format sample path: PASS on device.
+- Vulkan RGBA8 footprint transfer and compute sampling: PASS on device.
+- Plume COPY queue and 1x1 texture transfer: PASS on device.
+- Plume odd 7x5 texture transfer/readback: FAIL; diagnosis in progress.
+- Plume larger odd extent and mip-chain cases: NOT TESTED because the probe exits on the first failure.
+- Mali `vertexPipelineStoresAndAtomics` feature-gate backport: NOT IMPLEMENTED.
+- `clipDistance` audit: NOT STARTED.
+- Android launcher/JNI/installer integration: NOT STARTED.
+- Full on-device codegen, Clang compile, LLD link and GTA V renderer/gameplay: NOT RUN / NOT TESTED.
