@@ -1,4 +1,4 @@
-name: Mali Vulkan Stage 18 - Plume Mip and Odd-Size Texture Transfer
+name: Mali Vulkan Stage 19 - Plume Mip and Odd-Size Texture Transfer
 
 on:
   workflow_dispatch:
@@ -143,7 +143,7 @@ jobs:
       - name: Upload diagnostic APK
         uses: actions/upload-artifact@v4
         with:
-          name: Mali-ARM64-Stage18-Plume-Pitch-Isolation-Test
+          name: Mali-ARM64-Stage19-Plume-Mip-Isolation-Test
           path: tools/vulkan-diagnostic/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
