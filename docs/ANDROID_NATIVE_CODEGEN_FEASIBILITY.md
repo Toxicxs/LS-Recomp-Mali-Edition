@@ -24,11 +24,25 @@ At this revision:
 6. The repository's `tools/android/build_sdk.sh` cross-compiles and installs the Android ARM64 runtime SDK. It does not build the host-side `rexglue` code generator for Android.
 7. The GTA V `codegen.cmd` invokes `rexgluerd.exe --force --log-level info codegen gtav_manifest.toml`; this confirms that the existing documented code-generation invocation is a host-tool workflow.
 
+## Additional dependency findings (verified from CMake at the pinned revision)
+
+The headless split is larger than a single platform flag:
+
+- `src/rexglue/CMakeLists.txt` builds the CLI with `ui/ui.cpp` and `ui/progress.cpp` directly.
+- `src/rexglue/commands/codegen_command.cpp` depends on that UI progress layer.
+- `src/codegen/CMakeLists.txt` links `rexcodegen` to `rexruntime`.
+- `src/system/CMakeLists.txt` builds `rexruntime` and links SDL3 publicly.
+- `src/kernel/CMakeLists.txt` adds kernel/XAM sources to `rexruntime` and links `rexui`, `rexaudio`, `rexinput`, and ImGui.
+- `src/ui/CMakeLists.txt` selects the GNU/Linux surface implementation for every non-Windows, non-Apple platform and requires X11-XCB plus Wayland on non-Apple Unix. That is not a valid Android surface configuration.
+- `src/audio/CMakeLists.txt` and `src/input/CMakeLists.txt` also link SDL3.
+
+Therefore, adding only `ANDROID` to the root platform-detection `if()` would be incorrect: the configure step might advance, but the codegen dependency graph still drags in the emulator runtime, SDL, UI, audio, input, and Linux-specific surface/dependency logic.
+
 ## Required engineering work
 
-1. Add a narrowly scoped CMake option for a headless codegen tool build. It must exclude SDL3, windowing, Vulkan renderer, audio, and unrelated application targets.
-2. Separate the CLI codegen command from the current terminal UI/progress implementation. Provide a non-interactive progress reporter and Android-safe logging/console behavior.
-3. Make platform detection explicitly support Android/arm64-v8a and verify every POSIX dependency used by the codegen/runtime subset against the Android NDK and API level.
+1. Refactor the codegen command into a headless executable target that does not include terminal UI or interactive init/test commands.
+2. Split the manifest/codegen implementation from the current runtime-linked library. Identify the smallest reusable codegen dependency set; do not link the complete emulator runtime merely to translate PPC binaries.
+3. Keep host-only UI and emulator targets out of the Android codegen CMake graph. Add an Android-specific platform definition only after the target graph is genuinely headless.
 4. Cross-compile the isolated tool with the pinned NDK, inspect its ELF ABI and dynamic dependencies, and run a harmless `--version`/help smoke test on the Moto G35.
 5. Only after the tool launches, test manifest parsing and codegen against a small synthetic fixture (no proprietary game data).
 6. Measure peak resident memory, temporary storage, duration, and process termination behavior on the 4 GB device.
