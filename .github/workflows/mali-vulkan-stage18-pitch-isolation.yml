@@ -133,23 +133,23 @@ jobs:
           p = Path("tools/vulkan-diagnostic/plume/plume_vulkan.cpp")
           s = p.read_text()
 
-          old_map = "\\n".join([
+          old_map = "\n".join([
               "        if (res != VK_SUCCESS) {",
-              "            fprintf(stderr, \"vmaMapMemory failed with error code 0x%X.\\\\n\", res);",
+              "            fprintf(stderr, \"vmaMapMemory failed with error code 0x%X.\\n\", res);",
               "            return nullptr;",
               "        }",
               "",
               "        return data;"
           ])
-          new_map = "\\n".join([
+          new_map = "\n".join([
               "        if (res != VK_SUCCESS) {",
-              "            fprintf(stderr, \"vmaMapMemory failed with error code 0x%X.\\\\n\", res);",
+              "            fprintf(stderr, \"vmaMapMemory failed with error code 0x%X.\\n\", res);",
               "            return nullptr;",
               "        }",
               "        if (desc.heapType == RenderHeapType::READBACK) {",
               "            res = vmaInvalidateAllocation(device->allocator, allocation, 0, VK_WHOLE_SIZE);",
               "            if (res != VK_SUCCESS) {",
-              "                fprintf(stderr, \"vmaInvalidateAllocation failed with error code 0x%X.\\\\n\", res);",
+              "                fprintf(stderr, \"vmaInvalidateAllocation failed with error code 0x%X.\\n\", res);",
               "                vmaUnmapMemory(device->allocator, allocation);",
               "                return nullptr;",
               "            }",
@@ -157,17 +157,17 @@ jobs:
               "",
               "        return data;"
           ])
-          old_unmap = "\\n".join([
+          old_unmap = "\n".join([
               "    void VulkanBuffer::unmap(uint32_t subresource, const RenderRange *writtenRange) {",
               "        vmaUnmapMemory(device->allocator, allocation);",
               "    }"
           ])
-          new_unmap = "\\n".join([
+          new_unmap = "\n".join([
               "    void VulkanBuffer::unmap(uint32_t subresource, const RenderRange *writtenRange) {",
               "        if (desc.heapType == RenderHeapType::UPLOAD) {",
               "            VkResult res = vmaFlushAllocation(device->allocator, allocation, 0, VK_WHOLE_SIZE);",
               "            if (res != VK_SUCCESS)",
-              "                fprintf(stderr, \"vmaFlushAllocation failed with error code 0x%X.\\\\n\", res);",
+              "                fprintf(stderr, \"vmaFlushAllocation failed with error code 0x%X.\\n\", res);",
               "        }",
               "        vmaUnmapMemory(device->allocator, allocation);",
               "    }"
