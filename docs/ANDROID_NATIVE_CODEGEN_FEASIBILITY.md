@@ -177,3 +177,9 @@ This adaptive scheduler is a useful starting point for a 4 GB phone, but it does
 ### Current status after this audit
 
 **Architecture feasibility: confirmed upstream. Integration into this Mali fork: not yet done. Moto G35 full build: untested.** No GTA V game code, game data, shader output, or private pack has been generated or uploaded by this audit.
+
+### Additional renderer compatibility finding: Mali feature gate
+
+Upstream issue #59 documents a Mali-G615 device that successfully built the game library but failed when the Vulkan renderer rejected the device for lacking `vertexPipelineStoresAndAtomics`. Upstream commit `c95edec87680ba1062ff796c27bc27eed57ff0cf` later changed the Android feature gate so the native renderer can start without that feature; the emulated-GPU memory-export path is skipped in that mode. The attempted v0.6.0 APK was subsequently pulled back because its shader translator could not start, so that APK is not a validated solution.
+
+Our Moto G35 Vulkan report did not include a value for `vertexPipelineStoresAndAtomics`. The existing Plume smoke tests prove Vulkan instance/device creation and COPY/texture transfer only; they do not prove the full ReX/Xenos renderer can initialize. Before a game launch test, add this feature to the device diagnostic and separately validate the native renderer's feature requirements. Do not enable the upstream bypass without confirming the runtime is using the native-renderer path and that no required emulated-GPU draws are lost.
