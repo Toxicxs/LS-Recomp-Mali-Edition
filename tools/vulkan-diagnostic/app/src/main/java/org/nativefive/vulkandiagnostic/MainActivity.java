@@ -16,7 +16,7 @@ import android.widget.TextView;
 public final class MainActivity extends Activity {
     private String report;
     private String bcReport = "BC decoder test has not been run yet.";
-    private String textureReport = "Vulkan texture upload/readback test has not been run yet.";
+    private String textureReport = "Vulkan footprint upload/readback test has not been run yet.";
     private String samplingReport = "Vulkan shader texture sampling test has not been run yet.";
     private String bcUploadReport = "BC1–BC5 CPU decode to Vulkan GPU sampling test has not been run yet.";
     private String bcNativeFormatsReport = "BC4 R8_UNORM / BC5 R8G8_UNORM GPU sampling test has not been run yet.";
@@ -33,7 +33,7 @@ public final class MainActivity extends Activity {
         layout.setBackgroundColor(Color.BLACK);
 
         TextView heading = new TextView(this);
-        heading.setText("Mali Vulkan | Etapa 8\nFormatos do renderizador");
+        heading.setText("Mali Vulkan | Etapa 12\nUpload de texturas com footprint");
         heading.setTextSize(22);
         heading.setTextColor(Color.WHITE);
         heading.setGravity(Gravity.CENTER_VERTICAL);
@@ -41,7 +41,7 @@ public final class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView warning = new TextView(this);
-        warning.setText("Etapa 8: mede os recursos Vulkan dos formatos de textura usados pelo renderizador, incluindo amostragem, filtragem linear e transferência. Não acessa arquivos do jogo.");
+        warning.setText("Etapa 12: testa upload e readback Vulkan com offset, pitch de linha, mip 1 e camada 1 usando textura sintética. Não acessa arquivos do jogo.");
         warning.setTextColor(Color.LTGRAY);
         warning.setPadding(0, 12, 0, 16);
         layout.addView(warning);
@@ -64,7 +64,7 @@ public final class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         Button runTexture = new Button(this);
-        runTexture.setText("Run Vulkan RGBA upload/readback test");
+        runTexture.setText("Run Vulkan footprint upload/readback test");
         TextView textureContent = new TextView(this);
         textureContent.setText(textureReport);
         textureContent.setTextSize(14);
@@ -72,8 +72,8 @@ public final class MainActivity extends Activity {
         runTexture.setOnClickListener(view -> {
             textureReport = VulkanTextureProbe.runNative();
             textureContent.setText(textureReport);
-            runTexture.setText(textureReport.contains("VULKAN RGBA UPLOAD/READBACK PASSED")
-                    ? "Vulkan texture test passed" : "Vulkan texture test finished");
+            runTexture.setText(textureReport.contains("VULKAN RGBA FOOTPRINT UPLOAD/READBACK PASSED")
+                    ? "Vulkan footprint test passed" : "Vulkan footprint test finished");
         });
         layout.addView(runTexture, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
