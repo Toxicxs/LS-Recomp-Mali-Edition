@@ -33,7 +33,7 @@ public final class MainActivity extends Activity {
         layout.setBackgroundColor(Color.BLACK);
 
         TextView heading = new TextView(this);
-        heading.setText("Mali Vulkan | Etapa 6\nBC1–BC5 → GPU");
+        heading.setText("Mali Vulkan | Etapa 8\nFormatos do renderizador");
         heading.setTextSize(22);
         heading.setTextColor(Color.WHITE);
         heading.setGravity(Gravity.CENTER_VERTICAL);
@@ -41,7 +41,7 @@ public final class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView warning = new TextView(this);
-        warning.setText("Teste sintético: decodifica blocos BC1–BC5 na CPU, envia textura RGBA8 ao Vulkan, amostra na GPU e compara a leitura de retorno. Não usa arquivos do jogo.");
+        warning.setText("Etapa 8: mede os recursos Vulkan dos formatos de textura usados pelo renderizador, incluindo amostragem, filtragem linear e transferência. Não acessa arquivos do jogo.");
         warning.setTextColor(Color.LTGRAY);
         warning.setPadding(0, 12, 0, 16);
         layout.addView(warning);
