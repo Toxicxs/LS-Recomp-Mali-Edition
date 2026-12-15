@@ -99,3 +99,30 @@ The first engineering slice should be a new headless library/target, not an Andr
 The current SDK CMake files define `rexcodegen` as depending on `rexruntime`, and `rexruntime` is a shared library containing the kernel/XAM runtime with SDL3 and emulator subsystem links. The command source also directly instantiates UI types. A downstream-only CMake target cannot safely detach these dependencies without upstream source changes and a verified symbol-level dependency audit.
 
 Creating an `ANDROID` platform macro or a placeholder executable would produce a misleading milestone: it would not perform the actual PPC-to-C++ generation. The next code change therefore belongs in a maintained ReXGlue source patch/fork, beginning with the UI-free command extraction and runtime dependency split. No Android codegen binary or GTA V game output is claimed by this audit.
+
+
+## Follow-up: actual runtime requirements of PPC codegen (2026-12-15)
+
+The pinned implementation was inspected beyond its CMake graph. This changes the extraction plan: **the PPC generator genuinely uses selected Xbox runtime services to load and analyze XEX files.** It is not a standalone parser that can simply be linked against filesystem utilities.
+
+Verified source behavior at SDK revision `f5337cdc947ff6d4c4196737e2c807a48f2a1fc2`:
+
+- `src/codegen/project_recompiler.cpp` constructs `rex::Runtime(gameRoot)`, calls `Runtime::Setup` with `kernel::InitializeKernel` and `tool_mode=true`, loads the entrypoint through `Runtime::LoadXexImage`, and loads dependent DLLs through `KernelState::LoadUserModule`.
+- It then obtains the runtime export resolver and constructs `BinaryView` instances from loaded XEX modules before invoking the analysis/emission pipeline.
+- `src/system/runtime.cpp` confirms that tool mode skips GPU initialization only. It still initializes memory, export resolver, function dispatcher, VFS, kernel state, and the requested kernel initialization callback.
+- `src/kernel/kernel_init.cpp` registers XAM applications and loads xboxkrnl, XAM, and XBDM modules. These are part of the current analysis environment, not merely CLI decoration.
+- `ProgressReporter* reporter` is optional: the project recompiler explicitly returns early from binary-info reporting when it is null, and its options allow a headless caller. This removes the need for the terminal spinner, but does not remove the XEX/runtime dependency.
+
+### Revised extraction boundary
+
+Do not attempt to replace `Runtime` with a thin file reader or remove `rexruntime` from `rexcodegen` without preserving XEX loading, kernel export registration, module loading, memory mapping, VFS, and export resolution. Doing so would silently invalidate the analysis inputs or fail at link/runtime.
+
+The viable first slice is now:
+
+1. Separate the *orchestration/CLI* layer from the reusable codegen service, with a null or logcat-backed `ProgressReporter`. Preserve the current `Runtime(tool_mode=true)` behavior initially.
+2. Build and run that headless service on Linux first using a synthetic XEX/manifest fixture. This verifies that removing CLI UI did not change XEX loading or generated output.
+3. For Android, create an explicit `tool_mode` runtime dependency profile. Keep memory, VFS, kernel state, XEX/UserModule loading, kernel export registration, and export resolution; exclude only facilities proven unused by the codegen path (GPU/presentation, audio, input, windowing, and interactive UI).
+4. Prove the profile with symbol/link audits and the same fixture before enabling Android CMake. SDL3 must not be removed merely because GPU initialization is skipped: the current `rexruntime` target links it publicly and other runtime/kernel objects may still reference it.
+5. After a successful Android synthetic test, measure peak memory and temporary storage on the Moto G35 before attempting any game-specific generation.
+
+This is a narrower and safer target than “codegen without runtime”: **headless XEX-analysis runtime, without the interactive emulator presentation stack**. It is still not implemented or built; this section records verified requirements, not a passing test.
