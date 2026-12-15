@@ -79,7 +79,7 @@ std::string formatCapabilities(VkPhysicalDevice device, VkFormat format) {
 std::string collect() {
     std::ostringstream out;
     out << "MALI VULKAN DIAGNOSTIC\n";
-    out << "Report version: 1\n";
+    out << "Report version: 2\n";
     out << "This report contains device capabilities only; no game data is accessed.\n\n";
 
     VkApplicationInfo app{VK_STRUCTURE_TYPE_APPLICATION_INFO};
@@ -205,6 +205,8 @@ std::string collect() {
             << yesNo(features.features.textureCompressionASTC_LDR) << "\n";
         out << "textureCompressionETC2: " << yesNo(features.features.textureCompressionETC2) << "\n";
         out << "clipDistance: " << yesNo(features.features.shaderClipDistance) << "\n";
+        out << "vertexPipelineStoresAndAtomics: "
+            << yesNo(features.features.vertexPipelineStoresAndAtomics) << "\n";
 
         out << "\nSample counts\n";
         out << "Color: " << sampleCounts(properties.limits.framebufferColorSampleCounts) << "\n";
