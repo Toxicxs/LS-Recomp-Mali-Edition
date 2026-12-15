@@ -158,7 +158,8 @@ public final class MainActivity extends Activity {
                     + "\n\nVULKAN TEXTURE TEST\n" + textureReport
                     + "\n\nVULKAN SHADER SAMPLING TEST\n" + samplingReport
                     + "\n\nBC CPU DECODE TO GPU TEST\n" + bcUploadReport
-                    + "\n\nBC4/BC5 NATIVE FORMAT TEST\n" + bcNativeFormatsReport;
+                    + "\n\nBC4/BC5 NATIVE FORMAT TEST\n" + bcNativeFormatsReport
+                    + "\n\nPLUME VULKAN BACKEND TEST\n" + plumeReport;
             clipboard.setPrimaryClip(ClipData.newPlainText("Mali diagnostic", combined));
             copy.setText("Report copied");
         });
