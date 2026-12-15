@@ -126,3 +126,54 @@ The viable first slice is now:
 5. After a successful Android synthetic test, measure peak memory and temporary storage on the Moto G35 before attempting any game-specific generation.
 
 This is a narrower and safer target than “codegen without runtime”: **headless XEX-analysis runtime, without the interactive emulator presentation stack**. It is still not implemented or built; this section records verified requirements, not a passing test.
+
+## Upstream v0.5.0 discovery and revised feasibility (2026-12-15)
+
+The earlier conclusion above is valid only for the pinned SDK/upstream revisions. A newer upstream implementation now exists and supersedes the idea that the on-device pipeline must be designed from scratch.
+
+### Verified upstream delta
+
+- GTA V Recomp upstream tag: `v0.5.0`.
+- This repository's upstream pin: `2a76184f563e4b604a88bea8eeed1334e77f3220`.
+- GitHub compare reports the v0.5.0 tag is **147 commits ahead**, with the old pin as the merge base.
+- The v0.5.0 Android release notes explicitly state that the APK carries ReXGlue codegen, Clang, LLD, XenosRecomp and DXC, and performs the user's game build on the phone.
+- The release notes report a complete test on a Galaxy S23 FE: 811/811 generated files matched the reference build, the game library linked, and the game reached the open world.
+- The release APK is a clean public shell/tool package. The generated game library, copied game data and translated shaders are created in the user's private app storage and must not be shared.
+
+### Concrete implementation found
+
+The upstream v0.5.0 source contains the missing pieces:
+
+1. `SetupActivity.nativeBuildGame(...)` invokes the JNI build after the data install/adoption check.
+2. `gtav/src/android_setup_jni.cpp` calls `loader::RunAndroidOnDevice(...)`.
+3. `loader/src/install.cpp` runs the same staged pipeline: codegen, generated-source reference/hash validation, ARM64 Android C++ compilation, and LLD link to the app-private `libgtav_game.so`.
+4. The APK carries executable tools under its native-library directory (ReXGlue, Clang, LLD, XenosRecomp, DXC) plus a clean-room build kit containing manifests, reference hashes, freestanding headers, interface names, SIMDe and compiler headers. The kit does not contain generated game code.
+5. `BuildService.java` holds a foreground service and partial wake lock while setup runs.
+6. The setup build directory is under app-private internal storage, not shared/FUSE external storage; the temporary build tree is removed after a successful link.
+7. The codegen output is checked against the upstream reference hashes before compilation. A successful compiler exit alone is not treated as sufficient validation.
+
+### Important correction about memory
+
+The upstream implementation does not blindly compile every file at once. Its Android job-count calculation reads `MemAvailable` from `/proc/meminfo`, reserves 1536 MB for the app/system, and estimates 384 MB per concurrent Clang job. The source comments report an average generated source compile around 133 MB on the S23 FE, but that is not a worst-case guarantee. The LLVM cross-build script separately warns that linking Clang itself can require about 4 GB on the build machine; this is not the same as the on-device game compile.
+
+This adaptive scheduler is a useful starting point for a 4 GB phone, but it does **not** establish that the Moto G35 can complete the build. We still need device measurements for available RAM, largest translation unit peak memory, linker peak memory, thermal throttling, and free storage. The upstream release's published device baseline is Snapdragon 845 or newer, and its tested phone is a Snapdragon 8 Gen 1; the Moto G35's Unisoc T760 / Mali-G57 is outside that tested baseline.
+
+### What is and is not reusable for the Mali edition
+
+- Reusable in principle: on-device codegen orchestration, reference verification, Clang/LLD process management, app-private build directories, foreground service/wake lock, cancellation and logs.
+- Must be reconciled with our existing fork: upstream's v0.5.0 source patches, SDK version, Android package layout, JNI method signatures, CMake targets, manifest and installer API. Our source-preparation script still pins the older upstream revision and older SDK; changing only the pin is unsafe until both downstream patches are checked against the new tree.
+- Not reusable as-is: Adreno-specific shader translation/fixes and Adreno assumptions. Our Mali shader path must remain tied to the Mali-G57 Vulkan capabilities and the Plume/Mali validation already performed.
+- Still separate: game data install, code generation, generated C++ compile/link, shader translation, APK packaging and actual gameplay. Passing one stage does not prove the next.
+
+### Revised integration sequence
+
+1. Move the downstream source workspace to a dedicated migration branch and compare the v0.5.0 source/SDK/XenosRecomp/Plume revisions against our existing pins.
+2. Rebase or port the Mali-specific patches, rejecting any Adreno-only shader changes that would replace the Mali path.
+3. Integrate the upstream on-device codegen/compile flow behind a feature gate; retain the existing game-pack route until the new path is validated.
+4. Build a public APK containing only clean-room tools and reference metadata. Keep all user game inputs and all game-derived outputs private to the phone.
+5. First run tool/version and synthetic fixture tests on Android; then measure RAM/storage with no game data; only then attempt the user's local game files.
+6. Validate the resulting ARM64 game library and shader path independently, then attempt launch. Do not label the project playable until it reaches the game world.
+
+### Current status after this audit
+
+**Architecture feasibility: confirmed upstream. Integration into this Mali fork: not yet done. Moto G35 full build: untested.** No GTA V game code, game data, shader output, or private pack has been generated or uploaded by this audit.
