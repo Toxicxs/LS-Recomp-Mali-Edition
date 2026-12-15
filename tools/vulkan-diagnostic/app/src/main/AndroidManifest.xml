@@ -10,6 +10,10 @@
         android:label="Mali Vulkan Diagnostic"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity
+            android:name=".PlumeTestActivity"
+            android:exported="false"
+            android:process=":plume" />
+        <activity
             android:name=".MainActivity"
             android:exported="true">
             <intent-filter>
