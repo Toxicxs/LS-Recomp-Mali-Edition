@@ -8,11 +8,12 @@
 #include <string>
 #include <vector>
 #include <exception>
+#include <vulkan/vulkan.h>
 
 extern "C" JNIEXPORT jstring JNICALL
 Java_org_nativefive_vulkandiagnostic_PlumeVulkanProbe_runNative(JNIEnv* env, jclass) {
     std::ostringstream out;
-    out << "PLUME VULKAN BACKEND — ANDROID RUNTIME TEST\n    Stage: 19 isolated pitch and mip diagnostics\n";
+    out << "PLUME VULKAN BACKEND — ANDROID RUNTIME TEST\n    Stage: 20 Vulkan copy-alignment and Mali transfer diagnostics\n";
     out << "Pinned backend: renderbag/plume 0ce184b19270e49236afbb74052a6b267494b86b\n";
     out << "No game files are accessed.\n\n";
     try {
@@ -30,6 +31,55 @@ Java_org_nativefive_vulkandiagnostic_PlumeVulkanProbe_runNative(JNIEnv* env, jcl
         }
         out << "PASS: Plume logical Vulkan device created.\n";
         out << "Device: " << device->getDescription().name << "\n";
+
+        // Query Vulkan copy limits independently of Plume's abstraction.
+        VkApplicationInfo vkAppInfo{};
+        vkAppInfo.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
+        vkAppInfo.pApplicationName = "Plume Stage20 Alignment Probe";
+        vkAppInfo.applicationVersion = 1;
+        vkAppInfo.pEngineName = "Diagnostic";
+        vkAppInfo.engineVersion = 1;
+        vkAppInfo.apiVersion = VK_API_VERSION_1_1;
+        VkInstanceCreateInfo vkInstanceInfo{};
+        vkInstanceInfo.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
+        vkInstanceInfo.pApplicationInfo = &vkAppInfo;
+        VkInstance vkInstance = VK_NULL_HANDLE;
+        VkResult vkCreateResult = vkCreateInstance(&vkInstanceInfo, nullptr, &vkInstance);
+        if (vkCreateResult == VK_SUCCESS && vkInstance != VK_NULL_HANDLE) {
+            uint32_t physicalCount = 0;
+            VkResult enumResult = vkEnumeratePhysicalDevices(vkInstance, &physicalCount, nullptr);
+            if (enumResult == VK_SUCCESS && physicalCount > 0) {
+                std::vector<VkPhysicalDevice> physicalDevices(physicalCount);
+                enumResult = vkEnumeratePhysicalDevices(vkInstance, &physicalCount, physicalDevices.data());
+                if (enumResult == VK_SUCCESS) {
+                    out << "Vulkan physical devices queried: " << physicalCount << "\\n";
+                    for (uint32_t i = 0; i < physicalCount; ++i) {
+                        VkPhysicalDeviceProperties props{};
+                        vkGetPhysicalDeviceProperties(physicalDevices[i], &props);
+                        out << "Vulkan device " << i << ": " << props.deviceName << "\\n";
+                        out << "  API version: " << VK_VERSION_MAJOR(props.apiVersion) << "."
+                            << VK_VERSION_MINOR(props.apiVersion) << "." << VK_VERSION_PATCH(props.apiVersion) << "\\n";
+                        out << "  optimalBufferCopyRowPitchAlignment: "
+                            << props.limits.optimalBufferCopyRowPitchAlignment << " bytes\\n";
+                        out << "  optimalBufferCopyOffsetAlignment: "
+                            << props.limits.optimalBufferCopyOffsetAlignment << " bytes\\n";
+                        out << "  nonCoherentAtomSize: "
+                            << props.limits.nonCoherentAtomSize << " bytes\\n";
+                        out << "  minMemoryMapAlignment: "
+                            << props.limits.minMemoryMapAlignment << " bytes\\n";
+                    }
+                } else {
+                    out << "WARN: vkEnumeratePhysicalDevices failed: " << static_cast<int>(enumResult) << "\\n";
+                }
+            } else {
+                out << "WARN: Vulkan instance has no enumerated physical devices (result "
+                    << static_cast<int>(enumResult) << ").\\n";
+            }
+            vkDestroyInstance(vkInstance, nullptr);
+        } else {
+            out << "WARN: independent Vulkan properties query could not create instance (result "
+                << static_cast<int>(vkCreateResult) << ").\\n";
+        }
         std::unique_ptr<plume::RenderCommandQueue> queue =
             device->createCommandQueue(plume::RenderCommandListType::COPY);
         if (!queue) {
