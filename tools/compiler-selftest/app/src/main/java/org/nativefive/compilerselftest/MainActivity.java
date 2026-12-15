@@ -1,11 +1,17 @@
 package org.nativefive.compilerselftest;
 
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -20,32 +26,50 @@ public final class MainActivity extends Activity {
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private TextView output;
     private Button runButton;
+    private Button copyButton;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(24, 24, 24, 24);
+        root.setBackgroundColor(Color.BLACK);
         TextView title = new TextView(this);
         title.setText("Clang + LLD | Teste ARM64\nEtapa 3: Linkagem libc++");
         title.setTextSize(22);
+        title.setTextColor(Color.WHITE);
         root.addView(title);
         TextView warning = new TextView(this);
         warning.setText("Testes locais de compilação. Não contém arquivos nem código do jogo.");
         warning.setPadding(0, 16, 0, 16);
+        warning.setTextColor(Color.LTGRAY);
         root.addView(warning);
+        LinearLayout actions = new LinearLayout(this);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
         runButton = new Button(this);
-        runButton.setText("Executar testes C++ e linkagem");
-        root.addView(runButton);
+        runButton.setText("Executar testes");
+        styleButton(runButton);
+        actions.addView(runButton, new LinearLayout.LayoutParams(0, -2, 1));
+        copyButton = new Button(this);
+        copyButton.setText("Copiar resultado");
+        copyButton.setEnabled(false);
+        styleButton(copyButton);
+        LinearLayout.LayoutParams copyParams = new LinearLayout.LayoutParams(0, -2, 1);
+        copyParams.leftMargin = 8;
+        actions.addView(copyButton, copyParams);
+        root.addView(actions);
         output = new TextView(this);
         output.setTextIsSelectable(true);
         output.setTextSize(13);
+        output.setTextColor(Color.WHITE);
         output.setPadding(0, 16, 0, 0);
         ScrollView scroll = new ScrollView(this);
+        scroll.setBackgroundColor(Color.BLACK);
         scroll.addView(output);
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(root);
         runButton.setOnClickListener(v -> startTest());
+        copyButton.setOnClickListener(v -> copyOutput());
     }
 
     private void startTest() {
@@ -56,8 +80,21 @@ public final class MainActivity extends Activity {
             try { result = runCompilerTests(); }
             catch (Exception e) { result = "FALHA: " + e.getClass().getSimpleName() + ": " + e.getMessage(); }
             final String text = result;
-            runOnUiThread(() -> { output.setText(text); runButton.setEnabled(true); });
+            runOnUiThread(() -> { output.setText(text); runButton.setEnabled(true); copyButton.setEnabled(true); });
         });
+    }
+
+    private void styleButton(Button button) {
+        button.setTextColor(Color.WHITE);
+        button.setBackgroundTintList(ColorStateList.valueOf(Color.rgb(38, 38, 38)));
+    }
+
+    private void copyOutput() {
+        String text = output.getText().toString();
+        if (text.isEmpty()) return;
+        ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        clipboard.setPrimaryClip(ClipData.newPlainText("Resultado do teste", text));
+        Toast.makeText(this, "Resultado copiado", Toast.LENGTH_SHORT).show();
     }
 
     private String runCompilerTests() throws Exception {
