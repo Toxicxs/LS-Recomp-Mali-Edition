@@ -89,3 +89,10 @@ After installing the new APK, tap **Copy diagnostic report** and send the comple
 - Selected Vulkan device extensions
 
 A successful diagnostic report does not prove that the game renderer works. It is only a capability and decoder-correctness check to guide the next engineering step.
+
+
+## Stage 17 — Plume odd-size and mip-chain texture transfer
+
+The Plume Android runtime probe now exercises the pinned backend's real texture-copy API with synthetic RGBA8 data across four cases: 1x1, 7x5, 13x9, and a 16x8 texture with five mip levels. Each mip is uploaded through a Plume placed footprint, copied back through Plume, and compared byte-for-byte. Staging offsets are 16-byte aligned and each mip uses its own dimensions and row width.
+
+This is an on-device test once the APK is installed and run. A successful GitHub Actions build only proves compilation and packaging. The phone report must show all four cases passing with zero mismatches. It still does not test Plume BC-compressed texture formats, GTA V's production texture cache, real Xenos captures, shaders, or game rendering.
