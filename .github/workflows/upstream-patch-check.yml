@@ -6,12 +6,15 @@ on:
       - "patches/**"
       - "scripts/test-bc-decoder.py"
       - "scripts/test-android-texture-policy.py"
+      - "scripts/test-android-texture-layout.py"
       - "docs/ANDROID_DEPENDENCY_PINS.md"
       - ".github/workflows/upstream-patch-check.yml"
   pull_request:
     paths:
       - "patches/**"
       - "scripts/test-bc-decoder.py"
+      - "scripts/test-android-texture-policy.py"
+      - "scripts/test-android-texture-layout.py"
       - "docs/ANDROID_DEPENDENCY_PINS.md"
       - ".github/workflows/upstream-patch-check.yml"
   workflow_dispatch:
@@ -76,3 +79,9 @@ jobs:
         run: |
           set -euo pipefail
           python3 "$GITHUB_WORKSPACE/scripts/test-android-texture-policy.py" "$RUNNER_TEMP/gtav-recomp/gtav/src/native/textures.cpp"
+
+      - name: Verify pinned production Xenos texture layout path
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 "$GITHUB_WORKSPACE/scripts/test-android-texture-layout.py" "$RUNNER_TEMP/gtav-recomp/gtav/src/native/textures.cpp"
