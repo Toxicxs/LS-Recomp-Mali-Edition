@@ -63,3 +63,39 @@ Therefore, adding only `ANDROID` to the root platform-detection `if()` would be 
 - A synthetic fixture manifest completes without accessing game data.
 - Logs include exit status, elapsed time, peak memory, and temporary storage usage.
 - No claim is made that GTA V has been generated, compiled, or rendered until the later game-specific stages pass.
+
+
+## Follow-up dependency-graph inspection (2026-12-15)
+
+The pinned source was re-read at the exact revision above. The important concrete dependency chain is:
+
+```
+rexglue executable
+  -> codegen_command.cpp
+     -> rexui CLI progress/manual-review widgets
+     -> project_scan/template_utils helpers
+     -> rexcodegen
+        -> rexruntime (PUBLIC link)
+           -> SDL3
+           -> kernel/XAM sources
+           -> rexui + rexaudio + rexinput + ImGui
+```
+
+This confirms that a small CMake switch around the existing `rexglue` executable is not a valid headless port. Even though `rexcodegen` contains the PPC analysis/emission implementation, its public dependency on `rexruntime` currently pulls in emulator runtime facilities and SDL3.
+
+### Correct extraction boundary
+
+The first engineering slice should be a new headless library/target, not an Android port of the existing CLI:
+
+1. Extract the manifest loading, project recompiler invocation, generated-glue refresh, and SDK-version stamping from `codegen_command.cpp` into a UI-free implementation unit.
+2. Replace `ui::ProgressView` with a minimal `IProgressReporter` implementation that writes structured progress to Android logcat/stdout; replace manual-review and key/value widgets with plain log messages.
+3. Keep `project_scan` and interactive init/test commands out of the headless target unless the extracted code proves they are required.
+4. Audit every symbol referenced by `rexcodegen` from `rexruntime`. Split common filesystem/logging/platform utilities from emulator-only runtime code before attempting to remove SDL3. Do not simply remove the link: unresolved symbols would be expected.
+5. Add a host Linux headless target first and run the same synthetic-manifest fixture on CI. Only after that passes should the Android toolchain be enabled for the exact same target.
+6. The Android executable must use app-private input/output directories and must not accept arbitrary public artifact uploads containing game-derived outputs.
+
+### Why no Android target was committed in this pass
+
+The current SDK CMake files define `rexcodegen` as depending on `rexruntime`, and `rexruntime` is a shared library containing the kernel/XAM runtime with SDL3 and emulator subsystem links. The command source also directly instantiates UI types. A downstream-only CMake target cannot safely detach these dependencies without upstream source changes and a verified symbol-level dependency audit.
+
+Creating an `ANDROID` platform macro or a placeholder executable would produce a misleading milestone: it would not perform the actual PPC-to-C++ generation. The next code change therefore belongs in a maintained ReXGlue source patch/fork, beginning with the UI-free command extraction and runtime dependency split. No Android codegen binary or GTA V game output is claimed by this audit.
