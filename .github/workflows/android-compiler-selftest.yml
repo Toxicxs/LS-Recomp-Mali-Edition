@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   build-selftest-apk:
-    name: Package ARM64 Clang, LLD and NDK headers
+    name: Package ARM64 Clang, LLD, NDK headers and libc++
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -49,11 +49,16 @@ jobs:
           mkdir -p "$STAGE/usr" "$STAGE/clang-resource"
           cp -a "$SYSROOT/usr/include" "$STAGE/usr/include"
           cp -a "$RESOURCE_DIR/include" "$STAGE/clang-resource/include"
+          LIBCXX_SO="$(find "$SYSROOT/usr/lib/aarch64-linux-android" -maxdepth 3 -type f -name 'libc++_shared.so' | head -n 1)"
+          test -s "$LIBCXX_SO"
+          mkdir -p "$STAGE/ndk-libs/arm64-v8a"
+          cp "$LIBCXX_SO" "$STAGE/ndk-libs/arm64-v8a/libc++_shared.so"
           mkdir -p tools/compiler-selftest/app/src/main/assets
           cd "$STAGE"
-          zip -qr "$GITHUB_WORKSPACE/tools/compiler-selftest/app/src/main/assets/ndk-headers.zip" usr clang-resource
+          zip -qr "$GITHUB_WORKSPACE/tools/compiler-selftest/app/src/main/assets/ndk-headers.zip" usr clang-resource ndk-libs
           ls -lh "$GITHUB_WORKSPACE/tools/compiler-selftest/app/src/main/assets/ndk-headers.zip"
           echo "NDK builtin headers: $RESOURCE_DIR/include"
+          echo "NDK libc++ runtime: $LIBCXX_SO"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -98,7 +103,7 @@ jobs:
       - name: Upload experimental self-test APK
         uses: actions/upload-artifact@v4
         with:
-          name: android-compiler-selftest-arm64-stage2
+          name: android-compiler-selftest-arm64-stage3
           path: tools/compiler-selftest/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
