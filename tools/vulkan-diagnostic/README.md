@@ -1,4 +1,4 @@
-# Mali Vulkan Stage 6 — BC CPU-to-GPU Diagnostic
+# Mali Vulkan Stage 8 — Renderer Format Capability Diagnostic
 
 A small Android ARM64 app that reports Vulkan device properties and runs eight known-output vectors through the exact BC1-BC5 decoder functions from the pinned upstream `textures.cpp`. It does not load game files, game assets, or any game runtime.
 
@@ -18,8 +18,8 @@ The workflow installs:
 ## Install and run on the target phone
 
 1. Open the repository's **Actions** tab.
-2. Select **Mali Vulkan Stage 6 - BC CPU to GPU** and open the successful run.
-3. Download the `Mali-ARM64-Stage6-Vulkan-BC-Test` artifact and extract the APK.
+2. Select **Mali Vulkan Stage 8 - Renderer Format Capabilities** and open the successful run.
+3. Download the `Mali-ARM64-Stage8-Renderer-Format-Test` artifact and extract the APK.
 4. Install the APK on the target Android phone and open **Mali Vulkan + BC Decoder Diagnostic**.
 5. Tap **Run BC1–BC5 ARM64 tests**. Wait for the result to appear.
 6. Tap **Copy diagnostic report** and paste the complete report into the project discussion.
@@ -69,6 +69,14 @@ The new CI regression script `scripts/test-android-texture-policy.py` checks the
 - BC5 two-channel output
 
 The vector test exercises the CPU decoder functions on the phone's ARM64 CPU. It does **not** yet test Vulkan texture upload, GPU sampling, full renderer integration, visual quality, or performance.
+
+## Stage 8: production renderer format capabilities
+
+The report now queries the Vulkan optimal-tiling feature flags for host formats referenced by the pinned GTA V texture decoder. For each format it reports `sampled`, `linear`, and `transfer-dst` independently. The list includes R8/RG8/RGBA8, R16/RG16/RGBA16 UNORM, RGBA16 SNORM, half-float R/RG/RGBA, and 32-bit float R/RG/RGBA.
+
+Pay particular attention to `R16G16B16A16_UNORM` versus `R16G16B16A16_SNORM`. The upstream Android code contains an Adreno-specific UNORM-to-SNORM workaround; this report determines whether the Mali device exposes the required UNORM sampled-image capability, but it does not yet change that upstream behavior. A format is a candidate for the production upload path only when its required sampled and transfer-destination bits are present; linear filtering is reported separately.
+
+After installing the new APK, tap **Copy diagnostic report** and send the complete report. This remains a capability query, not a test of real texture-cache uploads, mip chains, tiled guest-memory decoding, or game rendering.
 
 ## Vulkan report fields
 
