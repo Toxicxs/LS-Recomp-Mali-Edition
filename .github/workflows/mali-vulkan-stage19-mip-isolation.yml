@@ -6,7 +6,7 @@ on:
     paths:
       - "tools/vulkan-diagnostic/**"
       - "scripts/generate-bc-android-test.py"
-      - ".github/workflows/mali-vulkan-stage19-pitch-isolation.yml"
+      - ".github/workflows/mali-vulkan-stage19-mip-isolation.yml"
 
 permissions:
   contents: read
