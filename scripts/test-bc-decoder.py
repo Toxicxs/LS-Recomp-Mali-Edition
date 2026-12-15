@@ -26,7 +26,7 @@ static size_t test_report_used = 0;
 static void report(const char* text) {
   size_t remaining = sizeof(test_report) - test_report_used;
   if (remaining > 1) {
-    int n = std::snprintf(test_report + test_report_used, remaining, "%s\\n", text);
+    int n = std::snprintf(test_report + test_report_used, remaining, "%s\n", text);
     if (n > 0) test_report_used += static_cast<size_t>(n) < remaining ? static_cast<size_t>(n) : remaining - 1;
   }
 }
@@ -130,8 +130,7 @@ static int runTests() {
   for (int i = 0; i < 16; ++i) { bc5Expected[i*2]=200; bc5Expected[i*2+1]=50; }
   ok &= expect("BC5 two-channel interleave", out, bc5Expected, 32);
 
-  if (!ok) return 1;
-  std::cout << "All production BC1-BC5 decoder vectors passed.\n";
+  report(ok ? "All production BC1-BC5 decoder vectors passed." : "One or more BC decoder vectors failed.");
   return ok ? 0 : 1;
 }
 
