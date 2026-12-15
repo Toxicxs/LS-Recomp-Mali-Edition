@@ -64,6 +64,17 @@ bool formatSampled(VkPhysicalDevice device, VkFormat format) {
     return (props.optimalTilingFeatures & VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT) != 0;
 }
 
+std::string formatCapabilities(VkPhysicalDevice device, VkFormat format) {
+    VkFormatProperties props{};
+    vkGetPhysicalDeviceFormatProperties(device, format, &props);
+    const VkFormatFeatureFlags flags = props.optimalTilingFeatures;
+    std::ostringstream out;
+    out << "sampled=" << ((flags & VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT) ? "YES" : "NO")
+        << ", linear=" << ((flags & VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_LINEAR_BIT) ? "YES" : "NO")
+        << ", transfer-dst=" << ((flags & VK_FORMAT_FEATURE_TRANSFER_DST_BIT) ? "YES" : "NO");
+    return out.str();
+}
+
 std::string collect() {
     std::ostringstream out;
     out << "MALI VULKAN DIAGNOSTIC\n";
@@ -203,6 +214,26 @@ std::string collect() {
         out << "BC3: " << yesNo(formatSampled(device, VK_FORMAT_BC3_UNORM_BLOCK)) << "\n";
         out << "BC7: " << yesNo(formatSampled(device, VK_FORMAT_BC7_UNORM_BLOCK)) << "\n";
         out << "ASTC 4x4: " << yesNo(formatSampled(device, VK_FORMAT_ASTC_4x4_UNORM_BLOCK)) << "\n";
+
+        out << "\nProduction renderer host-format capabilities (optimal tiling)\n";
+        const std::pair<const char*, VkFormat> hostFormats[] = {
+            {"R8_UNORM", VK_FORMAT_R8_UNORM},
+            {"R8G8_UNORM", VK_FORMAT_R8G8_UNORM},
+            {"R8G8B8A8_UNORM", VK_FORMAT_R8G8B8A8_UNORM},
+            {"R16_UNORM", VK_FORMAT_R16_UNORM},
+            {"R16G16_UNORM", VK_FORMAT_R16G16_UNORM},
+            {"R16G16B16A16_UNORM", VK_FORMAT_R16G16B16A16_UNORM},
+            {"R16G16B16A16_SNORM", VK_FORMAT_R16G16B16A16_SNORM},
+            {"R16_SFLOAT", VK_FORMAT_R16_SFLOAT},
+            {"R16G16_SFLOAT", VK_FORMAT_R16G16_SFLOAT},
+            {"R16G16B16A16_SFLOAT", VK_FORMAT_R16G16B16A16_SFLOAT},
+            {"R32_SFLOAT", VK_FORMAT_R32_SFLOAT},
+            {"R32G32_SFLOAT", VK_FORMAT_R32G32_SFLOAT},
+            {"R32G32B32A32_SFLOAT", VK_FORMAT_R32G32B32A32_SFLOAT}
+        };
+        for (const auto& item : hostFormats) {
+            out << item.first << ": " << formatCapabilities(device, item.second) << "\n";
+        }
 
         out << "\nRelevant extensions\n";
         const char* relevant[] = {
