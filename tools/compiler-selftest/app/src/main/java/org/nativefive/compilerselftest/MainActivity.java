@@ -27,7 +27,7 @@ public final class MainActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(24, 24, 24, 24);
         TextView title = new TextView(this);
-        title.setText("Clang + LLD | Teste ARM64\nEtapa 2: C++ padrão");
+        title.setText("Clang + LLD | Teste ARM64\nEtapa 3: Linkagem libc++");
         title.setTextSize(22);
         root.addView(title);
         TextView warning = new TextView(this);
@@ -35,7 +35,7 @@ public final class MainActivity extends Activity {
         warning.setPadding(0, 16, 0, 16);
         root.addView(warning);
         runButton = new Button(this);
-        runButton.setText("Executar testes C++");
+        runButton.setText("Executar testes C++ e linkagem");
         root.addView(runButton);
         output = new TextView(this);
         output.setTextIsSelectable(true);
@@ -126,11 +126,24 @@ public final class MainActivity extends Activity {
                 "-isystem", include.getAbsolutePath(),
                 "-c", source.getAbsolutePath(), "-o", object.getAbsolutePath()}, work));
         if (!object.isFile() || object.length() == 0) throw new Exception("Clang não gerou objeto STL");
-        log.append("\nSUCESSO: compilação básica e compilação com headers C++ do NDK concluídas.\n");
+
+        File libcxx = new File(ndkRoot, "ndk-libs/arm64-v8a/libc++_shared.so");
+        if (!libcxx.isFile() || libcxx.length() == 0)
+            throw new Exception("libc++_shared.so do NDK não foi empacotada");
+        File linked = new File(work, "libnativefive_stltest.so");
+        log.append("\n[3/3] Linkando objeto STL com libc++ usando LLD...\n");
+        log.append(run(new String[]{lld.getAbsolutePath(), "-flavor", "gnu", "-m", "aarch64linux",
+                "-shared", "-soname", "libnativefive_stltest.so", "-o", linked.getAbsolutePath(),
+                object.getAbsolutePath(), libcxx.getAbsolutePath()}, work));
+        if (!linked.isFile() || linked.length() == 0)
+            throw new Exception("LLD não gerou a biblioteca STL");
+        log.append("\nSUCESSO: Clang compilou C++ básico e STL; LLD gerou biblioteca ARM64 ligada à libc++_shared.so.\n");
         log.append("Objeto básico: ").append(basicObj.length()).append(" bytes\n");
         log.append("Objeto STL: ").append(object.length()).append(" bytes\n");
+        log.append("Biblioteca linkada: ").append(linked.length()).append(" bytes\n");
+        log.append("libc++_shared.so: ").append(libcxx.length()).append(" bytes\n");
         log.append("Diretório: ").append(work.getAbsolutePath()).append("\n");
-        log.append("Observação: esta etapa compila objetos; ainda não testa linkagem com libc++ nem o jogo.\n");
+        log.append("Observação: valida linkagem nativa de teste; não compila nem executa o jogo.\n");
         return log.toString();
     }
 
