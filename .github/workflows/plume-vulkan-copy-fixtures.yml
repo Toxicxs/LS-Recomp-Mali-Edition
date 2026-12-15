@@ -1,0 +1,41 @@
+name: Pinned Plume Vulkan Copy Fixtures
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "scripts/test-plume-vulkan-copy-fixtures.py"
+      - ".github/workflows/plume-vulkan-copy-fixtures.yml"
+      - "docs/ANDROID_BUILD_STAGE_MAP.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plume-vulkan-copy-fixtures-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  source-derived-copy-fixtures:
+    name: Verify pinned Plume Vulkan copy mapping
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Check out exact pinned Plume source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --filter=blob:none https://github.com/renderbag/plume.git "$RUNNER_TEMP/plume"
+          git -C "$RUNNER_TEMP/plume" checkout --detach 0ce184b19270e49236afbb74052a6b267494b86b
+          test "$(git -C "$RUNNER_TEMP/plume" rev-parse HEAD)" = "0ce184b19270e49236afbb74052a6b267494b86b"
+
+      - name: Run source-derived Vulkan copy fixtures
+        run: python3 scripts/test-plume-vulkan-copy-fixtures.py "$RUNNER_TEMP/plume/plume_vulkan.cpp"
