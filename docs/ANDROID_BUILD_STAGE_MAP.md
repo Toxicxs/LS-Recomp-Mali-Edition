@@ -156,3 +156,16 @@ Added `scripts/test-xenos-mip-endian-swizzle.py`, based on the pinned ReXGlue SD
 - Fetch-component swizzles for RGBA, single-channel, two-channel and RGB565 host mappings, including constant ZERO/ONE selectors.
 
 These tests are deterministic helper-level fixtures, not real captured Xbox texture payloads. They do not yet validate the complete `TextureInfo::Prepare` memory sizing against hardware captures, all texture formats/dimensions, the downstream Plume image-copy path, or visual output from the game renderer on the Moto G35. The existing tiled-address and production source guards remain enabled.
+
+
+## Pinned Plume Vulkan texture-upload contract (Stage 11, 2026-12-15)
+
+Added `scripts/test-plume-vulkan-texture-upload.py` and integrated it into `Android Upstream Patch Check`. It reads the exact Plume checkout already pinned by the workflow (`renderbag/plume`, commit `0ce184b19270e49236afbb74052a6b267494b86b`) and checks:
+
+- Vulkan texture creation includes transfer-destination and sampled usage, and retains declared mip and array-layer counts.
+- Placed-footprint staging uploads preserve the buffer offset, destination mip/layer, footprint dimensions and row/image pitch fields, then issue `vkCmdCopyBufferToImage`.
+- The backend exposes image-layout barriers around transfer use.
+- The Plume interface represents staging footprint offset/row width and mip/layer subresources.
+- Independent row-footprint examples cover decoded RGBA8, R8 and RG8 fallback output, plus native BC1/BC3 reference layouts.
+
+Scope: this is a pinned-source contract guard and arithmetic fixture, not an executed Vulkan upload. It does not submit commands to the Mali-G57, inspect actual staging-buffer contents, validate all VkFormat feature support, test synchronization on-device, or prove a game texture appears correctly. Next required evidence is an Android Vulkan integration probe that uploads a known synthetic image through the same Plume copy path and reads it back for byte/pixel comparison.
