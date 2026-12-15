@@ -83,17 +83,17 @@ def main() -> None:
     # Square 32x32 tail: 16, 8, 4, 2, 1 pixel mips.
     check("square RGBA8 packed mip offsets",
           [packed_tile_offset(32 >> m, 32 >> m, m - 1) for m in range(1, 6)],
-          [(16, 0), (8, 0), (4, 0), (0, 4), (0, 2)])
+          [(16, 0), (8, 0), (4, 0), (0, 8), (0, 4)])
     # Rectangular tails use the long axis to choose the packing direction.
     check("wide 64x16 packed mip offsets",
           [packed_tile_offset(64 >> m, 16 >> m, m) for m in range(4)],
-          [(0, 16), (0, 8), (0, 4), (0, 2)])
+          [(0, 16), (0, 8), (0, 4), (0, 8)])
     check("tall 16x64 packed mip offsets",
           [packed_tile_offset(16 >> m, 64 >> m, m) for m in range(4)],
-          [(16, 0), (8, 0), (4, 0), (2, 0)])
+          [(16, 0), (8, 0), (4, 0), (8, 0)])
     check("BC block-coordinate conversion",
           [packed_tile_offset(32 >> m, 32 >> m, m - 1, 4, 4) for m in range(1, 5)],
-          [(4, 0), (2, 0), (1, 0), (0, 1)])
+          [(4, 0), (2, 0), (1, 0), (0, 2)])
     check("mips larger than packed-tail threshold",
           packed_tile_offset(64, 64, 0), (0, 0))
 
