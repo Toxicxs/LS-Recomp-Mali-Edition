@@ -43,10 +43,17 @@ jobs:
           SYSROOT="$NDK/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
           test -s "$SYSROOT/usr/include/c++/v1/vector"
           test -d "$SYSROOT/usr/include/aarch64-linux-android"
+          RESOURCE_DIR="$(find "$NDK/toolchains/llvm/prebuilt/linux-x86_64/lib/clang" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          test -s "$RESOURCE_DIR/include/stddef.h"
+          STAGE="$RUNNER_TEMP/ndk-package"
+          mkdir -p "$STAGE/usr" "$STAGE/clang-resource"
+          cp -a "$SYSROOT/usr/include" "$STAGE/usr/include"
+          cp -a "$RESOURCE_DIR/include" "$STAGE/clang-resource/include"
           mkdir -p tools/compiler-selftest/app/src/main/assets
-          cd "$SYSROOT"
-          zip -qr "$GITHUB_WORKSPACE/tools/compiler-selftest/app/src/main/assets/ndk-headers.zip" usr/include
+          cd "$STAGE"
+          zip -qr "$GITHUB_WORKSPACE/tools/compiler-selftest/app/src/main/assets/ndk-headers.zip" usr clang-resource
           ls -lh "$GITHUB_WORKSPACE/tools/compiler-selftest/app/src/main/assets/ndk-headers.zip"
+          echo "NDK builtin headers: $RESOURCE_DIR/include"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
