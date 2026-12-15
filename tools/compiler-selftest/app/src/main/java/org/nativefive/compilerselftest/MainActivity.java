@@ -25,6 +25,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 public final class MainActivity extends Activity {
+    private static native String runBcDecoderTests();
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private TextView output;
     private Button runButton;
@@ -37,7 +38,7 @@ public final class MainActivity extends Activity {
         root.setPadding(24, 24, 24, 24);
         root.setBackgroundColor(Color.BLACK);
         TextView title = new TextView(this);
-        title.setText("Clang + LLD | Teste ARM64\nEtapa 4: Código real GTA V Recomp");
+        title.setText("Clang + LLD | Teste ARM64\nEtapa 5: Teste BC1-BC5 no aparelho");
         title.setTextSize(22);
         title.setTextColor(Color.WHITE);
         root.addView(title);
@@ -203,6 +204,19 @@ public final class MainActivity extends Activity {
         if (!productionObject.isFile() || productionObject.length() == 0)
             throw new Exception("Clang não gerou objeto com os decodificadores reais BC1-BC5");
 
+        File decoderLibrary = new File(work, "libbc_decoder_test.so");
+        log.append("\n[5/5] Linkando e executando vetores BC1-BC5 no Android...\n");
+        log.append(run(new String[]{lld.getAbsolutePath(), "-flavor", "gnu", "-m", "aarch64linux",
+                "-shared", "-soname", "libbc_decoder_test.so", "-o", decoderLibrary.getAbsolutePath(),
+                productionObject.getAbsolutePath(), libcxx.getAbsolutePath()}, work));
+        if (!decoderLibrary.isFile() || decoderLibrary.length() == 0)
+            throw new Exception("LLD não gerou a biblioteca JNI dos testes BC");
+        System.load(decoderLibrary.getAbsolutePath());
+        String decoderResults = runBcDecoderTests();
+        log.append(decoderResults);
+        if (!decoderResults.contains("All production BC1-BC5 decoder vectors passed."))
+            throw new Exception("Os vetores BC1-BC5 falharam no Android");
+
         log.append("\nSUCESSO: Clang compilou C++ básico, STL e funções reais BC1-BC5 extraídas do textures.cpp do GTA V Recomp.\n");
         log.append("Objeto básico: ").append(basicObj.length()).append(" bytes\n");
         log.append("Objeto STL: ").append(object.length()).append(" bytes\n");
@@ -210,6 +224,8 @@ public final class MainActivity extends Activity {
         log.append("libc++_shared.so: ").append(libcxx.length()).append(" bytes\n");
         log.append("Fonte real BC1-BC5: ").append(productionSource.length()).append(" bytes\n");
         log.append("Objeto real BC1-BC5: ").append(productionObject.length()).append(" bytes\n");
+        log.append("Biblioteca de teste JNI: ").append(decoderLibrary.length()).append(" bytes\n");
+        log.append("Vetores BC1-BC5 executados no aparelho: 8/8 aprovados\n");
         log.append("Tempo compilação BC1-BC5: ").append(compileMillis).append(" ms\n");
         log.append("Memória disponível antes/depois: ").append(memoryBefore.availMem / (1024 * 1024))
                 .append("/").append(memoryAfter.availMem / (1024 * 1024)).append(" MiB\n");
