@@ -5,6 +5,7 @@ on:
     paths:
       - "patches/**"
       - "scripts/test-bc-decoder.py"
+      - "scripts/test-android-texture-policy.py"
       - "docs/ANDROID_DEPENDENCY_PINS.md"
       - ".github/workflows/upstream-patch-check.yml"
   pull_request:
@@ -69,3 +70,9 @@ jobs:
         run: |
           set -euo pipefail
           python3 "$GITHUB_WORKSPACE/scripts/test-bc-decoder.py" "$RUNNER_TEMP/gtav-recomp/gtav/src/native/textures.cpp"
+
+      - name: Verify Android Mali production texture format policy
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 "$GITHUB_WORKSPACE/scripts/test-android-texture-policy.py" "$RUNNER_TEMP/gtav-recomp/gtav/src/native/textures.cpp"
