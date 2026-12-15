@@ -329,7 +329,7 @@ Java_org_nativefive_vulkandiagnostic_VulkanTextureProbe_runNative(
         size_t first = expected.size();
         for (size_t i = 0; i < expected.size(); ++i) {
             if (expected[i] != actual[i]) {
-                if (first == bytes) first = i;
+                if (first == expected.size()) first = i;
                 ++mismatches;
             }
         }
