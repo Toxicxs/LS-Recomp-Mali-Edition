@@ -62,3 +62,32 @@ Report collected from the user's Moto G35 5G using the repository's standalone d
 ## Validation boundary
 
 This is a capability report from one physical phone. It is not proof of game compatibility, stable performance, thermal behavior, successful code generation/linking, or a working game build. The diagnostic app accessed no game data.
+
+
+## Additional on-device results (user report, Dec 15 2026)
+
+The user supplied an updated combined report. The sections marked “not run yet” are stale placeholders from earlier diagnostic snapshots; later sections in the same pasted report contain actual results. Record the concrete results separately:
+
+| Test | Result |
+|---|---|
+| BC1–BC5 decoder vectors | PASS — all 8 vectors |
+| BC1–BC5 CPU decode → RGBA8 upload → compute sampling/readback | PASS — 320 channel comparisons, 0 mismatches |
+| BC4 → R8_UNORM and BC5 → R8G8_UNORM GPU sampling | PASS — 64 channel comparisons, 0 mismatches |
+| RGBA8 footprint upload/readback with mip 1, array layer 1, offset and padded row length | PASS — 64 bytes, 0 mismatches |
+| RGBA8 compute shader texture sampling | PASS — 256 channel comparisons, 0 mismatches |
+| Plume Vulkan instance and logical device | PASS — Mali-G57 |
+| Plume COPY queue submit/fence wait | PASS |
+| Plume 1x1 texture upload/readback | PASS — 4 bytes, 0 mismatches |
+| Plume 7x5 odd/non-square texture upload/readback | **FAIL — 139 mismatches; first mismatch offset 0** |
+
+The same report also contains a later standalone Plume run which stops at the 7x5 case. It does not provide results for the 13x9 or 16x8 mip-chain cases because the probe returns immediately on the first mismatch.
+
+### Plume 7x5 failure: current diagnosis
+
+The pinned Plume implementation maps a placed footprint's `rowWidth` to Vulkan `bufferRowLength`; for RGBA8 the probe currently passes the exact width (7 texels) and uses tightly packed 28-byte rows. The source also computes readback row bytes from `rowWidth * RenderFormatSize`. The report proves that this odd-width round trip is incorrect on this device, but does **not** yet distinguish a Plume footprint/pitch bug, staging-buffer cache-coherency issue, or Mali driver behavior.
+
+Next diagnostic must vary one factor at a time: padded row widths (including a 4-texel-aligned pitch), non-zero aligned placed-footprint offsets, separate upload/readback pitches, and guard bytes around each row. It must print per-row mismatch counts and first actual/expected bytes, and continue through all test cases rather than returning at the first failure. Do not patch Plume or attribute the failure to the Mali driver until that isolated test identifies the failing layer.
+
+### Updated validation boundary
+
+BC decoding, the tested BC fallback host formats, basic Vulkan texture transfer, and compute sampling now have successful synthetic on-device evidence. Plume's odd-width texture-copy/readback path remains blocked. None of these tests proves GTA V texture-cache integration, production shader compilation, renderer presentation, game code generation/linking, or gameplay.
