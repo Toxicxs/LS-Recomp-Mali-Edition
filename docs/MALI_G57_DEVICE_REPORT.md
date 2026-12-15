@@ -23,6 +23,7 @@ Report collected from the user's Moto G35 5G using the repository's standalone d
 | textureCompressionASTC_LDR | Yes |
 | textureCompressionETC2 | Yes |
 | clipDistance | No |
+| vertexPipelineStoresAndAtomics | Pending new diagnostic run |
 | Color sample counts | 1x, 4x, 8x |
 | Depth sample counts | 1x, 4x, 8x |
 | BC1 / BC3 / BC7 sampled formats | No |
@@ -34,6 +35,8 @@ Report collected from the user's Moto G35 5G using the repository's standalone d
 | Total device extensions | 121 |
 
 ## Engineering implications
+
+The diagnostic report has been upgraded to version 2 and now queries `vertexPipelineStoresAndAtomics` directly from `VkPhysicalDeviceFeatures`. The previous device report did not include this field, so its value must not be assumed. Await the rebuilt APK and a fresh report from the Moto G35 before deciding whether the renderer feature gate needs the upstream compatibility path.
 
 1. **Positive baseline:** the device reports Vulkan 1.3 and the queried buffer-device-address, descriptor-indexing, and shaderInt64 capabilities. This is encouraging, but does not prove the complete renderer or its dependency layer initializes correctly.
 2. **BC compression is unavailable:** the primary source's `gtav/src/native/textures.cpp` already contains CPU decoders for BC1 through BC5, but selects them only on iOS (`TARGET_OS_IPHONE`). Non-iOS builds currently select native BC formats. Android therefore needs a deliberate, tested fallback before textures using those formats can be relied on. This is a candidate adaptation, not yet implemented.
