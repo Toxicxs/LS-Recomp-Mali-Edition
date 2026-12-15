@@ -169,3 +169,12 @@ Added `scripts/test-plume-vulkan-texture-upload.py` and integrated it into `Andr
 - Independent row-footprint examples cover decoded RGBA8, R8 and RG8 fallback output, plus native BC1/BC3 reference layouts.
 
 Scope: this is a pinned-source contract guard and arithmetic fixture, not an executed Vulkan upload. It does not submit commands to the Mali-G57, inspect actual staging-buffer contents, validate all VkFormat feature support, test synchronization on-device, or prove a game texture appears correctly. Next required evidence is an Android Vulkan integration probe that uploads a known synthetic image through the same Plume copy path and reads it back for byte/pixel comparison.
+
+
+## Android Vulkan placed-footprint upload/readback probe (Stage 12, 2026-12-15)
+
+Extended `tools/vulkan-diagnostic/app/src/main/cpp/vulkan_texture_probe.cpp` and the diagnostic UI. The device-side test now creates an optimal RGBA8 image with a base extent of 8x8, two mip levels and two array layers. It uploads a synthetic 4x4 pattern into mip level 1 / array layer 1 using a staging footprint with a nonzero source offset (16 bytes), a padded row length (6 texels for a 4-texel image row), and a 4-row image height. It then copies that selected subresource back into a separate nonzero staging offset (128 bytes), preserving the padded row pitch, and compares all 64 meaningful pixel bytes.
+
+This directly exercises Vulkan's `VkBufferImageCopy` fields corresponding to Plume's placed-footprint upload semantics: buffer offset, row length, image height, mip level, array layer and image extent. It also exercises image layout transitions and a real queue submission on the Android GPU. It is still a focused Vulkan API probe, not a call through Plume's C++ `VulkanCommandList::copyTextureRegion` implementation; it does not establish complete renderer integration or game rendering.
+
+The GitHub workflow `.github/workflows/mali-vulkan-diagnostic.yml` now labels the ARM64 diagnostic APK as Stage 12. Install the new APK on the Moto G35, run **Run Vulkan footprint upload/readback test**, then copy and share the diagnostic report. The report must show `VULKAN RGBA FOOTPRINT UPLOAD/READBACK PASSED` with zero mismatches before this device-side gate is considered passed.
