@@ -52,33 +52,33 @@ Java_org_nativefive_vulkandiagnostic_PlumeVulkanProbe_runNative(JNIEnv* env, jcl
                 std::vector<VkPhysicalDevice> physicalDevices(physicalCount);
                 enumResult = vkEnumeratePhysicalDevices(vkInstance, &physicalCount, physicalDevices.data());
                 if (enumResult == VK_SUCCESS) {
-                    out << "Vulkan physical devices queried: " << physicalCount << "\\n";
+                    out << "Vulkan physical devices queried: " << physicalCount << "\n";
                     for (uint32_t i = 0; i < physicalCount; ++i) {
                         VkPhysicalDeviceProperties props{};
                         vkGetPhysicalDeviceProperties(physicalDevices[i], &props);
-                        out << "Vulkan device " << i << ": " << props.deviceName << "\\n";
+                        out << "Vulkan device " << i << ": " << props.deviceName << "\n";
                         out << "  API version: " << VK_VERSION_MAJOR(props.apiVersion) << "."
-                            << VK_VERSION_MINOR(props.apiVersion) << "." << VK_VERSION_PATCH(props.apiVersion) << "\\n";
+                            << VK_VERSION_MINOR(props.apiVersion) << "." << VK_VERSION_PATCH(props.apiVersion) << "\n";
                         out << "  optimalBufferCopyRowPitchAlignment: "
-                            << props.limits.optimalBufferCopyRowPitchAlignment << " bytes\\n";
+                            << props.limits.optimalBufferCopyRowPitchAlignment << " bytes\n";
                         out << "  optimalBufferCopyOffsetAlignment: "
-                            << props.limits.optimalBufferCopyOffsetAlignment << " bytes\\n";
+                            << props.limits.optimalBufferCopyOffsetAlignment << " bytes\n";
                         out << "  nonCoherentAtomSize: "
-                            << props.limits.nonCoherentAtomSize << " bytes\\n";
+                            << props.limits.nonCoherentAtomSize << " bytes\n";
                         out << "  minMemoryMapAlignment: "
-                            << props.limits.minMemoryMapAlignment << " bytes\\n";
+                            << props.limits.minMemoryMapAlignment << " bytes\n";
                     }
                 } else {
-                    out << "WARN: vkEnumeratePhysicalDevices failed: " << static_cast<int>(enumResult) << "\\n";
+                    out << "WARN: vkEnumeratePhysicalDevices failed: " << static_cast<int>(enumResult) << "\n";
                 }
             } else {
                 out << "WARN: Vulkan instance has no enumerated physical devices (result "
-                    << static_cast<int>(enumResult) << ").\\n";
+                    << static_cast<int>(enumResult) << ").\n";
             }
             vkDestroyInstance(vkInstance, nullptr);
         } else {
             out << "WARN: independent Vulkan properties query could not create instance (result "
-                << static_cast<int>(vkCreateResult) << ").\\n";
+                << static_cast<int>(vkCreateResult) << ").\n";
         }
         std::unique_ptr<plume::RenderCommandQueue> queue =
             device->createCommandQueue(plume::RenderCommandListType::COPY);
@@ -258,7 +258,7 @@ Java_org_nativefive_vulkandiagnostic_PlumeVulkanProbe_runNative(JNIEnv* env, jcl
                     << static_cast<uint32_t>(firstExpected) << "\n";
                 out << "Per-row mismatches:";
                 for (uint32_t n : rowMismatches) out << " " << n;
-                out << "\\nMip mismatches:";
+                out << "\nMip mismatches:";
                 for (uint32_t n : mipMismatches) out << " " << n;
                 out << "\n";
                 continue;
