@@ -183,3 +183,13 @@ This adaptive scheduler is a useful starting point for a 4 GB phone, but it does
 Upstream issue #59 documents a Mali-G615 device that successfully built the game library but failed when the Vulkan renderer rejected the device for lacking `vertexPipelineStoresAndAtomics`. Upstream commit `c95edec87680ba1062ff796c27bc27eed57ff0cf` later changed the Android feature gate so the native renderer can start without that feature; the emulated-GPU memory-export path is skipped in that mode. The attempted v0.6.0 APK was subsequently pulled back because its shader translator could not start, so that APK is not a validated solution.
 
 Our Moto G35 Vulkan report did not include a value for `vertexPipelineStoresAndAtomics`. The existing Plume smoke tests prove Vulkan instance/device creation and COPY/texture transfer only; they do not prove the full ReX/Xenos renderer can initialize. Before a game launch test, add this feature to the device diagnostic and separately validate the native renderer's feature requirements. Do not enable the upstream bypass without confirming the runtime is using the native-renderer path and that no required emulated-GPU draws are lost.
+
+### Moto G35 storage report (user confirmed 2026-12-15)
+
+The user reports **219 GB free** on the Moto G35. This exceeds the upstream estimate of approximately 40 GB free for the disc-image installation path. Storage capacity is therefore not the current blocking constraint, subject to Android reporting enough space in the app's internal data volume (the installer uses app-private internal storage, which can differ from a general storage screen if the device partitions/app quota differ).
+
+The remaining major device risk is 4 GB RAM and the untested Unisoc T760/Mali-G57 combination. The build must measure `MemAvailable` at runtime, start with one Clang job, cap temporary storage, checkpoint stages, and record peak RSS / linker outcome before attempting a full user-data build.
+
+### Migration workspace
+
+Created Git branch `migration/upstream-v0.5.0-android-build` from main commit `7b1ba4c158fc170355d29ed87bf9944a8df8a9bb`. This branch is reserved for comparing and porting the upstream v0.5.0 Android build pipeline without destabilizing the current main branch. No game files are present in this branch.
