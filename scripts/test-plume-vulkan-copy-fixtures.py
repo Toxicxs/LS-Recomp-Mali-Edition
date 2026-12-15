@@ -126,7 +126,7 @@ def main() -> None:
                            (0,0,0,8,4,1),(16,8,1))
     require("BC3 readback computes block pitches and block-coordinate offsets",
         bc3["bytesPerRow"] == 48 and bc3["bytesPerImage"] == 96
-        and bc3["bufferOffset"] == 256+48+48
+        and bc3["bufferOffset"] == 256+48+16
         and bc3["bufferRowLength"] == 12 and bc3["bufferImageHeight"] == 8
         and bc3["imageExtent"] == (8,4,1))
 
