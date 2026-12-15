@@ -7,6 +7,7 @@ on:
       - "scripts/test-bc-decoder.py"
       - "scripts/test-android-texture-policy.py"
       - "scripts/test-android-texture-layout.py"
+      - "scripts/test-xenos-tiled-addresses.py"
       - "docs/ANDROID_DEPENDENCY_PINS.md"
       - ".github/workflows/upstream-patch-check.yml"
   pull_request:
@@ -15,6 +16,7 @@ on:
       - "scripts/test-bc-decoder.py"
       - "scripts/test-android-texture-policy.py"
       - "scripts/test-android-texture-layout.py"
+      - "scripts/test-xenos-tiled-addresses.py"
       - "docs/ANDROID_DEPENDENCY_PINS.md"
       - ".github/workflows/upstream-patch-check.yml"
   workflow_dispatch:
@@ -85,3 +87,9 @@ jobs:
         run: |
           set -euo pipefail
           python3 "$GITHUB_WORKSPACE/scripts/test-android-texture-layout.py" "$RUNNER_TEMP/gtav-recomp/gtav/src/native/textures.cpp"
+
+      - name: Run synthetic Xenos 2D and 3D tiled-address fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 "$GITHUB_WORKSPACE/scripts/test-xenos-tiled-addresses.py"
