@@ -131,3 +131,17 @@ The pinned upstream `gtav/src/native/textures.cpp` was reviewed at `2a76184f563e
 - Bounds guest memory reads and aligns each decoded mip payload to 16 bytes.
 
 Added `scripts/test-android-texture-layout.py`, run against that exact pinned source in the upstream patch-check workflow. It guards these production helper call sites against accidental removal. It deliberately does not claim to validate the SDK helper mathematics, golden Xenos tiled/mip byte layouts, the downstream Plume image-copy path, or real-game visual output. Those require deterministic synthetic Xenos layout fixtures and ultimately an end-to-end device renderer test.
+
+
+## Synthetic Xenos tiled-address fixtures (2026-12-15)
+
+Added `scripts/test-xenos-tiled-addresses.py`, using the 2D and 3D tiled-address equations from the pinned ReXGlue SDK `util.cpp` at `f5337cdc947ff6d4c4196737e2c807a48f2a1fc2`.
+
+The fixture checks:
+- Known 2D byte-offset anchors for 4-byte blocks.
+- No address aliases among all 32x32 blocks in a 2D tile for 1, 2, 4, 8 and 16 bytes per block.
+- Coverage by the SDK's 2D tile upper-bound rule.
+- No aliases among all 32x32x4 blocks in a 3D tile for 1, 2, 4 and 8 bytes per block, and containment in the expected tile span.
+- Monotonic 2D macro-tile origin ordering.
+
+These are equation-level synthetic/property tests. They do not yet exercise the compiled SDK implementation, packed mip-tail placement, endian transformations, guest swizzles, or real captured Xenos texture bytes. The workflow runs both these fixtures and static guards against the exact pinned production decoder.
