@@ -108,7 +108,7 @@ A second diagnostic build now compiles those same pinned-upstream decoder functi
 11. [ ] Install the diagnostic APK on the Moto G35 and run all eight vectors on-device.
 12. [x] Add and run the Vulkan BC1-BC5 CPU decode → texture upload → compute sampling/readback tests on the Moto G35; all comparisons passed with zero mismatches.
 13. [x] Audit the pinned GTA V production texture host-format policy for Android Mali and add CI regression checks for BC1-BC5 format selection and component swizzles.
-14. [ ] Validate the complete production texture-cache upload path, mip chains, tiled layouts, and real renderer sampling on the target phone.
+14. [ ] Validate the complete production texture-cache upload path and real renderer sampling on the target phone. The pinned `textures.cpp` decoder has been audited: it uses SDK `GetMipLocation`/`GetMipExtent`, swizzle-aware tiled bounds, `GetTiledOffset2D`/`GetTiledOffset3D`, per-row endian conversion, and fetch-component swizzles. CI now guards these call sites with `scripts/test-android-texture-layout.py`; this is a source-regression check only, not proof of correct output for real Xenos fixtures or a device renderer.
 15. [ ] Design and test the Mali-specific shader pipeline before shader preparation.
 16. [ ] Package only the clean public shell after verifying its contents.
 
@@ -117,3 +117,17 @@ A second diagnostic build now compiles those same pinned-upstream decoder functi
 - No disc images, title updates, extracted assets, generated game code, game libraries, game shaders, save data, memory dumps, or shader caches in this repository.
 - No public artifact containing game-derived output.
 - No claim that Mali-G57 MC4 is supported until the app is tested on the actual device.
+
+
+## Production Xenos texture-layout audit (2026-12-15)
+
+The pinned upstream `gtav/src/native/textures.cpp` was reviewed at `2a76184f563e4b604a88bea8eeed1334e77f3220`. The production decode path already performs the major layout operations before Vulkan upload:
+
+- Uses `TextureInfo::GetMipLocation` and `GetMipExtent`, including packed small base mips.
+- Uses `GetTiledAddressUpperBound2D` to bound tiled source ranges and `GetTiledOffset2D` to untile rows in contiguous block runs.
+- Uses `GetTiledOffset3D` for volume texture blocks.
+- Applies Xenos endian conversion to each row before format conversion/upload.
+- Applies fetch-constant component swizzles after mapping guest components to host components.
+- Bounds guest memory reads and aligns each decoded mip payload to 16 bytes.
+
+Added `scripts/test-android-texture-layout.py`, run against that exact pinned source in the upstream patch-check workflow. It guards these production helper call sites against accidental removal. It deliberately does not claim to validate the SDK helper mathematics, golden Xenos tiled/mip byte layouts, the downstream Plume image-copy path, or real-game visual output. Those require deterministic synthetic Xenos layout fixtures and ultimately an end-to-end device renderer test.
