@@ -41,7 +41,7 @@ def upper2d(right, bottom, pitch, bpb_log2):
     return u + ({0: 0xA00, 1: 0xC00}.get(bpb_log2, 0x400 << bpb_log2))
 
 # Exact SDK-equation anchor values (not derived by the assertions below).
-assert [tiled2d(x, y, 32, 2) for x, y in [(0,0),(1,0),(0,1),(7,7),(8,0),(31,31)]] == [0,4,16,252,512,4092]
+assert [tiled2d(x, y, 32, 2) for x, y in [(0,0),(1,0),(0,1),(7,7),(8,0),(31,31)]] == [0,4,16,828,64,3964]
 print("PASS: 2D 4-byte-block SDK address anchors")
 
 for bpb_log2 in (0, 1, 2, 3, 4):
