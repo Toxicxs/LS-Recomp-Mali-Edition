@@ -48,13 +48,17 @@ Java_org_nativefive_vulkandiagnostic_PlumeVulkanProbe_runNative(JNIEnv* env, jcl
         queue->waitForCommandFence(emptyFence.get());
         out << "PASS: Plume COPY command list recorded, submitted and completed.\n";
 
-        struct TestCase { uint32_t width, height, mipLevels, pitchAlignment; const char *label; };
+        struct TestCase { uint32_t width, height, mipLevels, pitchAlignment; uint64_t uploadOffset, readbackOffset; const char *label; };
         const TestCase cases[] = {
-            {1, 1, 1, 1, "1x1 tight"},
-            {7, 5, 1, 1, "7x5 tight pitch"},
-            {7, 5, 1, 4, "7x5 padded pitch"},
-            {13, 9, 1, 4, "13x9 padded pitch"},
-            {16, 8, 5, 4, "16x8 mip chain"}
+            {1, 1, 1, 1, 64, 128, "1x1 tight control"},
+            {7, 5, 1, 1, 64, 128, "7x5 tight control"},
+            {7, 5, 1, 4, 64, 128, "7x5 padded control"},
+            {13, 9, 1, 1, 64, 128, "13x9 tight 52-byte pitch"},
+            {13, 9, 1, 14, 64, 128, "13x9 padded 56-byte pitch"},
+            {13, 9, 1, 15, 64, 128, "13x9 padded 60-byte pitch"},
+            {13, 9, 1, 16, 64, 128, "13x9 padded 64-byte pitch"},
+            {13, 9, 1, 16, 192, 320, "13x9 64-byte pitch shifted offsets"},
+            {16, 8, 5, 4, 64, 128, "16x8 mip chain 64-byte pitch"}
         };
         uint32_t totalBytesCompared = 0;
         uint32_t totalMipsPassed = 0;
@@ -83,9 +87,9 @@ Java_org_nativefive_vulkandiagnostic_PlumeVulkanProbe_runNative(JNIEnv* env, jcl
                 totalSize += bytes;
             }
             // Distinct non-zero, 64-byte-aligned offsets expose offset handling.
-            const uint64_t uploadBase = 64;
-            const uint64_t readbackBase = 128;
-            const uint64_t bufferSize = totalSize + readbackBase + 64;
+            const uint64_t uploadBase = tc.uploadOffset;
+            const uint64_t readbackBase = tc.readbackOffset;
+            const uint64_t bufferSize = std::max(uploadBase, readbackBase) + totalSize + 64;
             auto upload = device->createBuffer(plume::RenderBufferDesc::UploadBuffer(bufferSize));
             auto readback = device->createBuffer(plume::RenderBufferDesc::ReadbackBuffer(bufferSize));
             if (!upload || !readback) {
