@@ -105,7 +105,7 @@ A second diagnostic build now compiles those same pinned-upstream decoder functi
 8. [x] Restore the verified Android SDK, configure Android ARM64, and compile the clean shell libraries (workflow run `48344240931`).
 9. [x] Add focused output-vector tests for the exact upstream BC1-BC5 decoder functions (workflow run `48364942516`).
 10. [x] Build the ARM64 diagnostic APK containing the exact upstream decoder tests (workflow run `48365615597`).
-11. [ ] Install the diagnostic APK on the Moto G35 and run all eight vectors on-device.
+11. [x] Install the diagnostic APK on the Moto G35 and run all eight BC1-BC5 decoder vectors on-device; all eight passed.
 12. [x] Add and run the Vulkan BC1-BC5 CPU decode → texture upload → compute sampling/readback tests on the Moto G35; all comparisons passed with zero mismatches.
 13. [x] Audit the pinned GTA V production texture host-format policy for Android Mali and add CI regression checks for BC1-BC5 format selection and component swizzles.
 14. [ ] Validate the complete production texture-cache upload path and real renderer sampling on the target phone. The pinned `textures.cpp` decoder has been audited: it uses SDK `GetMipLocation`/`GetMipExtent`, swizzle-aware tiled bounds, `GetTiledOffset2D`/`GetTiledOffset3D`, per-row endian conversion, and fetch-component swizzles. CI now guards these call sites with `scripts/test-android-texture-layout.py`; this is a source-regression check only, not proof of correct output for real Xenos fixtures or a device renderer.
@@ -178,3 +178,29 @@ Extended `tools/vulkan-diagnostic/app/src/main/cpp/vulkan_texture_probe.cpp` and
 This directly exercises Vulkan's `VkBufferImageCopy` fields corresponding to Plume's placed-footprint upload semantics: buffer offset, row length, image height, mip level, array layer and image extent. It also exercises image layout transitions and a real queue submission on the Android GPU. It is still a focused Vulkan API probe, not a call through Plume's C++ `VulkanCommandList::copyTextureRegion` implementation; it does not establish complete renderer integration or game rendering.
 
 The GitHub workflow `.github/workflows/mali-vulkan-diagnostic.yml` now labels the ARM64 diagnostic APK as Stage 12. Install the new APK on the Moto G35, run **Run Vulkan footprint upload/readback test**, then copy and share the diagnostic report. The report must show `VULKAN RGBA FOOTPRINT UPLOAD/READBACK PASSED` with zero mismatches before this device-side gate is considered passed.
+
+
+## Mali-G57 device-side Vulkan and texture validation (Stage 13, 2026-12-15)
+
+The user ran the diagnostic APK on the Moto G35 5G (Mali-G57, Vulkan 1.3.278). Across the submitted diagnostic reports, all five device-side gates passed:
+
+- **BC1-BC5 decoder vectors:** all eight vectors passed using the pinned production decoder functions compiled for ARM64.
+- **Vulkan placed-footprint upload/readback:** synthetic 4x4 RGBA8 payload, mip level 1, array layer 1, nonzero staging offsets and padded row pitch; 64 bytes compared, zero mismatches.
+- **Vulkan compute shader sampling:** synthetic 8x8 RGBA8 image sampled with texelFetch; 256 channel comparisons, zero mismatches.
+- **BC1-BC5 CPU decode → GPU sampling:** synthetic BC1, BC2, BC3, BC4 and BC5 blocks decoded on CPU, uploaded as RGBA8 and sampled by compute shader; 320 channel comparisons, zero mismatches.
+- **BC4/BC5 production host-format sampling:** BC4 uploaded as R8_UNORM and BC5 as R8G8_UNORM; both formats reported sampled and transfer-destination support; 64 channel comparisons, zero mismatches.
+
+The Mali-G57 reports textureCompressionBC = NO and native BC1/BC3/BC7 sampling unavailable. The validated fallback policy remains BC1/BC2/BC3 → RGBA8, BC4 → R8_UNORM, and BC5 → R8G8_UNORM. The successful tests establish that the decoder, Vulkan upload/readback, compute sampling, and selected fallback host formats work for the synthetic test vectors on this device.
+
+**Scope boundary:** these tests do not yet execute the complete GTA V production texture-cache path through Plume, validate real captured Xenos texture payloads, compile/load the generated GTA V game library, or demonstrate game rendering or playability. Do not describe the game as running.
+
+## Next implementation sequence after Stage 13
+
+1. [x] Run the ARM64 BC1-BC5 production decoder vectors on the Moto G35.
+2. [x] Run the Vulkan footprint upload/readback probe on the Moto G35.
+3. [x] Run the Vulkan compute shader texture-sampling probe on the Moto G35.
+4. [x] Run the BC1-BC5 CPU-decode → Vulkan GPU-sampling probe on the Moto G35.
+5. [x] Run BC4 R8_UNORM / BC5 R8G8_UNORM GPU-sampling probe on the Moto G35.
+6. [ ] Build a focused integration test around the actual pinned Plume Vulkan texture-copy implementation, preserving the synthetic-data-only boundary.
+7. [ ] Add deterministic synthetic Xenos texture fixtures that pass through the production decode/layout helpers and compare known host pixels.
+8. [ ] Only after those integration gates, build and test the complete renderer/runtime path; separately validate shader compatibility and performance on the target phone.
