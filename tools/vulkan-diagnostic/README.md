@@ -1,4 +1,4 @@
-# Mali Vulkan and BC Decoder Diagnostic
+# Mali Vulkan Stage 6 — BC CPU-to-GPU Diagnostic
 
 A small Android ARM64 app that reports Vulkan device properties and runs eight known-output vectors through the exact BC1-BC5 decoder functions from the pinned upstream `textures.cpp`. It does not load game files, game assets, or any game runtime.
 
@@ -18,8 +18,8 @@ The workflow installs:
 ## Install and run on the target phone
 
 1. Open the repository's **Actions** tab.
-2. Select **Mali Vulkan and BC Decoder Diagnostic** and open the successful run.
-3. Download the `Mali-ARM64-BC-Decoder-Diagnostic` artifact and extract the APK.
+2. Select **Mali Vulkan Stage 6 - BC CPU to GPU** and open the successful run.
+3. Download the `Mali-ARM64-Stage6-Vulkan-BC-Test` artifact and extract the APK.
 4. Install the APK on the target Android phone and open **Mali Vulkan + BC Decoder Diagnostic**.
 5. Tap **Run BC1–BC5 ARM64 tests**. Wait for the result to appear.
 6. Tap **Copy diagnostic report** and paste the complete report into the project discussion.
@@ -27,6 +27,22 @@ The workflow installs:
 The BC button should show `ALL 8 BC1-BC5 VECTORS PASSED` if all checks succeed. If any check fails, the output identifies the vector and byte offset. Please share the entire copied report either way.
 
 If Android blocks installation, allow installation from the browser/file manager used to open the APK, then disable that permission again afterward.
+
+## Stage 6: CPU decoder to Vulkan GPU sampling
+
+The Stage 6 APK includes an end-to-end synthetic texture test that uses the exact BC decoder functions generated from the pinned upstream `textures.cpp`:
+
+1. Decode one synthetic 4x4 block for each of BC1, BC2, BC3, BC4 and BC5 on the ARM64 CPU.
+2. Expand BC4 to grayscale RGBA8 and BC5 to RGBA8 (R/G channels, opaque alpha), because this Mali device does not expose BC texture compression.
+3. Upload the resulting 20x4 RGBA8 image to an optimal-tiled Vulkan image.
+4. Sample the image with a Vulkan compute shader using `texelFetch`.
+5. Read the shader output back to the CPU and compare every channel against the decoder output.
+
+In the app, run **Run BC1–BC5 CPU decode → Vulkan GPU test**. A pass is reported as
+`BC1-BC5 CPU DECODE -> VULKAN GPU SAMPLING PASSED`. Also run the separate
+**BC4 R8 / BC5 RG8 GPU sampling test** to test the single/two-channel fallback formats.
+
+This validates synthetic texture upload and GPU sampling, not GTA V's full renderer, its production shaders, frame presentation, visual quality, or game performance. Share the complete copied diagnostic report, including any Vulkan error code, even if a test fails.
 
 ## Decoder vectors covered
 
