@@ -1,0 +1,19 @@
+name: Android v0.5.0 Migration Patch Audit
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  patch-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout migration branch
+        uses: actions/checkout@v4
+        with:
+          ref: migration/upstream-v0.5.0-android-build
+      - name: Verify downstream patches against official Android release source
+        run: bash scripts/audit-upstream-v050-android.sh
