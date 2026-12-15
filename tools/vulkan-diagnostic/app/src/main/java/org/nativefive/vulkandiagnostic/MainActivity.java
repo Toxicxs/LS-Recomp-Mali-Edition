@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -138,12 +139,8 @@ public final class MainActivity extends Activity {
         plumeContent.setText(plumeReport);
         plumeContent.setTextSize(14);
         plumeContent.setTextColor(Color.WHITE);
-        runPlume.setOnClickListener(view -> {
-            plumeReport = PlumeVulkanProbe.runNative();
-            plumeContent.setText(plumeReport);
-            runPlume.setText(plumeReport.contains("PLUME VULKAN ANDROID BACKEND SMOKE TEST PASSED")
-                    ? "Plume backend test passed" : "Plume backend test finished");
-        });
+        runPlume.setOnClickListener(view ->
+                startActivity(new Intent(this, PlumeTestActivity.class)));
         layout.addView(runPlume, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         layout.addView(plumeContent, new LinearLayout.LayoutParams(
