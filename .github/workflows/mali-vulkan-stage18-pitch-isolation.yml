@@ -132,41 +132,49 @@ jobs:
           from pathlib import Path
           p = Path("tools/vulkan-diagnostic/plume/plume_vulkan.cpp")
           s = p.read_text()
-          old_map = """        VkResult res = vmaMapMemory(device->allocator, allocation, &data);
-          if (res != VK_SUCCESS) {
-              fprintf(stderr, "vmaMapMemory failed with error code 0x%X.\\n", res);
-              return nullptr;
-          }
 
-          return data;"""
-          new_map = """        VkResult res = vmaMapMemory(device->allocator, allocation, &data);
-          if (res != VK_SUCCESS) {
-              fprintf(stderr, "vmaMapMemory failed with error code 0x%X.\\n", res);
-              return nullptr;
-          }
-          if (desc.heapType == RenderHeapType::READBACK) {
-              res = vmaInvalidateAllocation(device->allocator, allocation, 0, VK_WHOLE_SIZE);
-              if (res != VK_SUCCESS) {
-                  fprintf(stderr, "vmaInvalidateAllocation failed with error code 0x%X.\\n", res);
-                  vmaUnmapMemory(device->allocator, allocation);
-                  return nullptr;
-              }
-          }
+          old_map = "\n".join([
+              "        if (res != VK_SUCCESS) {",
+              "            fprintf(stderr, \"vmaMapMemory failed with error code 0x%X.\\n\", res);",
+              "            return nullptr;",
+              "        }",
+              "",
+              "        return data;"
+          ])
+          new_map = "\n".join([
+              "        if (res != VK_SUCCESS) {",
+              "            fprintf(stderr, \"vmaMapMemory failed with error code 0x%X.\\n\", res);",
+              "            return nullptr;",
+              "        }",
+              "        if (desc.heapType == RenderHeapType::READBACK) {",
+              "            res = vmaInvalidateAllocation(device->allocator, allocation, 0, VK_WHOLE_SIZE);",
+              "            if (res != VK_SUCCESS) {",
+              "                fprintf(stderr, \"vmaInvalidateAllocation failed with error code 0x%X.\\n\", res);",
+              "                vmaUnmapMemory(device->allocator, allocation);",
+              "                return nullptr;",
+              "            }",
+              "        }",
+              "",
+              "        return data;"
+          ])
+          old_unmap = "\n".join([
+              "    void VulkanBuffer::unmap(uint32_t subresource, const RenderRange *writtenRange) {",
+              "        vmaUnmapMemory(device->allocator, allocation);",
+              "    }"
+          ])
+          new_unmap = "\n".join([
+              "    void VulkanBuffer::unmap(uint32_t subresource, const RenderRange *writtenRange) {",
+              "        if (desc.heapType == RenderHeapType::UPLOAD) {",
+              "            VkResult res = vmaFlushAllocation(device->allocator, allocation, 0, VK_WHOLE_SIZE);",
+              "            if (res != VK_SUCCESS)",
+              "                fprintf(stderr, \"vmaFlushAllocation failed with error code 0x%X.\\n\", res);",
+              "        }",
+              "        vmaUnmapMemory(device->allocator, allocation);",
+              "    }"
+          ])
 
-          return data;"""
-          old_unmap = """    void VulkanBuffer::unmap(uint32_t subresource, const RenderRange *writtenRange) {
-          vmaUnmapMemory(device->allocator, allocation);
-      }"""
-          new_unmap = """    void VulkanBuffer::unmap(uint32_t subresource, const RenderRange *writtenRange) {
-          if (desc.heapType == RenderHeapType::UPLOAD) {
-              VkResult res = vmaFlushAllocation(device->allocator, allocation, 0, VK_WHOLE_SIZE);
-              if (res != VK_SUCCESS)
-                  fprintf(stderr, "vmaFlushAllocation failed with error code 0x%X.\\n", res);
-          }
-          vmaUnmapMemory(device->allocator, allocation);
-      }"""
-          if old_map not in s or old_unmap not in s:
-              raise SystemExit("Pinned Plume map/unmap source did not match expected diagnostic patch context")
+          if s.count(old_map) != 1 or s.count(old_unmap) != 1:
+              raise SystemExit("Pinned Plume map/unmap source did not match exact expected context")
           s = s.replace(old_map, new_map, 1).replace(old_unmap, new_unmap, 1)
           p.write_text(s)
           print("Applied explicit VMA invalidate for READBACK and flush for UPLOAD")
