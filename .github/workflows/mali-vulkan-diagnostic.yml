@@ -115,7 +115,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git clone --filter=blob:none --recurse-submodules https://github.com/renderbag/plume.git tools/vulkan-diagnostic/plume
+          git clone --filter=blob:none --no-recurse-submodules https://github.com/renderbag/plume.git tools/vulkan-diagnostic/plume
           git -C tools/vulkan-diagnostic/plume checkout --detach 0ce184b19270e49236afbb74052a6b267494b86b
           git -C tools/vulkan-diagnostic/plume submodule update --init --recursive
           test -s tools/vulkan-diagnostic/plume/plume_vulkan.cpp
