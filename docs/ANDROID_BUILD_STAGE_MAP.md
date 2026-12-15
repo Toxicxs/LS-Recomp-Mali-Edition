@@ -106,9 +106,11 @@ A second diagnostic build now compiles those same pinned-upstream decoder functi
 9. [x] Add focused output-vector tests for the exact upstream BC1-BC5 decoder functions (workflow run `48364942516`).
 10. [x] Build the ARM64 diagnostic APK containing the exact upstream decoder tests (workflow run `48365615597`).
 11. [ ] Install the diagnostic APK on the Moto G35 and run all eight vectors on-device.
-12. [ ] Add a Vulkan texture upload/sampling/readback test and inspect visual output.
-13. [ ] Design and test the Mali-specific shader pipeline before shader preparation.
-14. [ ] Package only the clean public shell after verifying its contents.
+12. [x] Add and run the Vulkan BC1-BC5 CPU decode → texture upload → compute sampling/readback tests on the Moto G35; all comparisons passed with zero mismatches.
+13. [x] Audit the pinned GTA V production texture host-format policy for Android Mali and add CI regression checks for BC1-BC5 format selection and component swizzles.
+14. [ ] Validate the complete production texture-cache upload path, mip chains, tiled layouts, and real renderer sampling on the target phone.
+15. [ ] Design and test the Mali-specific shader pipeline before shader preparation.
+16. [ ] Package only the clean public shell after verifying its contents.
 
 ## Explicit non-goals
 
