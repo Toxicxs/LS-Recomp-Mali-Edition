@@ -1,6 +1,6 @@
 name: Mali Vulkan Stage 21 - Host Cache Maintenance and Plume Transfer
 
-on:
+"on":
   workflow_dispatch:
   push:
     paths:
