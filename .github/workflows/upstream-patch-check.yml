@@ -103,9 +103,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 "$GITHUB_WORKSPACE/scripts/test-plume-vulkan-texture-upload.py" \\
-            "$RUNNER_TEMP/plume/plume_vulkan.cpp" \\
-            "$RUNNER_TEMP/plume/plume_vulkan.h" \\
+          python3 "$GITHUB_WORKSPACE/scripts/test-plume-vulkan-texture-upload.py" \
+            "$RUNNER_TEMP/plume/plume_vulkan.cpp" \
+            "$RUNNER_TEMP/plume/plume_vulkan.h" \
             "$RUNNER_TEMP/plume/plume_render_interface_types.h"
 
       - name: Run synthetic Xenos packed-mip, endian and swizzle fixtures
