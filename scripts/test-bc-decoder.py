@@ -16,8 +16,20 @@ harness = r"""
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
-#include <iostream>
-#include <string>
+#include <cstdio>
+#ifdef __ANDROID__
+#include <jni.h>
+#endif
+
+static char test_report[2048];
+static size_t test_report_used = 0;
+static void report(const char* text) {
+  size_t remaining = sizeof(test_report) - test_report_used;
+  if (remaining > 1) {
+    int n = std::snprintf(test_report + test_report_used, remaining, "%s\\n", text);
+    if (n > 0) test_report_used += static_cast<size_t>(n) < remaining ? static_cast<size_t>(n) : remaining - 1;
+  }
+}
 
 enum class Convert { kNone, k565, k1555, k4444, k2_10_10_10, kBC1, kBC2, kBC3, kBC4, kBC5 };
 
@@ -27,13 +39,16 @@ static bool expect(const char* name, const uint8_t* actual,
                    const uint8_t* expected, size_t count) {
   for (size_t i = 0; i < count; ++i) {
     if (actual[i] != expected[i]) {
-      std::cerr << name << ": mismatch at byte " << i
-                << ", expected " << unsigned(expected[i])
-                << ", got " << unsigned(actual[i]) << "\n";
+      char line[256];
+      std::snprintf(line, sizeof(line), "FAIL %s: byte %zu expected %u got %u",
+                    name, i, unsigned(expected[i]), unsigned(actual[i]));
+      report(line);
       return false;
     }
   }
-  std::cout << "PASS " << name << "\n";
+  char line[128];
+  std::snprintf(line, sizeof(line), "PASS %s", name);
+  report(line);
   return true;
 }
 
@@ -43,7 +58,7 @@ static void set3BitIndices(uint8_t* block, uint8_t value) {
   for (int i = 0; i < 6; ++i) block[2 + i] = uint8_t(packed >> (8 * i));
 }
 
-int main() {
+static int runTests() {
   bool ok = true;
   uint8_t out[64] = {};
 
@@ -117,8 +132,19 @@ int main() {
 
   if (!ok) return 1;
   std::cout << "All production BC1-BC5 decoder vectors passed.\n";
-  return 0;
+  return ok ? 0 : 1;
 }
+
+#ifdef __ANDROID__
+extern "C" JNIEXPORT jstring JNICALL
+Java_org_nativefive_compilerselftest_MainActivity_runBcDecoderTests(JNIEnv* env, jclass) {
+  int result = runTests();
+  if (result != 0 && test_report_used < sizeof(test_report) - 1) report("BC decoder test suite FAILED.");
+  return env->NewStringUTF(test_report);
+}
+#else
+int main() { return runTests(); }
+#endif
 """
 
 cpp_text = harness.replace("DECODER_BLOCK", decoder)
