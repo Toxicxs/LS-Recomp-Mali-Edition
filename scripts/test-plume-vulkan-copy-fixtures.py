@@ -67,7 +67,7 @@ def main() -> None:
         "else if ((dstLocation.type == RenderTextureCopyType::PLACED_FOOTPRINT)")
     readback = body_between(method,
         "else if ((dstLocation.type == RenderTextureCopyType::PLACED_FOOTPRINT) && (srcLocation.type == RenderTextureCopyType::SUBRESOURCE))",
-        "else {")
+        "else {\n            VkImageCopy imageCopy = {};")
 
     upload_tokens = [
         "imageCopy.bufferOffset = srcLocation.placedFootprint.offset;",
