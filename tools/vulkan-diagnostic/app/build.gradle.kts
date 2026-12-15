@@ -11,8 +11,8 @@ android {
         applicationId = "org.nativefive.vulkandiagnostic"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.2-stage6"
+        versionCode = 4
+        versionName = "1.3-stage8"
 
         ndk {
             abiFilters += "arm64-v8a"
