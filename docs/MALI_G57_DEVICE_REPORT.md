@@ -33,6 +33,16 @@ Report collected from the user's Moto G35 5G using the repository's standalone d
 | `VK_KHR_16bit_storage` | Present |
 | Total device extensions | 121 |
 
+## Plume transfer history
+
+The earlier on-device reports showed real intermediate failures:
+
+- **Stage 17:** 3/5 cases passed. The 13×9 texture at pitch 64 had 76 mismatches; the 16×8 five-level mip chain had 287.
+- **Stage 18:** 4/9 cases passed. Failures remained for 7×5 padded pitch 32, 13×9 pitches 52/56/60, and the mip chain (4 mismatches). Pitch 64 and shifted-offset pitch 64 passed.
+- **Stage 22:** the later integrated diagnostic superseded those failures for its tested paths: 1×1, 7×5, 13×9, and the 16×8 five-mip chain passed with 0 mismatches across 8 subresources and 1,304 meaningful bytes. BC1–BC5 CPU-decoded RGBA8 transfer also passed (320 bytes, 0 mismatches).
+
+Stage 22 validates the tested Plume staging/copy and decoded-BC paths; it does **not** validate native compressed BC Plume formats, the GTA V texture cache, or full game rendering. The Stage 17/18 failures are retained as historical diagnostics, not current open failures for the Stage 22 fixtures.
+
 ## Engineering implications
 
 1. **Positive baseline:** the device reports Vulkan 1.3 and the queried buffer-device-address, descriptor-indexing, and shaderInt64 capabilities. This is encouraging, but does not prove the complete renderer or its dependency layer initializes correctly.
@@ -45,7 +55,7 @@ Report collected from the user's Moto G35 5G using the repository's standalone d
 ## Next actions
 
 - Extend the device diagnostic to report `shaderCullDistance` separately from `shaderClipDistance` and validate user-clip-plane behavior on the phone.
-- Review the existing BC1-BC5 CPU decoder and make Android format selection capability-safe; add tests or a focused validation before enabling it.
+- Keep the tested BC1-BC5 CPU-to-RGBA8 fallback; native compressed BC formats remain unsupported and untested.
 - Inventory and pin the SDK/codegen dependencies and make the Android toolchain reproducible.
 - Only then attempt staged Android native builds. No game-specific data or generated outputs belong in this repository or public CI artifacts.
 
