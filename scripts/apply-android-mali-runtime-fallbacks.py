@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 
 if len(sys.argv) != 2:
-    raise SystemExit("usage: apply-android-mali-runtime-fallbacks.py RE XGLUE_SDK_ROOT".replace(" ", ""))
+    raise SystemExit("usage: apply-android-mali-runtime-fallbacks.py REXGLUE_SDK_ROOT")
 
 root = Path(sys.argv[1])
 device = root / "src/ui/vulkan/vulkan_device.cpp"
