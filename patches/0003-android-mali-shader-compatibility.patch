@@ -1,0 +1,63 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+Subject: [PATCH] Android Mali: skip Adreno-only shader and texture workarounds
+
+The v0.5.0 Android shader path applies two Adreno-specific workarounds:
+lowering 64-bit shader integers and rewriting a 64-bit shift. The target
+Mali-G57 reports shaderInt64 support, so retain the native 64-bit operations.
+
+The upstream Android texture path also converts R16G16B16A16_UNORM to SNORM
+because Adreno cannot sample that format. The target Mali-G57 supports sampled
+and filtered R16G16B16A16_UNORM, so preserve the original UNORM texture.
+
+Mark both the runtime and setup JNI targets as Mali builds. Keep the Android
+uniform-buffer shader transformation, which is separate from the Adreno-only
+64-bit workarounds.
+
+---
+diff --git a/gtav/CMakeLists.txt b/gtav/CMakeLists.txt
+--- a/gtav/CMakeLists.txt
++++ b/gtav/CMakeLists.txt
+@@ -96,6 +96,7 @@ elseif(ANDROID)
+     # (tools/android). A shared library exports the rex_skip_rendering_* hooks by default.
+     add_library(gtav SHARED ${GTAV_SOURCES})
++    target_compile_definitions(gtav PRIVATE GTAV_ANDROID_MALI=1)
+     if(GTAV_GAME_DLL)
+@@ -108,1 +109,2 @@
+         target_link_libraries(gtav_setup PRIVATE log)
++        target_compile_definitions(gtav_setup PRIVATE GTAV_ANDROID_MALI=1)
+diff --git a/gtav/src/native/textures.cpp b/gtav/src/native/textures.cpp
+--- a/gtav/src/native/textures.cpp
++++ b/gtav/src/native/textures.cpp
+@@ -556,7 +556,7 @@
+-#ifdef __ANDROID__
++#if defined(__ANDROID__) && !defined(GTAV_ANDROID_MALI)
+   // Adreno cannot sample R16G16B16A16_UNORM at all (no SAMPLED_IMAGE format feature): store the
+   // same 0..1 values as SNORM (sampled and filtered there), 15 bits of the 16.
+diff --git a/loader/src/install.cpp b/loader/src/install.cpp
+--- a/loader/src/install.cpp
++++ b/loader/src/install.cpp
+@@ -1571,7 +1571,8 @@
+-    if (android) {
++ #if !defined(GTAV_ANDROID_MALI)
++    if (android) {
+       // The Adreno compiler asserts on 64-bit shifts (tfetchTexcoord).
+       const std::string from = "(1ull << semanticIndex)";
+@@ -1579,1 +1580,2 @@
+       common.replace(at, from.size(), "(1u << semanticIndex)");
+     }
++ #endif
+@@ -1617,7 +1618,8 @@
+-      if (android) {
++ #if !defined(GTAV_ANDROID_MALI)
++      if (android) {
+         // No shaderInt64 on Adreno (Vulkan 1.1): 64-bit integers -> uvec2.
+@@ -1628,1 +1630,2 @@
+             .write(reinterpret_cast<const char*>(words.data()), std::streamsize(words.size() * 4));
+       }
++ #endif
+diff --git a/gtav/src/native/shader_compiler.cpp b/gtav/src/native/shader_compiler.cpp
+--- a/gtav/src/native/shader_compiler.cpp
++++ b/gtav/src/native/shader_compiler.cpp
+@@ -197,1 +197,1 @@
+-#ifdef __ANDROID__
++#if defined(__ANDROID__) && !defined(GTAV_ANDROID_MALI)
