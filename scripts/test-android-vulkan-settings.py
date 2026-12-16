@@ -7,6 +7,9 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts/apply-android-vulkan-settings.py"
+if len(sys.argv) > 2:
+    raise SystemExit("usage: test-android-vulkan-settings.py [UPSTREAM_ROOT]")
+actual_settings = (Path(sys.argv[1]) / "tools/android/app/java/com/gtavrecomp/app/SettingsActivity.java") if len(sys.argv) == 2 else None
 
 with tempfile.TemporaryDirectory(prefix="vulkan-settings-") as tmp:
     app = Path(tmp) / "tools/android/app/java/com/gtavrecomp/app"
@@ -97,5 +100,18 @@ class GameActivity {
         print(java.stderr, file=sys.stderr, end="")
         raise SystemExit(java.returncode)
     print("PASS: generated SettingsActivity.java compiles against Android API test stubs.")
+    if actual_settings is not None:
+        if not actual_settings.is_file():
+            raise SystemExit(f"generated SettingsActivity.java not found: {actual_settings}")
+        actual_result = subprocess.run(
+            ["javac", "-Xlint:all", "-Werror", "-d", str(classes), *files, str(actual_settings)],
+            text=True, capture_output=True)
+        if actual_result.stdout:
+            print(actual_result.stdout, end="")
+        if actual_result.returncode:
+            print(actual_result.stderr, file=sys.stderr, end="")
+            raise SystemExit(actual_result.returncode)
+        print("PASS: actual patched upstream SettingsActivity.java compiles against Android API test stubs.")
+
 
     print("PASS: persisted Vulkan preferences generate bounded runtime arguments.")
