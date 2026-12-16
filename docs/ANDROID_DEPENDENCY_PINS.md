@@ -41,7 +41,7 @@ NATIVE_FIVE_WORKSPACE=/path/to/new-workspace bash scripts/prepare-android-source
 
 The script downloads the official source archive, verifies its SHA-256, extracts the exact
 dependency set, restores the directory layout expected by upstream CMake, applies the three
-upstream dependency patches, and then applies the two downstream Android/Mali patches.
+upstream dependency patches, and then applies the three downstream Android/Mali patches.
 
 It refuses to overwrite an existing workspace. It downloads and prepares source only; it does
 not access game files and does not compile anything.
@@ -71,6 +71,8 @@ configurable debug keystore. It also prevents Java compilation failures from bei
   BC7 support or claim visual correctness for every in-game texture.
 - `patches/0002-portable-android-build-environment.patch`: makes the Android build scripts
   portable and makes APK packaging fail on Java compilation errors.
+- `patches/0003-android-mali-shader-compatibility.patch`: keeps Mali's native shaderInt64 and
+  R16G16B16A16_UNORM support instead of applying Adreno-only workarounds.
 
 ## Target-device limitations that remain open
 
