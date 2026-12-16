@@ -4,7 +4,7 @@ Status date: 2026-12-15
 
 ## Objective
 
-Replace the previous separate game-pack input with the official upstream v0.5.0-android-android flow:
+Replace the previous separate game-pack input with the official upstream v0.5.0-android flow:
 the Android app installs the player's own GTA V data, generates the game's C++ sources,
 compiles the private ARM64 game library on the phone, and translates shaders during play.
 
@@ -40,7 +40,7 @@ That result is not evidence that the Moto G35 will complete the same workload.
 2. Keep the exact dependency revisions bundled in that archive; do not mix them with the
    previous older dependency pins.
 3. Apply the upstream ReXGlue, Plume and XenosRecomp patches from that archive.
-4. Rebase the downstream BC1-BC5 Android fallback onto the v0.5.0 texture loader.
+4. Rebase the downstream BC1-BC5 Android fallback onto the v0.5.0-android texture loader.
 5. Rebase the portable Android SDK/NDK environment patch onto all v0.5.0 Android build
    scripts needed to build the release APK.
 6. Build and inspect the release-layout APK, without any game-derived inputs or outputs in CI.
@@ -72,9 +72,9 @@ user's phone and in app-private storage.
 
 ## Status at this revision
 
-- v0.5.0 source bundle/bootstrap: being integrated on this branch.
+- v0.5.0-android source bundle/bootstrap: being integrated on this branch.
 - Downstream BC fallback, portable environment and Mali shader compatibility patches: rebased
-  for v0.5.0; CI application check still required.
+  for v0.5.0-android; CI application check still required.
 - Full Android release APK: not yet built from this migrated tree.
 - Mali shader compatibility: open.
 - Missing Vulkan feature fallback: open.
