@@ -6,15 +6,15 @@ Audit date: 2026-12-15
 
 | Component | Revision | License |
 |---|---|---|
-| GTA V Recomp Android source | upstream tag `v0.5.0`, commit `24a19cc7783fd508e9261328f369c3cf019aeae0` | GPL-3.0-or-later |
+| GTA V Recomp Android source | upstream Android tag `v0.5.0-android`, commit `0b0850623c7f24cefd6081a18d1df3996ee167cf` | GPL-3.0-or-later |
 
-The reproducible source input is the official complete Android source archive:
+The reproducible source input is the official complete v0.5.0-android source archive:
 
 - URL: https://github.com/andrewnakas/gtav-recomp/releases/download/v0.5.0/gtav-recomp-src-v0.5.0-android.tar.xz
 - SHA-256: `f0b17693a2d4e19db1f0dad0f5e18281e8c4ad0fd9aa95cfe44aaedf9ce1cc9e`
 
 Unlike the GitHub source tree alone, this archive includes the exact ReXGlue SDK, Plume,
-XenosRecomp and recursive submodule sources used for the Android release. Its generated
+XenosRecomp and recursive submodule sources used for the v0.5.0-android release. Its generated
 `SOURCE.txt` records each dependency revision. The archive contains source only, not the
 player's discs, title update, generated game code, game library, shaders or saves.
 
