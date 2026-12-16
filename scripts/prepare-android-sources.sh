@@ -40,7 +40,7 @@ ln -sfn ../XenosRecomp "$SOURCE_ROOT/thirdparty/XenosRecomp"
 apply_patch() {
   local target=$1 patch_file=$2
   printf '\n==> Checking %s in %s\n' "$(basename "$patch_file")" "$target"
-  (cd "$target" && git apply --check "$patch_file" && git apply "$patch_file")
+  (cd "$target" && git apply --ignore-whitespace --check "$patch_file" && git apply --ignore-whitespace "$patch_file")
 }
 
 printf '\n==> Applying upstream-maintained dependency patches\n'
