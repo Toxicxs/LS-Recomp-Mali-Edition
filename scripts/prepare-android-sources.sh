@@ -51,9 +51,25 @@ apply_patch "$XENOS" "$UPSTREAM/xenosrecomp-gtav.patch"
 printf '\n==> Applying downstream Android/Mali patches\n'
 apply_patch "$UPSTREAM" "$ROOT/patches/0001-android-bc-texture-decode.patch"
 apply_patch "$UPSTREAM" "$ROOT/patches/0002-portable-android-build-environment.patch"
-printf '\n==> make_kit patch context probe\n'
-nl -ba "$UPSTREAM/tools/android/make_kit.sh" | sed -n '30,48p'
 apply_patch "$UPSTREAM" "$ROOT/patches/0003-android-mali-shader-compatibility.patch"
+
+# Keep the build-kit note consistent with the Mali shaderInt64 policy.
+python3 - "$UPSTREAM/tools/android/make_kit.sh" <<'PY'
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+source = path.read_text(encoding="utf-8")
+old = ("# device-address float2 loads are split into scalars (UboConstants maps scalar loads only) and no\n"
+       "# 64-bit shift (the Adreno compiler asserts on it).")
+new = ("# device-address float2 loads are split into scalars (UboConstants maps scalar loads only); keep the\n"
+       "# 64-bit shift (Mali-G57 exposes shaderInt64; Adreno-only lowering is disabled).")
+if old in source:
+    source = source.replace(old, new, 1)
+elif new not in source:
+    raise SystemExit("Unexpected make_kit.sh shader comment")
+path.write_text(source, encoding="utf-8")
+PY
 
 printf '\nSource preparation complete. No native build was started.\n'
 printf 'Verified source archive SHA-256: %s\n' "$SOURCE_SHA256"
