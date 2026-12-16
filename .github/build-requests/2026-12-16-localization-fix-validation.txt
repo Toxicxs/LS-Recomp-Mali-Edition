@@ -1,0 +1,4 @@
+Full APK rebuild requested after PR #10 merged.
+Reason: fix pt-BR Java string-literal localization that previously corrupted Java identifiers.
+Validation: Android Source Bootstrap and Repository Structure Check passed on commit 9b9f53000ed4c0b9b7ccff2dd6b9c9fdd338a236.
+Target: migration/v0.5.0-on-device-game-build.
