@@ -37,8 +37,12 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android command-line tools
-        uses: android-actions/setup-android@v3
+      - name: Use Android SDK preinstalled on GitHub runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v sdkmanager
+          sdkmanager --version
 
       - name: Install Android SDK, NDK and native build prerequisites
         shell: bash
