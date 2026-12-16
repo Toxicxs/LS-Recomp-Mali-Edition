@@ -28,7 +28,7 @@ with tempfile.TemporaryDirectory(prefix="ptbr-ui-regression-") as tmp:
 }
 ''', encoding="utf-8")
     (java / "BuildService.java").write_text('class BuildService { String title = "GTA V setup"; String status = "Installing and building the game..."; }', encoding="utf-8")
-    (app / "AndroidManifest.xml").write_text('<manifest><application android:label="GTA V Recomp"><service android:name="BuildService"/></application></manifest>', encoding="utf-8")
+    (app / "AndroidManifest.xml").write_text('<manifest xmlns:android="http://schemas.android.com/apk/res/android"><application android:label="GTA V Recomp"><service android:name="BuildService"/></application></manifest>', encoding="utf-8")
 
     subprocess.run([sys.executable, str(SCRIPT), tmp], check=True)
     result = setup.read_text(encoding="utf-8")
