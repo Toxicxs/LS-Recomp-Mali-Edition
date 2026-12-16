@@ -34,7 +34,8 @@ with tempfile.TemporaryDirectory(prefix="ptbr-ui-regression-") as tmp:
     required = [
         "nativeInstall(", "nativeIsDataInstalled(", "onInstall()", "runInstall()",
         'return "Instalar e compilar";',
-        'title = text("GTA V RECOMP — MALI EDITION", 24);',
+        'TextView title = text("GTA V RECOMP", 26);',
+        'supportButton.setText("Suporte e comunidade");',
     ]
     missing = [item for item in required if item not in result]
     if missing:
