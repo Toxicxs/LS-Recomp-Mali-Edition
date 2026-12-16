@@ -83,6 +83,18 @@ jobs:
             bash "$GITHUB_WORKSPACE/scripts/prepare-android-sources.sh"
           echo "UPSTREAM=$RUNNER_TEMP/native-five-build/gtav-recomp-src/gtav-recomp" >> "$GITHUB_ENV"
 
+      - name: Verify Brazilian Portuguese Android setup interface
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-android-ptbr-ui.py"
+          APP="$RUNNER_TEMP/native-five-build/gtav-recomp-src/gtav-recomp/tools/android/app"
+          grep -Fq "INSTALAR E COMPILAR" "$APP/java/com/gtavrecomp/app/SetupActivity.java"
+          grep -Fq "Disco 1 — Instalação (ISO)" "$APP/java/com/gtavrecomp/app/SetupActivity.java"
+          grep -Fq "Configuração do jogo" "$APP/java/com/gtavrecomp/app/BuildService.java"
+          grep -Fq "GTA V Recomp — Mali Edition" "$APP/AndroidManifest.xml"
+          echo "PASS: setup interface, notifications and launcher label are localized for pt-BR."
+
       - name: Verify Mali-G57 startup fallback and preserve memexport guard
         shell: bash
         run: |
