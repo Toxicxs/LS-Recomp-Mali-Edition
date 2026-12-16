@@ -135,6 +135,11 @@ source = re.sub(pattern, replacement, source, count=1)
 path.write_text(source, encoding="utf-8")
 PY
 
+# Apply the Mali-G57 startup fallback to the exact ReXGlue v0.10.0 bundled
+# by v0.5.0-android. The real unsupported feature bit is preserved and
+# vertex-memexport draws remain fail-fast until a complete compute fallback exists.
+python3 "$ROOT/scripts/apply-android-mali-runtime-fallbacks.py" "$SDK"
+
 printf '\nSource preparation complete.\n'
 printf 'Verified source archive SHA-256: %s\n' "$SOURCE_SHA256"
 printf 'Upstream source: %s\n' "$UPSTREAM"
