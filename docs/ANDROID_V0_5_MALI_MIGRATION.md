@@ -44,7 +44,7 @@ That result is not evidence that the Moto G35 will complete the same workload.
 5. Rebase the portable Android SDK/NDK environment patch onto all v0.5.0 Android build
    scripts needed to build the release APK.
 6. Build and inspect the release-layout APK, without any game-derived inputs or outputs in CI.
-7. Audit and adapt upstream's Adreno-specific shader transformations for Mali.
+7. Audit and adapt upstream's Adreno-specific shader transformations for Mali in the setup compiler, runtime shader compiler and generated build kit.
 8. Investigate the renderer's hard requirement for
    `vertexPipelineStoresAndAtomics`, which the target Mali-G57 does not expose.
 9. Only after those gates, test game-data installation, on-device code generation,
