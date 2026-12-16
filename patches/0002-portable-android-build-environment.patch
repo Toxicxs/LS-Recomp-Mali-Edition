@@ -20,7 +20,7 @@ new file mode 100644
 +: "${ANDROID_NDK_HOME:=$ANDROID_HOME/ndk/29.0.14206865}"
 +export ANDROID_HOME ANDROID_SDK_ROOT ANDROID_NDK_HOME
 +if [[ ! -d "$ANDROID_NDK_HOME" ]]; then
-+  printf 'Android NDK not found: %s\\n' "$ANDROID_NDK_HOME" >&2
++  printf 'Android NDK not found: %s\n' "$ANDROID_NDK_HOME" >&2
 +  return 1
 +fi
 +
