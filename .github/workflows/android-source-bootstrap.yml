@@ -24,6 +24,12 @@ jobs:
       - name: Check out downstream project
         uses: actions/checkout@v4
 
+      - name: Set up Java 17 for generated Android source checks
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
       - name: Install source-preparation host dependencies
         shell: bash
         run: |
@@ -65,6 +71,15 @@ jobs:
           grep -Fq "libclang_exe.so" "$ROOT/tools/android/build_apk.sh"
           grep -Fq "libxenosrecomp_exe.so" "$ROOT/tools/android/build_apk.sh"
           echo "PASS: exact public source, Mali patches and on-device game build inputs verified."
+
+      - name: Compile generated support activity Java source
+        shell: bash
+        env:
+          NATIVE_FIVE_WORKSPACE: ${{ runner.temp }}/native-five-build
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/test-android-support-java.py
+          python3 scripts/test-android-support-java.py "$NATIVE_FIVE_WORKSPACE/gtav-recomp-src/gtav-recomp/tools/android/app/java/com/gtavrecomp/app/SupportActivity.java"
 
       - name: Record source workspace footprint
         shell: bash
