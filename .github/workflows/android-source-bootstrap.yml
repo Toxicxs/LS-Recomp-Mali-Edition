@@ -20,6 +20,8 @@ on:
   pull_request:
     paths:
       - "scripts/prepare-android-sources.sh"
+      - "scripts/apply-android-install-premium.py"
+      - "scripts/test-android-install-premium.py"
       - "scripts/apply-android-ptbr-ui.py"
       - "scripts/apply-android-premium-ui.py"
       - "scripts/test-android-premium-ui.py"
