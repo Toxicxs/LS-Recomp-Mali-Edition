@@ -1,4 +1,4 @@
-name: Android v0.5.0 Mali Source and Patch Check
+name: Android v0.5.0-android Mali Source and Patch Check
 
 on:
   push:
@@ -36,7 +36,7 @@ permissions:
 
 jobs:
   verify-v050-mali-source:
-    name: Verify v0.5.0 source, Android build flow and Mali patches
+    name: Verify v0.5.0-android source, Android build flow and Mali patches
     runs-on: ubuntu-latest
     steps:
       - name: Check out downstream project
