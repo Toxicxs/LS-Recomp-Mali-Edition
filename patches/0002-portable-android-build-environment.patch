@@ -20,7 +20,7 @@ new file mode 100644
 +: "${ANDROID_NDK_HOME:=$ANDROID_HOME/ndk/29.0.14206865}"
 +export ANDROID_HOME ANDROID_SDK_ROOT ANDROID_NDK_HOME
 +if [[ ! -d "$ANDROID_NDK_HOME" ]]; then
-+  printf 'Android NDK not found: %s\\n' "$ANDROID_NDK_HOME" >&2
++  printf 'Android NDK not found: %s\n' "$ANDROID_NDK_HOME" >&2
 +  return 1
 +fi
 +
@@ -54,7 +54,7 @@ diff --git a/tools/android/build_apk.sh b/tools/android/build_apk.sh
 -KEY=$HOME/android-tools/debug.keystore
 +KEY=${ANDROID_DEBUG_KEYSTORE:-$HOME/.android/debug.keystore}
  
-@@ -25,4 +25,4 @@
+@@ -25,5 +25,5 @@
  rm -rf classes stage && mkdir -p classes stage/lib/arm64-v8a
  
 -javac --release 17 -nowarn -classpath "$JAR" -d classes \
@@ -67,7 +67,7 @@ diff --git a/tools/android/build_apk.sh b/tools/android/build_apk.sh
  "$BT/zipalign" -f -P 16 4 unaligned.apk aligned.apk
 +mkdir -p "$(dirname "$KEY")"
  if [ ! -f "$KEY" ]; then
-@@ -80,4 +81,4 @@
+@@ -80,5 +81,5 @@
  rm -f unaligned.apk aligned.apk base.apk
  ls -la $NAME.apk
 -if [ "$1" = install ]; then
