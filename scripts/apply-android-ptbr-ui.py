@@ -54,8 +54,11 @@ for old, new in translations.items():
     s = s.replace(old, new)
 s = s.replace("box.setBackgroundColor(Color.rgb(16, 20, 24));",
               "box.setBackgroundColor(Color.rgb(8, 12, 22));")
-s = s.replace('TextView title = text("GTA V RECOMP — MALI EDITION", 24);',
-              'TextView title = text("GTA V RECOMP", 26);\n        title.setTextColor(Color.rgb(105, 255, 80));')
+old_title = 'TextView title = text("GTA V (Xbox 360 recompilation)", 24);\n        box.addView(title);'
+new_title = 'TextView title = text("GTA V RECOMP", 26);\n        title.setTextColor(Color.rgb(105, 255, 80));\n        box.addView(title);\n        Button supportButton = new Button(this);\n        supportButton.setText("Suporte e comunidade");\n        supportButton.setOnClickListener(v -> startActivity(new Intent(this, SupportActivity.class)));\n        box.addView(supportButton);'
+if old_title not in s:
+    raise SystemExit("SetupActivity title insertion point was not found")
+s = s.replace(old_title, new_title, 1)
 s = s.replace('install.setText("Instalar e compilar");',
               'install.setText(busy ? "Cancelar" : "INSTALAR E COMPILAR");')
 s = s.replace('pickedText[i] = text("", 13);',
