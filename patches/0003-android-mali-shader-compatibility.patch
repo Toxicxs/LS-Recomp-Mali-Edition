@@ -1,15 +1,15 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 Subject: [PATCH] Android Mali: skip Adreno-only shader and texture workarounds
 
-The v0.5.0 Android shader path applies two Adreno-specific workarounds:
-lowering 64-bit shader integers and rewriting a 64-bit shift. The target
-Mali-G57 reports shaderInt64 support, so retain the native 64-bit operations.
+The v0.5.0-android shader path lowers 64-bit shader integers and rewrites a
+64-bit shift for Adreno. The target Mali-G57 reports shaderInt64 support, so
+retain native 64-bit operations.
 
 The upstream Android texture path also converts R16G16B16A16_UNORM to SNORM
-because Adreno cannot sample that format. The target Mali-G57 supports sampled
-and filtered R16G16B16A16_UNORM, so preserve the original UNORM texture.
+because Adreno cannot sample that format. Mali-G57 supports sampled and
+filtered R16G16B16A16_UNORM, so preserve the original UNORM texture.
 
-Mark both the runtime and setup JNI targets as Mali builds. Keep the Android
+Mark both runtime and setup JNI targets as Mali builds. Keep the Android
 uniform-buffer shader transformation, which is separate from the Adreno-only
 64-bit workarounds.
 
@@ -26,14 +26,14 @@ diff --git a/gtav/CMakeLists.txt b/gtav/CMakeLists.txt
 diff --git a/gtav/src/native/textures.cpp b/gtav/src/native/textures.cpp
 --- a/gtav/src/native/textures.cpp
 +++ b/gtav/src/native/textures.cpp
-@@ -556,2 +556,2 @@
+@@ -525,2 +525,2 @@
 -#ifdef __ANDROID__
 +#if defined(__ANDROID__) && !defined(GTAV_ANDROID_MALI)
    // Adreno cannot sample R16G16B16A16_UNORM at all (no SAMPLED_IMAGE format feature): store the
 diff --git a/loader/src/install.cpp b/loader/src/install.cpp
 --- a/loader/src/install.cpp
 +++ b/loader/src/install.cpp
-@@ -1571,8 +1571,10 @@
+@@ -1566,8 +1566,10 @@
 -    if (android) {
 +#if !defined(GTAV_ANDROID_MALI)
 +    if (android) {
@@ -43,12 +43,11 @@ diff --git a/loader/src/install.cpp b/loader/src/install.cpp
        if (at == std::string::npos) return SetError(L"Unexpected shader_common.h (no 1ull shift) in " + tools.wstring());
        common.replace(at, from.size(), "(1u << semanticIndex)");
      }
--    std::ofstream(work / L"shader_common.h", std::ios::binary) << common;
 +#endif
-+    std::ofstream(work / L"shader_common.h", std::ios::binary) << common;
-@@ -1617,14 +1617,16 @@
+     std::ofstream(work / L"shader_common.h", std::ios::binary) << common;
+@@ -1612,14 +1614,16 @@
 -      if (android) {
-+#if !defined(GTAV_ANDROID_MALI)
++ #if !defined(GTAV_ANDROID_MALI)
 +      if (android) {
          // No shaderInt64 on Adreno (Vulkan 1.1): 64-bit integers -> uvec2.
          std::string bytes = ReadText(tmp);
