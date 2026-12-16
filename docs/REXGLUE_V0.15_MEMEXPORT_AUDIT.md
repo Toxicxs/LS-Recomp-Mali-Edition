@@ -44,12 +44,12 @@ At the v0.10.0 pin:
 At upstream v0.15.0:
 
 - The SPIR-V translator still contains `kMemExportCompute` translation logic.
-- The new Vulkan primitive processor does not contain a `MemExportCompute` selection.
-- The Vulkan command processor still contains a `vertexPipelineStoresAndAtomics` capability check/guard.
-- The inspected Vulkan command processor does not contain a direct `vkCmdDispatch` call.
+- `SetupContext` conditionally adds `VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT` and `VK_SHADER_STAGE_COMPUTE_BIT` to guest stage masks when `vertexPipelineStoresAndAtomics` is unavailable. This is real preparatory support, not an end-to-end memexport fallback.
+- The Vulkan command processor still contains a hard `vertexPipelineStoresAndAtomics` capability check during setup and a per-draw fail-fast guard for vertex memexports.
+- The command processor contains `CmdVkDispatch` calls for unrelated post-processing/resolve compute workloads, but the audited vertex memexport draw path does not route to a compute pipeline or dispatch it.
 - The new dedicated `spirv_translator_memexport.cpp` file is translation code; its existence alone does not prove a host compute pipeline is scheduled, dispatched, synchronized, and joined to rasterization.
 
-These checks do not prove that no indirect or differently named compute mechanism exists anywhere in v0.15.0. They do establish that the expected end-to-end path was not demonstrated by the audited files. A full call-graph and runtime audit is still required before porting.
+These checks do not prove that no indirect or differently named compute mechanism exists anywhere in v0.15.0. They establish that compute-stage visibility and generic dispatch infrastructure exist, while the vertex memexport path remains blocked by explicit setup/draw guards and no demonstrated route from a memexport draw to a compute pipeline. A full call-graph and runtime audit is still required before porting.
 
 ## Required implementation before removing the guard
 
