@@ -17,22 +17,19 @@ uniform-buffer shader transformation, which is separate from the Adreno-only
 diff --git a/gtav/CMakeLists.txt b/gtav/CMakeLists.txt
 --- a/gtav/CMakeLists.txt
 +++ b/gtav/CMakeLists.txt
-@@ -96,6 +96,7 @@ elseif(ANDROID)
-     # (tools/android). A shared library exports the rex_skip_rendering_* hooks by default.
+@@ -96,1 +96,2 @@
      add_library(gtav SHARED ${GTAV_SOURCES})
 +    target_compile_definitions(gtav PRIVATE GTAV_ANDROID_MALI=1)
-     if(GTAV_GAME_DLL)
 @@ -108,1 +109,2 @@
          target_link_libraries(gtav_setup PRIVATE log)
 +        target_compile_definitions(gtav_setup PRIVATE GTAV_ANDROID_MALI=1)
 diff --git a/gtav/src/native/textures.cpp b/gtav/src/native/textures.cpp
 --- a/gtav/src/native/textures.cpp
 +++ b/gtav/src/native/textures.cpp
-@@ -556,7 +556,7 @@
+@@ -556,2 +556,2 @@
 -#ifdef __ANDROID__
 +#if defined(__ANDROID__) && !defined(GTAV_ANDROID_MALI)
    // Adreno cannot sample R16G16B16A16_UNORM at all (no SAMPLED_IMAGE format feature): store the
-   // same 0..1 values as SNORM (sampled and filtered there), 15 bits of the 16.
 diff --git a/loader/src/install.cpp b/loader/src/install.cpp
 --- a/loader/src/install.cpp
 +++ b/loader/src/install.cpp
@@ -42,19 +39,31 @@ diff --git a/loader/src/install.cpp b/loader/src/install.cpp
 +    if (android) {
        // The Adreno compiler asserts on 64-bit shifts (tfetchTexcoord).
        const std::string from = "(1ull << semanticIndex)";
-@@ -1579,1 +1580,2 @@
+       size_t at = common.find(from);
+       if (at == std::string::npos) return SetError(L"Unexpected shader_common.h (no 1ull shift) in " + tools.wstring());
        common.replace(at, from.size(), "(1u << semanticIndex)");
      }
-+ #endif
-@@ -1617,7 +1618,8 @@
+-    std::ofstream(work / L"shader_common.h", std::ios::binary) << common;
++#endif
++    std::ofstream(work / L"shader_common.h", std::ios::binary) << common;
+@@ -1617,13 +1618,14 @@
 -      if (android) {
 + #if !defined(GTAV_ANDROID_MALI)
 +      if (android) {
          // No shaderInt64 on Adreno (Vulkan 1.1): 64-bit integers -> uvec2.
-@@ -1628,1 +1630,2 @@
+         std::string bytes = ReadText(tmp);
+         std::vector<uint32_t> words(bytes.size() / 4);
+         if (!words.empty()) std::memcpy(words.data(), bytes.data(), words.size() * 4);
+         std::string err;
+         if (words.empty() || !gtav::adreno::LowerInt64(words, &err)) {
+           std::ofstream(log, std::ios::app) << "lower_int64: " << err << "\n";
+           return false;
+         }
+         std::ofstream(tmp, std::ios::binary | std::ios::trunc)
              .write(reinterpret_cast<const char*>(words.data()), std::streamsize(words.size() * 4));
        }
-+ #endif
++#endif
+       fs::rename(tmp, out, e);
 diff --git a/gtav/src/native/shader_compiler.cpp b/gtav/src/native/shader_compiler.cpp
 --- a/gtav/src/native/shader_compiler.cpp
 +++ b/gtav/src/native/shader_compiler.cpp
