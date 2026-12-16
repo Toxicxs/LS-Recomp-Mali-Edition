@@ -143,6 +143,7 @@ python3 "$ROOT/scripts/apply-android-mali-runtime-fallbacks.py" "$SDK"
 # Localize the Android setup experience and launcher label for Brazilian Portuguese.
 # Apply persisted Android preferences to the native Vulkan renderer's launch arguments.
 python3 "$ROOT/scripts/apply-android-ptbr-ui.py" "$UPSTREAM"
+python3 "$ROOT/scripts/apply-android-premium-ui.py" "$UPSTREAM"
 python3 "$ROOT/scripts/apply-android-vulkan-settings.py" "$UPSTREAM"
 
 # Make APK packaging failures observable and stop silently accepting Java compilation errors.
@@ -227,7 +228,12 @@ grep -Fq 'Intent.EXTRA_TEXT' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/ap
 grep -Fq 'startActivity(Intent.createChooser' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/SupportActivity.java"
 ! grep -Eq 'HttpURLConnection|OkHttpClient|URLConnection' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/SupportActivity.java"
 grep -Fq 'com.gtavrecomp.app.SupportActivity' "$UPSTREAM/tools/android/app/AndroidManifest.xml"
-printf 'Brazilian Portuguese Android UI and support hub validation passed.\\n'
+test -s "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/HomeActivity.java"
+grep -Fq 'CENTRAL DO PROJETO' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/HomeActivity.java"
+grep -Fq 'Biblioteca e arquivos' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/HomeActivity.java"
+grep -Fq 'Diagnóstico Mali' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/HomeActivity.java"
+grep -Fq 'com.gtavrecomp.app.HomeActivity' "$UPSTREAM/tools/android/app/AndroidManifest.xml"
+printf 'Brazilian Portuguese Android UI, premium dashboard and support hub validation passed.\\n'
 
 printf '\nSource preparation complete.\n'
 printf 'Verified source archive SHA-256: %s\n' "$SOURCE_SHA256"
