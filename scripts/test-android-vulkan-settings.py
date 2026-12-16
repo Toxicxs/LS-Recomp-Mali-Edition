@@ -19,10 +19,12 @@ public class SettingsActivity {
         addSwitch(page, "Mostrar informações técnicas",
             "Exibe as mensagens técnicas da instalação e compilação na tela inicial.",
             "show_technical_log", false);
+        TextView note = new TextView(this);
+        note.setText("GRÁFICOS E DESEMPENHO\\nAs opções avançadas de Vulkan, resolução e limite de FPS serão adicionadas quando estiverem conectadas ao motor do jogo. Nenhum ajuste fictício será exibido.");
+        page.addView(note);
     }
     private void addSwitch(LinearLayout page, String title, String description,
                            String key, boolean defaultValue) {}
-    note.setText("GRÁFICOS E DESEMPENHO\\nAs opções avançadas de Vulkan, resolução e limite de FPS serão adicionadas quando estiverem conectadas ao motor do jogo. Nenhum ajuste fictício será exibido.");
 }
 """, encoding="utf-8")
     (app / "GameActivity.java").write_text("""package com.gtavrecomp.app;
