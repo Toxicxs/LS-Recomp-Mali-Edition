@@ -56,4 +56,37 @@ class GameActivity {
     missing += [x for x in required_game if x not in game]
     if missing:
         raise SystemExit("FAIL: missing Vulkan settings bridge elements: " + ", ".join(missing))
+    stubs = {
+        "android/content/Context.java": """package android.content; import android.content.res.Resources; public class Context { public static final int MODE_PRIVATE=0; public Resources getResources(){return new Resources();} public SharedPreferences getSharedPreferences(String n,int m){return null;} }""",
+        "android/content/SharedPreferences.java": """package android.content; public interface SharedPreferences { boolean getBoolean(String k,boolean d); int getInt(String k,int d); Editor edit(); interface Editor { Editor putBoolean(String k,boolean v); Editor putInt(String k,int v); void apply(); } }""",
+        "android/content/res/Resources.java": """package android.content.res; public class Resources { public DisplayMetrics getDisplayMetrics(){return new DisplayMetrics();} public static class DisplayMetrics { public float density=1.0f; } }""",
+        "android/app/Activity.java": """package android.app; import android.content.Context; import android.os.Bundle; import android.view.View; public class Activity extends Context { protected void onCreate(Bundle b){} public void setContentView(View v){} }""",
+        "android/os/Bundle.java": """package android.os; public class Bundle {}""",
+        "android/os/Build.java": """package android.os; public class Build { public static String MANUFACTURER,MODEL; public static String[] SUPPORTED_ABIS; public static class VERSION { public static String RELEASE; public static int SDK_INT; } }""",
+        "android/view/View.java": """package android.view; import android.content.Context; public class View { public View(Context c){} public interface OnClickListener { void onClick(View v); } public void setOnClickListener(OnClickListener l){} }""",
+        "android/widget/TextView.java": """package android.widget; import android.content.Context; import android.view.View; public class TextView extends View { public TextView(Context c){super(c);} public void setText(CharSequence s){} public void setTextSize(float s){} public void setTextColor(int c){} public void setPadding(int a,int b,int c,int d){} }""",
+        "android/widget/Button.java": """package android.widget; import android.content.Context; public class Button extends TextView { public Button(Context c){super(c);} }""",
+        "android/widget/LinearLayout.java": """package android.widget; import android.content.Context; import android.view.View; public class LinearLayout extends View { public static final int VERTICAL=1; public LinearLayout(Context c){super(c);} public void setOrientation(int o){} public void setPadding(int a,int b,int c,int d){} public void setBackgroundColor(int c){} public void addView(View v){} }""",
+        "android/widget/ScrollView.java": """package android.widget; import android.content.Context; import android.view.View; public class ScrollView extends View { public ScrollView(Context c){super(c);} public void addView(View v){} }""",
+        "android/widget/Switch.java": """package android.widget; import android.content.Context; public class Switch extends TextView { public Switch(Context c){super(c);} public void setChecked(boolean b){} public boolean isChecked(){return false;} public void setOnCheckedChangeListener(OnCheckedChangeListener l){} public interface OnCheckedChangeListener { void onCheckedChanged(Switch b,boolean checked); } }""",
+        "android/widget/SeekBar.java": """package android.widget; import android.content.Context; public class SeekBar extends TextView { public SeekBar(Context c){super(c);} public void setMax(int m){} public void setProgress(int p){} public void setOnSeekBarChangeListener(OnSeekBarChangeListener l){} public interface OnSeekBarChangeListener { void onProgressChanged(SeekBar s,int p,boolean u); void onStartTrackingTouch(SeekBar s); void onStopTrackingTouch(SeekBar s); } }""",
+    }
+    files = []
+    for rel, body in stubs.items():
+        path = Path(tmp) / "stubs" / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(body, encoding="utf-8")
+        files.append(str(path))
+    classes = Path(tmp) / "classes"
+    classes.mkdir()
+    java = subprocess.run(["javac", "-Xlint:all", "-Werror", "-d", str(classes), *files,
+                           str(app / "SettingsActivity.java")],
+                          text=True, capture_output=True)
+    if java.stdout:
+        print(java.stdout, end="")
+    if java.returncode:
+        print(java.stderr, file=sys.stderr, end="")
+        raise SystemExit(java.returncode)
+    print("PASS: generated SettingsActivity.java compiles against Android API test stubs.")
+
     print("PASS: persisted Vulkan preferences generate bounded runtime arguments.")
