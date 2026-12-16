@@ -24,6 +24,7 @@ add_library(vulkan_probe SHARED
 
 add_library(plume_probe SHARED
     plume_vulkan_probe.cpp
+    bc_decoder_vectors.cpp
 )
 
 find_library(vulkan-lib vulkan)
