@@ -38,13 +38,13 @@ Report collected from the user's Moto G35 5G using the repository's standalone d
 1. **Positive baseline:** the device reports Vulkan 1.3 and the queried buffer-device-address, descriptor-indexing, and shaderInt64 capabilities. This is encouraging, but does not prove the complete renderer or its dependency layer initializes correctly.
 2. **BC compression is unavailable:** the primary source's `gtav/src/native/textures.cpp` already contains CPU decoders for BC1 through BC5, but selects them only on iOS (`TARGET_OS_IPHONE`). Non-iOS builds currently select native BC formats. Android therefore needs a deliberate, tested fallback before textures using those formats can be relied on. This is a candidate adaptation, not yet implemented.
 3. **ASTC is not a drop-in replacement for BC:** the existing BC bitstream cannot simply be labelled ASTC. The current CPU decode path converts BC blocks to uncompressed host formats; evaluate and test that path on Android before considering another strategy.
-4. **Clip distance is unavailable:** the report alone does not establish a blocker. Audit the primary renderer's shaders and Vulkan pipeline state to determine whether it requires the feature or can avoid it.
+4. **Clip distance is unavailable:** the pinned ReXGlue v0.10.0 pipeline already checks `shaderClipDistance` at runtime. If absent but `shaderCullDistance` is present, it uses the cull-distance path; if neither is present, it suppresses user clip planes rather than emitting unsupported `ClipDistance` SPIR-V. This is a compatibility fallback with possible visual consequences for guest user-clip-plane effects, not proof of identical rendering. The original diagnostic did not report `shaderCullDistance`, so that capability still needs to be collected.
 5. **MSAA:** 4x and 8x are reported for both color and depth. Actual render-target format support and memory/performance still need validation.
 6. **Shader pipeline:** the pinned upstream Android SPIR-V script contains Adreno-specific workarounds. Do not run it unchanged as a Mali pipeline. The presence of shaderInt64 on this phone also does not make those Adreno workarounds appropriate.
 
 ## Next actions
 
-- Audit renderer/pipeline use of clip distance and all Vulkan features queried by the diagnostic.
+- Extend the device diagnostic to report `shaderCullDistance` separately from `shaderClipDistance` and validate user-clip-plane behavior on the phone.
 - Review the existing BC1-BC5 CPU decoder and make Android format selection capability-safe; add tests or a focused validation before enabling it.
 - Inventory and pin the SDK/codegen dependencies and make the Android toolchain reproducible.
 - Only then attempt staged Android native builds. No game-specific data or generated outputs belong in this repository or public CI artifacts.
