@@ -60,6 +60,15 @@ s = s.replace('install.setText("Instalar e compilar");',
               'install.setText(busy ? "Cancelar" : "INSTALAR E COMPILAR");')
 s = s.replace('pickedText[i] = text("", 13);',
               'pickedText[i] = text("Nenhum arquivo selecionado", 13);')
+s = s.replace(
+    "            sm.setDynamicShortcuts(java.util.Collections.singletonList(info));",
+    """            Intent supportIntent = new Intent(this, SupportActivity.class);
+            android.content.pm.ShortcutInfo supportInfo =
+                new android.content.pm.ShortcutInfo.Builder(this, "support")
+                    .setShortLabel("Suporte").setLongLabel("Suporte e comunidade")
+                    .setIntent(supportIntent).build();
+            sm.setDynamicShortcuts(java.util.Arrays.asList(info, supportInfo));"""
+)
 setup.write_text(s, encoding="utf-8")
 
 b = service.read_text(encoding="utf-8")
