@@ -55,6 +55,12 @@ python3 "$ROOT/scripts/test-android-mali-vulkan-fallback.py" \
   "$SDK/src/ui/vulkan/vulkan_device.cpp" \
   "$SDK/src/graphics/vulkan/command_processor.cpp" \
   "$SDK/src/graphics/vulkan/pipeline_cache.cpp"
+python3 "$ROOT/scripts/test-android-mali-memexport-gap.py" \
+  "$SDK/src/graphics/vulkan/command_processor.cpp" \
+  "$SDK/src/graphics/primitive_processor.cpp" \
+  "$SDK/src/graphics/pipeline/shader/spirv_translator.cpp" \
+  "$SDK/include/rex/graphics/pipeline/shader/spirv_translator.h" \
+  "$SDK/src/graphics/vulkan/pipeline_cache.cpp"
 
 printf '\nSource preparation complete. No native build was started.\n'
 printf 'Upstream source: %s\n' "$UPSTREAM"
