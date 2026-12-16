@@ -7,6 +7,8 @@ on:
       - "scripts/test-android-support-java.py"
       - "scripts/apply-android-ptbr-ui.py"
       - "scripts/apply-android-premium-ui.py"
+      - "scripts/apply-android-install-premium.py"
+      - "scripts/test-android-install-premium.py"
       - "scripts/test-android-premium-ui.py"
       - "scripts/apply-android-brand-assets.py"
       - "scripts/test-android-brand-assets.py"
@@ -63,6 +65,13 @@ jobs:
           set -euo pipefail
           python3 -m py_compile scripts/apply-android-premium-ui.py scripts/test-android-premium-ui.py
           python3 scripts/test-android-premium-ui.py
+
+      - name: Test premium Android installation screen
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/apply-android-install-premium.py scripts/test-android-install-premium.py
+          python3 scripts/test-android-install-premium.py
 
       - name: Test original Android launcher icon assets
         shell: bash
