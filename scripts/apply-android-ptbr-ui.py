@@ -2,6 +2,19 @@
 """Localize the upstream Android setup screen to Brazilian Portuguese."""
 from pathlib import Path
 import sys
+import re
+
+
+def translate_java_string_literals(source: str, translations: dict[str, str]) -> str:
+    """Translate visible Java string contents without changing identifiers or code."""
+    def replace_literal(match):
+        literal = match.group(0)
+        value = literal[1:-1]
+        for old, new in translations.items():
+            value = value.replace(old, new)
+        return '"' + value + '"'
+
+    return re.sub(r'"[^"\\]*(?:\\.[^"\\]*)*"', replace_literal, source)
 
 if len(sys.argv) != 2:
     raise SystemExit("usage: apply-android-ptbr-ui.py SOURCE_ROOT")
@@ -50,8 +63,7 @@ translations = {
     "No": "Não",
     "OK": "Entendi",
 }
-for old, new in translations.items():
-    s = s.replace(old, new)
+s = translate_java_string_literals(s, translations)
 s = s.replace("box.setBackgroundColor(Color.rgb(16, 20, 24));",
               "box.setBackgroundColor(Color.rgb(8, 12, 22));")
 old_title = 'TextView title = text("GTA V RECOMP — MALI EDITION", 24);\n        box.addView(title);'
