@@ -1,4 +1,4 @@
-name: Mali Vulkan Stage 21 - Host Cache Maintenance and Plume Transfer
+name: Mali Vulkan Stage 22 - BC Decoder to Plume Texture Integration
 
 "on":
   workflow_dispatch:
@@ -197,10 +197,10 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "native-code: 'arm64-v8a'"
           unzip -l "$APK" | grep -F "lib/arm64-v8a/libvulkan_probe.so"
 
-      - name: Upload diagnostic APK
+      - name: Upload Stage 22 diagnostic APK
         uses: actions/upload-artifact@v4
         with:
-          name: Mali-ARM64-Stage21-Vulkan-Copy-Alignment-Test
+          name: Mali-ARM64-Stage22-BC-Plume-Texture-Test
           path: tools/vulkan-diagnostic/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
