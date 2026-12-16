@@ -20,15 +20,15 @@ player's discs, title update, generated game code, game library, shaders or save
 
 ## Included dependency versions
 
-- ReXGlue SDK: v0.10.0 (the version required by the v0.5.0 project).
+- ReXGlue SDK: v0.10.0 (the version required by the v0.5.0-android project).
 - Plume: exact revision recorded in the archive's `SOURCE.txt`.
 - XenosRecomp: exact revision recorded in the archive's `SOURCE.txt`.
 - LLVM: 19.1.5 source, built for Android arm64 by `tools/android/build_llvm.sh`.
 - DirectX Shader Compiler: upstream commit `416fab6b5`, built by `tools/android/build_dxc.sh`.
 
-Do not combine the v0.5.0 primary source with the older independently pinned dependency
+Do not combine the v0.5.0-android primary source with the older independently pinned dependency
 revisions from the previous source bootstrap. The upstream dependency patches changed
-substantially between the old primary revision and v0.5.0. Use the matching archive and apply
+substantially between the old primary revision and v0.5.0-android. Use the matching archive and apply
 the patches shipped inside it.
 
 ## Reproducible source preparation
@@ -78,7 +78,7 @@ configurable debug keystore. It also prevents Java compilation failures from bei
 
 The Moto G35 target is Unisoc T760 / Mali-G57 MC4, Android 15, 4 GB RAM. It is outside the
 upstream published Android baseline (Snapdragon 845 or newer) and differs from the Galaxy S23
-FE used for the upstream v0.5.0 on-device build test.
+FE used for the upstream v0.5.0-android on-device build test.
 
 The target reports `vertexPipelineStoresAndAtomics = NO`, while the upstream Vulkan renderer
 requires that feature for GPU emulation parity. Do not bypass the requirement by simply
