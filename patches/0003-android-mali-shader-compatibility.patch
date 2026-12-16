@@ -69,7 +69,7 @@ diff --git a/loader/src/install.cpp b/loader/src/install.cpp
 diff --git a/tools/android/make_kit.sh b/tools/android/make_kit.sh
 --- a/tools/android/make_kit.sh
 +++ b/tools/android/make_kit.sh
-@@ -34,3 +34,3 @@
+@@ -34,2 +34,2 @@
 -# device-address float2 loads are split into scalars (UboConstants maps scalar loads only) and no
 -# 64-bit shift (the Adreno compiler asserts on it).
 +# device-address float2 loads are split into scalars (UboConstants maps scalar loads only); keep the
