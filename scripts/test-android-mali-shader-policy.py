@@ -4,10 +4,10 @@ from pathlib import Path
 import re
 import sys
 
-if len(sys.argv) != 5:
-    raise SystemExit("usage: test-android-mali-shader-policy.py CMAKE INSTALL SHADER_COMPILER TEXTURES")
+if len(sys.argv) != 6:
+    raise SystemExit("usage: test-android-mali-shader-policy.py CMAKE INSTALL SHADER_COMPILER TEXTURES MAKE_KIT")
 
-cmake, install, shader, textures = [Path(p).read_text(encoding="utf-8") for p in sys.argv[1:]]
+cmake, install, shader, textures, make_kit = [Path(p).read_text(encoding="utf-8") for p in sys.argv[1:]]
 
 
 def require(source: str, pattern: str, label: str) -> None:
