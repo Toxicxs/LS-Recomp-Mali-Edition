@@ -144,6 +144,7 @@ python3 "$ROOT/scripts/apply-android-mali-runtime-fallbacks.py" "$SDK"
 # Apply persisted Android preferences to the native Vulkan renderer's launch arguments.
 python3 "$ROOT/scripts/apply-android-ptbr-ui.py" "$UPSTREAM"
 python3 "$ROOT/scripts/apply-android-premium-ui.py" "$UPSTREAM"
+python3 "$ROOT/scripts/apply-android-brand-assets.py" "$UPSTREAM"
 python3 "$ROOT/scripts/apply-android-vulkan-settings.py" "$UPSTREAM"
 
 # Make APK packaging failures observable and stop silently accepting Java compilation errors.
@@ -233,6 +234,8 @@ grep -Fq 'CENTRAL DO PROJETO' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/a
 grep -Fq 'Biblioteca e arquivos' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/HomeActivity.java"
 grep -Fq 'Diagnóstico Mali' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/HomeActivity.java"
 grep -Fq 'com.gtavrecomp.app.HomeActivity' "$UPSTREAM/tools/android/app/AndroidManifest.xml"
+grep -Fq 'android:icon="@mipmap/ic_launcher"' "$UPSTREAM/tools/android/app/AndroidManifest.xml"
+test -s "$UPSTREAM/tools/android/app/res/mipmap-anydpi-v26/ic_launcher.xml"
 printf 'Brazilian Portuguese Android UI, premium dashboard and support hub validation passed.\\n'
 
 printf '\nSource preparation complete.\n'
