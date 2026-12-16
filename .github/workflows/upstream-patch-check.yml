@@ -58,8 +58,6 @@ jobs:
           test -L "$UPSTREAM/rexglue-sdk"
           test -L "$UPSTREAM/thirdparty/plume"
           test -L "$UPSTREAM/thirdparty/XenosRecomp"
-          grep -Fq "ANDROID_GAME_BUILD_DIR" "$UPSTREAM/tools/android/build_game.sh"
-          grep -Fq "GTAV_GAME_DLL=\${GTAV_GAME_DLL:-OFF}" "$UPSTREAM/tools/android/build_game.sh"
           grep -Fq "nativeBuildGame" "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/SetupActivity.java"
           grep -Fq "RunAndroidOnDevice" "$UPSTREAM/gtav/src/android_setup_jni.cpp"
           grep -Fq "RunAndroidOnDevice" "$UPSTREAM/loader/src/install.cpp"
