@@ -179,7 +179,7 @@ if old_build not in shell:
 shell = shell.replace(old_build, new_build, 1)
 
 start_marker = 'javac --release 17 -nowarn -classpath "$JAR" -d classes'
-end_marker = '\\n"$BT/d8"'
+end_marker = '\n"$BT/d8"'
 javac_start = apk.find(start_marker)
 javac_end = apk.find(end_marker, javac_start)
 if javac_start < 0 or javac_end < 0:
