@@ -51,6 +51,8 @@ apply_patch "$XENOS" "$UPSTREAM/xenosrecomp-gtav.patch"
 printf '\n==> Applying downstream Android/Mali patches\n'
 apply_patch "$UPSTREAM" "$ROOT/patches/0001-android-bc-texture-decode.patch"
 apply_patch "$UPSTREAM" "$ROOT/patches/0002-portable-android-build-environment.patch"
+printf '\n==> make_kit patch context probe\n'
+nl -ba "$UPSTREAM/tools/android/make_kit.sh" | sed -n '30,48p'
 apply_patch "$UPSTREAM" "$ROOT/patches/0003-android-mali-shader-compatibility.patch"
 
 printf '\nSource preparation complete. No native build was started.\n'
