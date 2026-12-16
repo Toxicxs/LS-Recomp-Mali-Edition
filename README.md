@@ -35,3 +35,13 @@ All upstream authors retain credit for their original work. Any incorporated cod
 ## Current status
 
 The Android ARM64 public shell and its native libraries compile successfully in GitHub Actions. Eight host-side BC1-BC5 output vectors against the exact pinned-upstream decoder pass. A diagnostic-only Android ARM64 APK containing those decoder functions has also built and passed APK ABI/package verification. Running the native tests on the Moto G35 and validating Vulkan texture upload, rendering, visual quality, and performance remain outstanding.
+
+## Android build and diagnostics
+
+- The Mali Edition Android setup and support hub are localized for Brazilian Portuguese (pt-BR).
+- The in-app support hub lets users prepare bug reports, suggestions, and optional diagnostic-log shares. Sharing is user-initiated; the app does not automatically upload logs or device data.
+- APK packaging preserves the complete build output in `build-apk.log` and uploads that log even when packaging fails, making the failing compiler or packaging step diagnosable.
+- The clean-room APK packages the Android setup and on-device compiler toolchain. It does not contain a prebuilt GTA V player library or game pack; those are separate, user-supplied/on-device steps.
+- The Mali-G57 compatibility fallback is validated separately. The unsupported Vulkan memexport path remains guarded and must not be treated as implemented until a real dispatch path and device validation exist.
+
+Build validation is staged: source preparation and static checks, native/toolchain compilation, APK packaging and signature/ABI verification, device installation/startup, on-device Game Pack generation, and finally game rendering/performance. Passing an earlier stage does not imply that later stages have passed.
