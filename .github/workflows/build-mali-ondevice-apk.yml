@@ -171,6 +171,15 @@ jobs:
           "$UPSTREAM/tools/android/make_shell.sh" "$RUNNER_TEMP/android-shell"
           test -s "$RUNNER_TEMP/android-shell/GTAV.apk"
 
+      - name: Upload APK packaging log (including failed attempts)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk-packaging-log
+          path: ${{ runner.temp }}/android-shell/build-apk.log
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: Verify APK signature, ARM64 libraries and clean-room contents
         shell: bash
         run: |
