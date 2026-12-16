@@ -140,6 +140,9 @@ PY
 # vertex-memexport draws remain fail-fast until a complete compute fallback exists.
 python3 "$ROOT/scripts/apply-android-mali-runtime-fallbacks.py" "$SDK"
 
+# Localize the Android setup experience and launcher label for Brazilian Portuguese.
+python3 "$ROOT/scripts/apply-android-ptbr-ui.py" "$UPSTREAM"
+
 printf '\nSource preparation complete.\n'
 printf 'Verified source archive SHA-256: %s\n' "$SOURCE_SHA256"
 printf 'Upstream source: %s\n' "$UPSTREAM"

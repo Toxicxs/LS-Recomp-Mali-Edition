@@ -83,20 +83,32 @@ jobs:
             bash "$GITHUB_WORKSPACE/scripts/prepare-android-sources.sh"
           echo "UPSTREAM=$RUNNER_TEMP/native-five-build/gtav-recomp-src/gtav-recomp" >> "$GITHUB_ENV"
 
+      - name: Verify Brazilian Portuguese Android setup interface
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-android-ptbr-ui.py"
+          APP="$RUNNER_TEMP/native-five-build/gtav-recomp-src/gtav-recomp/tools/android/app"
+          grep -Fq "INSTALAR E COMPILAR" "$APP/java/com/gtavrecomp/app/SetupActivity.java"
+          grep -Fq "Disco 1 — Instalação (ISO)" "$APP/java/com/gtavrecomp/app/SetupActivity.java"
+          grep -Fq "Configuração do jogo" "$APP/java/com/gtavrecomp/app/BuildService.java"
+          grep -Fq "GTA V Recomp — Mali Edition" "$APP/AndroidManifest.xml"
+          echo "PASS: setup interface, notifications and launcher label are localized for pt-BR."
+
       - name: Verify Mali-G57 startup fallback and preserve memexport guard
         shell: bash
         run: |
           set -euo pipefail
           SDK="$RUNNER_TEMP/native-five-build/gtav-recomp-src/rexglue-sdk"
-          python3 "$GITHUB_WORKSPACE/scripts/test-android-mali-vulkan-fallback.py" \\
-            "$SDK/src/ui/vulkan/vulkan_device.cpp" \\
-            "$SDK/src/graphics/vulkan/command_processor.cpp" \\
+          python3 "$GITHUB_WORKSPACE/scripts/test-android-mali-vulkan-fallback.py" \
+            "$SDK/src/ui/vulkan/vulkan_device.cpp" \
+            "$SDK/src/graphics/vulkan/command_processor.cpp" \
             "$SDK/src/graphics/vulkan/pipeline_cache.cpp"
-          python3 "$GITHUB_WORKSPACE/scripts/test-android-mali-memexport-gap.py" \\
-            "$SDK/src/graphics/vulkan/command_processor.cpp" \\
-            "$SDK/src/graphics/primitive_processor.cpp" \\
-            "$SDK/src/graphics/pipeline/shader/spirv_translator.cpp" \\
-            "$SDK/include/rex/graphics/pipeline/shader/spirv_translator.h" \\
+          python3 "$GITHUB_WORKSPACE/scripts/test-android-mali-memexport-gap.py" \
+            "$SDK/src/graphics/vulkan/command_processor.cpp" \
+            "$SDK/src/graphics/primitive_processor.cpp" \
+            "$SDK/src/graphics/pipeline/shader/spirv_translator.cpp" \
+            "$SDK/include/rex/graphics/pipeline/shader/spirv_translator.h" \
             "$SDK/src/graphics/vulkan/pipeline_cache.cpp"
 
       - name: Build ReXGlue Android SDK and runtime libraries
