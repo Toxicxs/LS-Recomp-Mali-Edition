@@ -73,8 +73,8 @@ user's phone and in app-private storage.
 ## Status at this revision
 
 - v0.5.0 source bundle/bootstrap: being integrated on this branch.
-- Downstream BC fallback and portable environment patches: rebased for v0.5.0; CI application
-  check still required.
+- Downstream BC fallback, portable environment and Mali shader compatibility patches: rebased
+  for v0.5.0; CI application check still required.
 - Full Android release APK: not yet built from this migrated tree.
 - Mali shader compatibility: open.
 - Missing Vulkan feature fallback: open.
