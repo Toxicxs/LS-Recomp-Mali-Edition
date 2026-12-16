@@ -1,10 +1,10 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-Subject: [PATCH] Android: make v0.5.0 build scripts portable and fail on Java errors
+Subject: [PATCH] Android: make v0.5.0-android build scripts portable
 
-Replace the maintainer-local ~/android-tools/env.sh dependency in the Android
-build scripts with a repository-local helper using explicit SDK/NDK variables.
-Keep the NDK r29 default, make the debug keystore configurable, and ensure
-javac failures stop APK packaging instead of being swallowed.
+Replace the maintainer-local ~/android-tools/env.sh dependency with a
+repository-local helper using explicit SDK/NDK variables. Keep the NDK r29
+default, make the debug keystore configurable, and ensure javac failures stop
+APK packaging instead of being swallowed.
 
 ---
 diff --git a/tools/android/env.sh b/tools/android/env.sh
@@ -20,66 +20,89 @@ new file mode 100644
 +: "${ANDROID_NDK_HOME:=$ANDROID_HOME/ndk/29.0.14206865}"
 +export ANDROID_HOME ANDROID_SDK_ROOT ANDROID_NDK_HOME
 +if [[ ! -d "$ANDROID_NDK_HOME" ]]; then
-+  printf 'Android NDK not found: %s\n' "$ANDROID_NDK_HOME" >&2
++  printf 'Android NDK not found: %s\\n' "$ANDROID_NDK_HOME" >&2
 +  return 1
 +fi
 +
 diff --git a/tools/android/build_sdk.sh b/tools/android/build_sdk.sh
 --- a/tools/android/build_sdk.sh
 +++ b/tools/android/build_sdk.sh
-@@ -5,1 +5,1 @@
+@@ -4,3 +4,3 @@
+ set -e
 -source ~/android-tools/env.sh
 +source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/env.sh"
+ ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 diff --git a/tools/android/build_game.sh b/tools/android/build_game.sh
 --- a/tools/android/build_game.sh
 +++ b/tools/android/build_game.sh
-@@ -5,1 +5,1 @@
+@@ -4,3 +4,3 @@
+ set -e
 -source ~/android-tools/env.sh
 +source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/env.sh"
+ ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 diff --git a/tools/android/build_apk.sh b/tools/android/build_apk.sh
 --- a/tools/android/build_apk.sh
 +++ b/tools/android/build_apk.sh
-@@ -11,2 +11,2 @@
+@@ -11,3 +11,3 @@
 -set -e
 -source ~/android-tools/env.sh
 +set -euo pipefail
 +source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/env.sh"
-@@ -21,1 +21,1 @@
+ ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+@@ -20,3 +20,3 @@
+ NDK_LIBCXX=$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so
 -KEY=$HOME/android-tools/debug.keystore
 +KEY=${ANDROID_DEBUG_KEYSTORE:-$HOME/.android/debug.keystore}
-@@ -27,2 +27,2 @@
+ 
+@@ -25,4 +25,4 @@
+ rm -rf classes stage && mkdir -p classes stage/lib/arm64-v8a
+ 
 -javac --release 17 -nowarn -classpath "$JAR" -d classes \
 -  $(find "$SDL_JAVA" "$APP/java" -name '*.java') 2>&1 | grep -v "^Note:" || true
 +javac --release 17 -nowarn -classpath "$JAR" -d classes \
 +  $(find "$SDL_JAVA" "$APP/java" -name '*.java') 2>&1 | sed '/^Note:/d'
-@@ -73,2 +73,3 @@
+ "$BT/d8" --release --min-api 30 --lib "$JAR" --output stage $(find classes -name '*.class')
+@@ -72,3 +72,4 @@
+ 
  "$BT/zipalign" -f -P 16 4 unaligned.apk aligned.apk
 +mkdir -p "$(dirname "$KEY")"
  if [ ! -f "$KEY" ]; then
-@@ -82,1 +83,1 @@
+@@ -80,4 +81,4 @@
+ rm -f unaligned.apk aligned.apk base.apk
+ ls -la $NAME.apk
 -if [ "$1" = install ]; then
 +if [ "${1:-}" = install ]; then
+   adb install -r $NAME.apk
+ fi
 diff --git a/tools/android/build_llvm.sh b/tools/android/build_llvm.sh
 --- a/tools/android/build_llvm.sh
 +++ b/tools/android/build_llvm.sh
-@@ -10,1 +10,1 @@
+@@ -9,3 +9,3 @@
+ set -e
 -source ~/android-tools/env.sh
 +source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/env.sh"
+ ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 diff --git a/tools/android/build_dxc.sh b/tools/android/build_dxc.sh
 --- a/tools/android/build_dxc.sh
 +++ b/tools/android/build_dxc.sh
-@@ -10,1 +10,1 @@
+@@ -9,3 +9,3 @@
+ set -e
 -source ~/android-tools/env.sh
 +source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/env.sh"
+ ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 diff --git a/tools/android/build_xr.sh b/tools/android/build_xr.sh
 --- a/tools/android/build_xr.sh
 +++ b/tools/android/build_xr.sh
-@@ -8,1 +8,1 @@
+@@ -7,3 +7,3 @@
+ set -e
 -source ~/android-tools/env.sh
 +source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/env.sh"
+ ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 diff --git a/tools/android/make_shell.sh b/tools/android/make_shell.sh
 --- a/tools/android/make_shell.sh
 +++ b/tools/android/make_shell.sh
-@@ -17,1 +17,1 @@
+@@ -16,3 +16,3 @@
+ DLL=$R/build/android-dll
 -source ~/android-tools/env.sh
 +source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/env.sh"
+ NM=$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm
