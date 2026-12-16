@@ -21,7 +21,7 @@ diff --git a/gtav/src/native/textures.cpp b/gtav/src/native/textures.cpp
  #else
  constexpr bool DecodeBC() { return false; }
  #endif
-@@ -425,2 +427,5 @@ static void PackOpaqueTo565(DecodedTexture* t) {
+@@ -425,2 +425,5 @@ static void PackOpaqueTo565(DecodedTexture* t) {
  static void PackOpaqueTo565(DecodedTexture* t) {
 +#if defined(__ANDROID__)
 +  return;
