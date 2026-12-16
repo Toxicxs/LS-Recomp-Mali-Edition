@@ -178,18 +178,13 @@ if old_build not in shell:
     raise SystemExit("make_shell.sh: expected silent APK build invocation was not found")
 shell = shell.replace(old_build, new_build, 1)
 
-old_javac = '''javac --release 17 -nowarn -classpath "$JAR" -d classes \\
-  $(find "$SDL_JAVA" "$APP/java" -name '*.java') 2>&1 | grep -v "^Note:" || true'''
-new_javac = '''mapfile -d '' JAVA_SOURCES < <(find "$SDL_JAVA" "$APP/java" -name '*.java' -print0)
-if [ "${#JAVA_SOURCES[@]}" -eq 0 ]; then
-  echo "ERROR: no Android Java sources were found." >&2
-  exit 1
-fi
-echo "==> Compiling ${#JAVA_SOURCES[@]} Android Java source files"
-javac --release 17 -nowarn -Xdiags:verbose -classpath "$JAR" -d classes "${JAVA_SOURCES[@]}"'''
-if old_javac not in apk:
-    raise SystemExit("build_apk.sh: expected javac pipeline was not found")
-apk = apk.replace(old_javac, new_javac, 1)
+start_marker = 'javac --release 17 -nowarn -classpath "$JAR" -d classes'
+end_marker = '\\n"$BT/d8"'
+javac_start = apk.find(start_marker)
+javac_end = apk.find(end_marker, javac_start)
+if javac_start < 0 or javac_end < 0:
+    raise SystemExit("build_apk.sh: expected javac-to-d8 section was not found")
+apk = apk[:javac_start] + new_javac + apk[javac_end:]
 
 shell_path.write_text(shell, encoding="utf-8")
 apk_path.write_text(apk, encoding="utf-8")
