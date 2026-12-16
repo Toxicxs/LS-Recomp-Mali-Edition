@@ -23,30 +23,30 @@ def replace_once(path: Path, old: str, new: str, label: str) -> None:
 
 replace_once(
     device,
-    ```REXCVAR_DEFINE_BOOL(vulkan_require_vertex_pipeline_stores_and_atomics, true, "UI/Vulkan",
+    """REXCVAR_DEFINE_BOOL(vulkan_require_vertex_pipeline_stores_and_atomics, true, "UI/Vulkan",
                     "Deprecated and ignored for parity; vertexPipelineStoresAndAtomics is always "
                     "required for Vulkan GPU emulation")
-    .lifecycle(rex::cvar::Lifecycle::kInitOnly);```,
-    ```// Android can initialize without this feature, but guest vertex-shader memory exports
+    .lifecycle(rex::cvar::Lifecycle::kInitOnly);""",
+    """// Android can initialize without this feature, but guest vertex-shader memory exports
 // remain unsupported; individual draws that require them will still fail.
 REXCVAR_DEFINE_BOOL(vulkan_require_vertex_pipeline_stores_and_atomics, !REX_PLATFORM_ANDROID,
                     "UI/Vulkan",
                     "Refuse devices without vertexPipelineStoresAndAtomics (guest vertex memory "
                     "exports in GPU emulation)")
-    .lifecycle(rex::cvar::Lifecycle::kInitOnly);```,
+    .lifecycle(rex::cvar::Lifecycle::kInitOnly);""",
     "Android defaults to not requiring vertexPipelineStoresAndAtomics",
 )
 
 replace_once(
     device,
-    ```    if (!supported_features.vertexPipelineStoresAndAtomics) {
+    """    if (!supported_features.vertexPipelineStoresAndAtomics) {
       REXLOG_WARN(
           "Vulkan device '{}' doesn't support vertexPipelineStoresAndAtomics, which "
           "is required for Vulkan GPU emulation parity",
           properties.deviceName);
       return nullptr;
-    }```,
-    ```    if (!supported_features.vertexPipelineStoresAndAtomics) {
+    }""",
+    """    if (!supported_features.vertexPipelineStoresAndAtomics) {
       if (REXCVAR_GET(vulkan_require_vertex_pipeline_stores_and_atomics)) {
         REXLOG_WARN(
             "Vulkan device '{}' doesn't support vertexPipelineStoresAndAtomics, which "
@@ -58,19 +58,19 @@ replace_once(
           "Vulkan device '{}' doesn't support vertexPipelineStoresAndAtomics: guest vertex "
           "shader memory exports will not be emulated",
           properties.deviceName);
-    }```,
+    }""",
     "device selection preserves the real unsupported feature bit",
 )
 
 replace_once(
     processor,
-    ```  if (!device_properties.vertexPipelineStoresAndAtomics) {
+    """  if (!device_properties.vertexPipelineStoresAndAtomics) {
     REXGPU_ERROR(
         "Vulkan vertexPipelineStoresAndAtomics is required for GPU emulation and "
         "D3D12 parity, but unsupported by the selected device");
     return false;
-  }```,
-    ```  if (!device_properties.vertexPipelineStoresAndAtomics) {
+  }""",
+    """  if (!device_properties.vertexPipelineStoresAndAtomics) {
     if (REXCVAR_GET(vulkan_require_vertex_pipeline_stores_and_atomics)) {
       REXGPU_ERROR(
           "Vulkan vertexPipelineStoresAndAtomics is required for GPU emulation and "
@@ -80,7 +80,7 @@ replace_once(
     REXGPU_WARN(
         "Vulkan vertexPipelineStoresAndAtomics unsupported: guest vertex shader memory "
         "exports are not emulated");
-  }```,
+  }""",
     "command processor can initialize with an explicit warning; guest memexport draws remain unsupported",
 )
 
