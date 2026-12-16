@@ -15,6 +15,8 @@ on:
     paths:
       - "scripts/prepare-android-sources.sh"
       - "scripts/apply-android-ptbr-ui.py"
+      - "scripts/test-android-vulkan-settings.py"
+      - "scripts/apply-android-vulkan-settings.py"
       - "scripts/test-android-ptbr-ui.py"
       - ".github/workflows/android-source-bootstrap.yml"
       - "patches/**"
