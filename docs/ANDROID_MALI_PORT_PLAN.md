@@ -91,7 +91,11 @@ Future workflows should use independent jobs or scripts for dependency setup, ho
 - [ ] Validate the decoder through the Android texture upload/render path and inspect output on the Mali-G57.
 - [x] Establish a clean Android ARM64 public-shell build baseline (not a full game build).
 - [x] Inspect target-device Vulkan capabilities (see [MALI_G57_DEVICE_REPORT.md](MALI_G57_DEVICE_REPORT.md)).
-- [ ] Implement and test any additional Mali-specific adaptations based on device evidence.
+- [x] Add a narrow ReXGlue v0.10.0 Android startup fallback for missing `vertexPipelineStoresAndAtomics`; it preserves the actual unsupported feature bit.
+- [x] Audit the vertex memory-export limitation: compute-shader translation scaffolding exists, but the pinned primitive scheduler does not select it and the Vulkan command processor does not dispatch it. Keep the per-draw failure guard until a complete compute/raster fallback is implemented and tested.
+- [x] Verify the existing `shaderClipDistance` / `shaderCullDistance` fallback and add regression guards; the phone's `shaderCullDistance` value is still unknown.
+- [x] Reconcile Stage 17/18 Plume transfer failures with the later Stage 22 report: the tested pitch/offset/mip-chain and decoded-BC paths pass with 0 mismatches.
+- [ ] Validate native compressed BC Plume formats, GTA V texture-cache integration, and actual game rendering on the Mali-G57.
 - [ ] Produce and validate a permitted APK artifact.
 
 The ARM64 diagnostic APK build proves compilation and packaging only. The host-side vector test passed; the native ARM64 test still needs to be run on the phone. Neither result proves end-to-end texture upload, shader behavior, or GPU performance.

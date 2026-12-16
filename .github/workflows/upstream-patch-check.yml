@@ -10,6 +10,9 @@ on:
       - "scripts/test-xenos-tiled-addresses.py"
       - "scripts/test-xenos-mip-endian-swizzle.py"
       - "scripts/test-plume-vulkan-texture-upload.py"
+      - "scripts/apply-android-mali-runtime-fallbacks.py"
+      - "scripts/test-android-mali-vulkan-fallback.py"
+      - "scripts/test-android-mali-memexport-gap.py"
       - "docs/ANDROID_DEPENDENCY_PINS.md"
       - ".github/workflows/upstream-patch-check.yml"
   pull_request:
@@ -21,6 +24,9 @@ on:
       - "scripts/test-xenos-tiled-addresses.py"
       - "scripts/test-xenos-mip-endian-swizzle.py"
       - "scripts/test-plume-vulkan-texture-upload.py"
+      - "scripts/apply-android-mali-runtime-fallbacks.py"
+      - "scripts/test-android-mali-vulkan-fallback.py"
+      - "scripts/test-android-mali-memexport-gap.py"
       - "docs/ANDROID_DEPENDENCY_PINS.md"
       - ".github/workflows/upstream-patch-check.yml"
   workflow_dispatch:
@@ -50,6 +56,18 @@ jobs:
           git clone --filter=blob:none https://github.com/rexglue/rexglue-sdk.git "$RUNNER_TEMP/rexglue-sdk"
           git -C "$RUNNER_TEMP/rexglue-sdk" checkout --detach f5337cdc947ff6d4c4196737e2c807a48f2a1fc2
           git -C "$RUNNER_TEMP/rexglue-sdk" apply --check "$RUNNER_TEMP/gtav-recomp/rexglue-sdk-gtav-linux.patch"
+          git -C "$RUNNER_TEMP/rexglue-sdk" apply "$RUNNER_TEMP/gtav-recomp/rexglue-sdk-gtav-linux.patch"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-android-mali-runtime-fallbacks.py" "$RUNNER_TEMP/rexglue-sdk"
+          python3 "$GITHUB_WORKSPACE/scripts/test-android-mali-vulkan-fallback.py" \
+            "$RUNNER_TEMP/rexglue-sdk/src/ui/vulkan/vulkan_device.cpp" \
+            "$RUNNER_TEMP/rexglue-sdk/src/graphics/vulkan/command_processor.cpp" \
+            "$RUNNER_TEMP/rexglue-sdk/src/graphics/vulkan/pipeline_cache.cpp"
+          python3 "$GITHUB_WORKSPACE/scripts/test-android-mali-memexport-gap.py" \
+            "$RUNNER_TEMP/rexglue-sdk/src/graphics/vulkan/command_processor.cpp" \
+            "$RUNNER_TEMP/rexglue-sdk/src/graphics/primitive_processor.cpp" \
+            "$RUNNER_TEMP/rexglue-sdk/src/graphics/pipeline/shader/spirv_translator.cpp" \
+            "$RUNNER_TEMP/rexglue-sdk/include/rex/graphics/pipeline/shader/spirv_translator.h" \
+            "$RUNNER_TEMP/rexglue-sdk/src/graphics/vulkan/pipeline_cache.cpp"
           git clone --filter=blob:none https://github.com/renderbag/plume.git "$RUNNER_TEMP/plume"
           git -C "$RUNNER_TEMP/plume" checkout --detach 0ce184b19270e49236afbb74052a6b267494b86b
           git -C "$RUNNER_TEMP/plume" apply --check "$RUNNER_TEMP/gtav-recomp/plume-gtav.patch"
