@@ -13,8 +13,7 @@ the target device. BC4 and BC5 continue to use R8 and R8G8.
 diff --git a/gtav/src/native/textures.cpp b/gtav/src/native/textures.cpp
 --- a/gtav/src/native/textures.cpp
 +++ b/gtav/src/native/textures.cpp
-@@ -49,7 +49,9 @@ bool DecodeBC() {
-   }();
+@@ -64,5 +64,7 @@ bool DecodeBC() {
    return decode;
  }
 +#elif defined(__ANDROID__)
@@ -22,8 +21,9 @@ diff --git a/gtav/src/native/textures.cpp b/gtav/src/native/textures.cpp
  #else
  constexpr bool DecodeBC() { return false; }
  #endif
-@@ -453,6 +455,9 @@ static void PackOpaqueTo565(DecodedTexture* t) {
-+ #if defined(__ANDROID__)
+@@ -425,2 +427,5 @@ static void PackOpaqueTo565(DecodedTexture* t) {
+ static void PackOpaqueTo565(DecodedTexture* t) {
++#if defined(__ANDROID__)
 +  return;
-+ #endif
++#endif
    if (!DecodeBC() || t->format != RenderFormat::R8G8B8A8_UNORM) return;
