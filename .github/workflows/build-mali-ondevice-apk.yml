@@ -239,3 +239,5 @@ jobs:
           path: ${{ runner.temp }}/android-shell/GTAV.apk
           if-no-files-found: error
           retention-days: 7
+
+# Rebuild after validating Android launcher resource compilation and overlay packaging.
