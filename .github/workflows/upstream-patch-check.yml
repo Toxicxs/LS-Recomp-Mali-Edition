@@ -5,6 +5,9 @@ on:
     paths:
       - "patches/**"
       - "scripts/prepare-android-sources.sh"
+      - "scripts/apply-android-mali-runtime-fallbacks.py"
+      - "scripts/test-android-mali-vulkan-fallback.py"
+      - "scripts/test-android-mali-memexport-gap.py"
       - "scripts/test-bc-decoder.py"
       - "scripts/test-android-texture-policy.py"
       - "scripts/test-android-texture-layout.py"
@@ -19,6 +22,9 @@ on:
     paths:
       - "patches/**"
       - "scripts/prepare-android-sources.sh"
+      - "scripts/apply-android-mali-runtime-fallbacks.py"
+      - "scripts/test-android-mali-vulkan-fallback.py"
+      - "scripts/test-android-mali-memexport-gap.py"
       - "scripts/test-bc-decoder.py"
       - "scripts/test-android-texture-policy.py"
       - "scripts/test-android-texture-layout.py"
@@ -50,6 +56,22 @@ jobs:
             bash "$GITHUB_WORKSPACE/scripts/prepare-android-sources.sh"
           echo "SOURCE_ROOT=$RUNNER_TEMP/native-five-build/gtav-recomp-src" >> "$GITHUB_ENV"
           echo "UPSTREAM=$RUNNER_TEMP/native-five-build/gtav-recomp-src/gtav-recomp" >> "$GITHUB_ENV"
+
+      - name: Verify Mali-G57 Vulkan startup fallback and preserve memexport guard
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK="$SOURCE_ROOT/rexglue-sdk"
+          python3 "$GITHUB_WORKSPACE/scripts/test-android-mali-vulkan-fallback.py" \
+            "$SDK/src/ui/vulkan/vulkan_device.cpp" \
+            "$SDK/src/graphics/vulkan/command_processor.cpp" \
+            "$SDK/src/graphics/vulkan/pipeline_cache.cpp"
+          python3 "$GITHUB_WORKSPACE/scripts/test-android-mali-memexport-gap.py" \
+            "$SDK/src/graphics/vulkan/command_processor.cpp" \
+            "$SDK/src/graphics/primitive_processor.cpp" \
+            "$SDK/src/graphics/pipeline/shader/spirv_translator.cpp" \
+            "$SDK/include/rex/graphics/pipeline/shader/spirv_translator.h" \
+            "$SDK/src/graphics/vulkan/pipeline_cache.cpp"
 
       - name: Verify on-device game-pack generation flow exists
         shell: bash
