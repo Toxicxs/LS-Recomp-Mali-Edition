@@ -104,7 +104,11 @@ s = s.replace(
                 new android.content.pm.ShortcutInfo.Builder(this, "support")
                     .setShortLabel("Suporte").setLongLabel("Suporte e comunidade")
                     .setIntent(supportIntent).build();
-            sm.setDynamicShortcuts(java.util.Arrays.asList(info, supportInfo));"""
+            android.content.pm.ShortcutInfo settingsInfo =
+                new android.content.pm.ShortcutInfo.Builder(this, "settings")
+                    .setShortLabel("Configurações").setLongLabel("Configurações do aplicativo")
+                    .setIntent(new Intent(this, SettingsActivity.class)).build();
+            sm.setDynamicShortcuts(java.util.Arrays.asList(info, supportInfo, settingsInfo));"""
 )
 setup.write_text(s, encoding="utf-8")
 
