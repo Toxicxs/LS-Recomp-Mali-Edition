@@ -19,6 +19,7 @@ Report collected from the user's Moto G35 5G using the repository's standalone d
 | bufferDeviceAddress | Yes |
 | descriptorIndexing | Yes |
 | shaderInt64 | Yes |
+| vertexPipelineStoresAndAtomics | No |
 | textureCompressionBC | No |
 | textureCompressionASTC_LDR | Yes |
 | textureCompressionETC2 | Yes |
