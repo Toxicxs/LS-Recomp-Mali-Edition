@@ -33,9 +33,9 @@ diff --git a/gtav/src/native/textures.cpp b/gtav/src/native/textures.cpp
 diff --git a/loader/src/install.cpp b/loader/src/install.cpp
 --- a/loader/src/install.cpp
 +++ b/loader/src/install.cpp
-@@ -1571,7 +1571,8 @@
+@@ -1571,8 +1571,10 @@
 -    if (android) {
-+ #if !defined(GTAV_ANDROID_MALI)
++#if !defined(GTAV_ANDROID_MALI)
 +    if (android) {
        // The Adreno compiler asserts on 64-bit shifts (tfetchTexcoord).
        const std::string from = "(1ull << semanticIndex)";
@@ -46,7 +46,7 @@ diff --git a/loader/src/install.cpp b/loader/src/install.cpp
 -    std::ofstream(work / L"shader_common.h", std::ios::binary) << common;
 +#endif
 +    std::ofstream(work / L"shader_common.h", std::ios::binary) << common;
-@@ -1617,13 +1618,14 @@
+@@ -1617,14 +1617,16 @@
 -      if (android) {
 + #if !defined(GTAV_ANDROID_MALI)
 +      if (android) {
