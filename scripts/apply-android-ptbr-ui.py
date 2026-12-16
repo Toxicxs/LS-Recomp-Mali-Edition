@@ -151,7 +151,7 @@ import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 
-/** Persisted app settings; renderer controls are omitted until connected to Vulkan. */
+/** Persisted app settings, including controls forwarded to the native Vulkan renderer. */
 public class SettingsActivity extends Activity {
     private android.content.SharedPreferences prefs;
     @Override protected void onCreate(Bundle state) {
