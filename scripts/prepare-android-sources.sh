@@ -4,6 +4,7 @@
 # This downloads source only; it never accesses, extracts, or packages game files.
 set -euo pipefail
 command -v spirv-dis >/dev/null || { echo 'Missing host dependency: spirv-dis (install spirv-tools)' >&2; exit 1; }
+spirv-dis --version
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 WORKSPACE=${NATIVE_FIVE_WORKSPACE:-"$ROOT/../native-five-build"}
