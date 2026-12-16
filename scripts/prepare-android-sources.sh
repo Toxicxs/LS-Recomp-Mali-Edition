@@ -17,7 +17,7 @@ if [[ -e "$WORKSPACE" ]]; then
 fi
 
 mkdir -p "$WORKSPACE"
-printf '\n==> Downloading upstream v0.5.0 complete Android source bundle\n'
+printf '\n==> Downloading upstream v0.5.0-android complete Android source bundle\n'
 curl --fail --location --retry 3 --output "$ARCHIVE" "$SOURCE_URL"
 printf '%s  %s\n' "$SOURCE_SHA256" "$ARCHIVE" | sha256sum --check
 
