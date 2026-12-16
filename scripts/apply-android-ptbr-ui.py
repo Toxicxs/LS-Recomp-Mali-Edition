@@ -70,5 +70,123 @@ service.write_text(b, encoding="utf-8")
 
 m = manifest.read_text(encoding="utf-8")
 m = m.replace('android:label="GTA V Recomp"', 'android:label="GTA V Recomp — Mali Edition"')
+activity = """        <activity android:name="com.gtavrecomp.app.SupportActivity" android:exported="false" />
+"""
+if "com.gtavrecomp.app.SupportActivity" not in m:
+    m = m.replace("        <service", activity + "        <service", 1)
 manifest.write_text(m, encoding="utf-8")
-print("Brazilian Portuguese UI localization applied.")
+
+support = app / "java/com/gtavrecomp/app/SupportActivity.java"
+support.write_text(package com.gtavrecomp.app;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.ActivityManager;
+import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.graphics.Color;
+import android.os.Build;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+
+/** Offline-first support hub: no data is uploaded without an explicit user share action. */
+public class SupportActivity extends Activity {
+    private static final int GREEN = Color.rgb(105, 255, 80);
+    private File home() { return getExternalFilesDir(null); }
+
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state);
+        getWindow().setStatusBarColor(Color.BLACK);
+        getWindow().setNavigationBarColor(Color.BLACK);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(24, 24, 24, 24);
+        root.setBackgroundColor(Color.rgb(8, 12, 22));
+        TextView title = new TextView(this);
+        title.setText("SUPORTE E COMUNIDADE"); title.setTextColor(GREEN); title.setTextSize(22);
+        root.addView(title);
+        TextView intro = new TextView(this);
+        intro.setText("Ajude a melhorar o GTA V Recomp — Mali Edition.");
+        intro.setTextColor(Color.WHITE); intro.setTextSize(15); intro.setPadding(0, 12, 0, 18);
+        root.addView(intro);
+        add(root, "Guia rápido", () -> info("Guia rápido", "Mantenha espaço livre e o aparelho carregando durante a compilação. Use seus próprios arquivos do jogo."));
+        add(root, "Tutoriais", () -> info("Tutoriais", "Os tutoriais serão publicados conforme os procedimentos forem validados."));
+        add(root, "Enviar relatório de erro", () -> compose("Relatório de erro", "Descreva o erro, a etapa e o que você estava fazendo."));
+        add(root, "Enviar dica ou sugestão", () -> compose("Dica ou sugestão", "Conte sua ideia para melhorar o aplicativo."));
+        add(root, "Avaliar o projeto", () -> compose("Avaliação", "Dê uma nota de 1 a 5 e conte sua experiência."));
+        add(root, "Compartilhar diagnóstico e logs", this::shareDiagnostics);
+        TextView privacy = new TextView(this);
+        privacy.setText("Privacidade: nada é enviado automaticamente. Você revisa o conteúdo antes de compartilhar. Remova informações pessoais, se houver.");
+        privacy.setTextColor(Color.LTGRAY); privacy.setTextSize(12); privacy.setPadding(0, 20, 0, 0);
+        root.addView(privacy);
+        ScrollView scroll = new ScrollView(this); scroll.addView(root); setContentView(scroll);
+    }
+    private void add(LinearLayout root, String label, Runnable action) {
+        Button b = new Button(this); b.setText(label); b.setOnClickListener(v -> action.run()); root.addView(b);
+    }
+    private void info(String title, String message) {
+        new AlertDialog.Builder(this).setTitle(title).setMessage(message).setPositiveButton("Entendi", null).show();
+    }
+    private void compose(String title, String hint) {
+        EditText input = new EditText(this); input.setHint(hint); input.setTextColor(Color.WHITE);
+        input.setHintTextColor(Color.LTGRAY); input.setMinLines(4); input.setGravity(48);
+        new AlertDialog.Builder(this).setTitle(title).setView(input).setNegativeButton("Cancelar", null)
+            .setPositiveButton("Revisar e compartilhar", (d, w) -> previewAndShare(title, input.getText().toString(), false)).show();
+    }
+    private String deviceInfo() {
+        String version = "desconhecida";
+        try { PackageInfo p = getPackageManager().getPackageInfo(getPackageName(), 0); version = p.versionName; } catch (Exception ignored) { }
+        ActivityManager.MemoryInfo mem = new ActivityManager.MemoryInfo();
+        ((ActivityManager)getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(mem);
+        boolean vk = getPackageManager().hasSystemFeature("android.hardware.vulkan.version");
+        return "=== DIAGNÓSTICO ===\nFabricante/modelo: " + Build.MANUFACTURER + " / " + Build.MODEL +
+            "\nAndroid: " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")" +
+            "\nABIs: " + java.util.Arrays.toString(Build.SUPPORTED_ABIS) +
+            "\nMemória disponível: " + (mem.availMem / (1024 * 1024)) + " MB" +
+            "\nMemória baixa: " + mem.lowMemory + "\nRecurso Vulkan declarado: " + vk +
+            "\nVersão do app: " + version + "\n";
+    }
+    private String readTail(File file, int maxChars) {
+        if (file == null || !file.isFile()) return "\n[Log não encontrado]\n";
+        StringBuilder out = new StringBuilder();
+        try (BufferedReader r = new BufferedReader(new FileReader(file))) {
+            String line; while ((line = r.readLine()) != null) {
+                out.append(line).append('\n');
+                if (out.length() > maxChars) out.delete(0, out.length() - maxChars);
+            }
+        } catch (Exception e) { return "\n[Não foi possível ler " + file.getName() + "]\n"; }
+        return "\n=== " + file.getName() + " (trecho final) ===\n" + out;
+    }
+    private void shareDiagnostics() {
+        String report = deviceInfo() +
+            readTail(new File(home(), "logs/gtav.log"), 40000) +
+            readTail(new File(home(), "data/logs/install.log"), 16000) +
+            readTail(new File(home(), "logs/install.log"), 16000);
+        previewAndShare("Diagnóstico e logs", report, true);
+    }
+    private void previewAndShare(String title, String body, boolean diagnostics) {
+        String content = "GTA V Recomp — Mali Edition\n" + title + "\n\n" + body;
+        if (diagnostics) content += "\nAviso: os logs podem conter caminhos locais. Revise antes de compartilhar.";
+        new AlertDialog.Builder(this).setTitle("Revisar antes de enviar").setMessage(content)
+            .setNegativeButton("Voltar", null)
+            .setNeutralButton("Copiar", (d, w) -> {
+                android.content.ClipboardManager cb = (android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+                cb.setPrimaryClip(android.content.ClipData.newPlainText(title, content));
+                info("Copiado", "O conteúdo foi copiado.");
+            })
+            .setPositiveButton("Compartilhar", (d, w) -> {
+                Intent send = new Intent(Intent.ACTION_SEND); send.setType("text/plain");
+                send.putExtra(Intent.EXTRA_SUBJECT, "[GTA V Recomp Mali] " + title);
+                send.putExtra(Intent.EXTRA_TEXT, content);
+                startActivity(Intent.createChooser(send, "Compartilhar relatório"));
+            }).show();
+    }
+}, encoding="utf-8")
+print("Brazilian Portuguese UI and offline support hub applied.")
