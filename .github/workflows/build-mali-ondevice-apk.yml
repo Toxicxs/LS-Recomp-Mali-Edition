@@ -95,6 +95,20 @@ jobs:
           grep -Fq "GTA V Recomp — Mali Edition" "$APP/AndroidManifest.xml"
           echo "PASS: setup interface, notifications and launcher label are localized for pt-BR."
 
+      - name: Validate patched Android APK packaging scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash -n "$UPSTREAM/tools/android/make_shell.sh"
+          bash -n "$UPSTREAM/tools/android/build_apk.sh"
+          grep -Fq 'tee "$OUT/build-apk.log"' "$UPSTREAM/tools/android/make_shell.sh"
+          grep -Fq 'mapfile -d' "$UPSTREAM/tools/android/build_apk.sh"
+          if grep -Fq 'build_apk.sh" >/dev/null' "$UPSTREAM/tools/android/make_shell.sh"; then
+            echo "ERROR: silent APK build redirection is still present." >&2
+            exit 1
+          fi
+          echo "PASS: patched packaging scripts parse and retain diagnostics."
+
       - name: Verify Mali-G57 startup fallback and preserve memexport guard
         shell: bash
         run: |
