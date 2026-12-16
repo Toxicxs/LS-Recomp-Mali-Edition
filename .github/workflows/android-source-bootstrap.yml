@@ -53,6 +53,8 @@ jobs:
           grep -Fq "GTAV_ANDROID_MALI=1" "$ROOT/gtav/CMakeLists.txt"
           grep -Fq "constexpr bool kDecodeBC = true;" "$ROOT/gtav/src/native/textures.cpp"
           grep -Fq "ANDROID_NDK_HOME" "$ROOT/tools/android/env.sh"
+          grep -Fq "ANDROID_GAME_BUILD_DIR" "$ROOT/tools/android/build_game.sh"
+          grep -Fq "GTAV_GAME_DLL=\${GTAV_GAME_DLL:-OFF}" "$ROOT/tools/android/build_game.sh"
           grep -Fq "libclang_exe.so" "$ROOT/tools/android/build_apk.sh"
           grep -Fq "libxenosrecomp_exe.so" "$ROOT/tools/android/build_apk.sh"
           echo "PASS: exact public source, Mali patches and on-device game build inputs verified."
