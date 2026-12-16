@@ -143,6 +143,13 @@ python3 "$ROOT/scripts/apply-android-mali-runtime-fallbacks.py" "$SDK"
 # Localize the Android setup experience and launcher label for Brazilian Portuguese.
 python3 "$ROOT/scripts/apply-android-ptbr-ui.py" "$UPSTREAM"
 
+# Fail source preparation if any core Portuguese UI element was not applied.
+grep -Fq "INSTALAR E COMPILAR" "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/SetupActivity.java"
+grep -Fq "Disco 1 — Instalação (ISO)" "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/SetupActivity.java"
+grep -Fq "Configuração do jogo" "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/BuildService.java"
+grep -Fq 'GTA V Recomp — Mali Edition' "$UPSTREAM/tools/android/app/AndroidManifest.xml"
+printf 'Brazilian Portuguese Android UI validation passed.\\n'
+
 printf '\nSource preparation complete.\n'
 printf 'Verified source archive SHA-256: %s\n' "$SOURCE_SHA256"
 printf 'Upstream source: %s\n' "$UPSTREAM"
