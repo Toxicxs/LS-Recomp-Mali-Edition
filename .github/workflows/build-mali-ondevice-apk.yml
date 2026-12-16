@@ -83,6 +83,22 @@ jobs:
             bash "$GITHUB_WORKSPACE/scripts/prepare-android-sources.sh"
           echo "UPSTREAM=$RUNNER_TEMP/native-five-build/gtav-recomp-src/gtav-recomp" >> "$GITHUB_ENV"
 
+      - name: Verify Mali-G57 startup fallback and preserve memexport guard
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK="$RUNNER_TEMP/native-five-build/gtav-recomp-src/rexglue-sdk"
+          python3 "$GITHUB_WORKSPACE/scripts/test-android-mali-vulkan-fallback.py" \\
+            "$SDK/src/ui/vulkan/vulkan_device.cpp" \\
+            "$SDK/src/graphics/vulkan/command_processor.cpp" \\
+            "$SDK/src/graphics/vulkan/pipeline_cache.cpp"
+          python3 "$GITHUB_WORKSPACE/scripts/test-android-mali-memexport-gap.py" \\
+            "$SDK/src/graphics/vulkan/command_processor.cpp" \\
+            "$SDK/src/graphics/primitive_processor.cpp" \\
+            "$SDK/src/graphics/pipeline/shader/spirv_translator.cpp" \\
+            "$SDK/include/rex/graphics/pipeline/shader/spirv_translator.h" \\
+            "$SDK/src/graphics/vulkan/pipeline_cache.cpp"
+
       - name: Build ReXGlue Android SDK and runtime libraries
         shell: bash
         run: |
