@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
-# Prepare pinned public source trees for a local Android build.
-# This downloads source only; it does not access or package game files.
+# Prepare the exact, complete public source bundle used for upstream Android v0.5.0-android.
+# The archive includes the matching ReXGlue, Plume, XenosRecomp and recursive submodule sources.
+# This downloads source only; it never accesses, extracts, or packages game files.
 set -euo pipefail
+command -v spirv-dis >/dev/null || { echo 'Missing host dependency: spirv-dis (install spirv-tools)' >&2; exit 1; }
+spirv-dis --version
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 WORKSPACE=${NATIVE_FIVE_WORKSPACE:-"$ROOT/../native-five-build"}
-UPSTREAM_SHA=2a76184f563e4b604a88bea8eeed1334e77f3220
-SDK_SHA=f5337cdc947ff6d4c4196737e2c807a48f2a1fc2
-PLUME_SHA=0ce184b19270e49236afbb74052a6b267494b86b
-XENOS_SHA=990d03b28a27b50277ee5d8d942e1c5f873869d1
+SOURCE_URL=https://github.com/andrewnakas/gtav-recomp/releases/download/v0.5.0/gtav-recomp-src-v0.5.0-android.tar.xz
+SOURCE_SHA256=f0b17693a2d4e19db1f0dad0f5e18281e8c4ad0fd9aa95cfe44aaedf9ce1cc9e
+ARCHIVE="$WORKSPACE/gtav-recomp-src-v0.5.0-android.tar.xz"
+PARTIAL="$ARCHIVE.part"
 
 if [[ -e "$WORKSPACE" ]]; then
   printf 'Workspace already exists; refusing to overwrite it: %s\n' "$WORKSPACE" >&2
@@ -17,41 +20,124 @@ if [[ -e "$WORKSPACE" ]]; then
 fi
 
 mkdir -p "$WORKSPACE"
-UPSTREAM="$WORKSPACE/gtav-recomp"
-SDK="$UPSTREAM/rexglue-sdk"
-PLUME="$UPSTREAM/thirdparty/plume"
-XENOS="$UPSTREAM/thirdparty/XenosRecomp"
+printf '\n==> Downloading upstream v0.5.0-android complete Android source bundle (127 MiB)\n'
+# GitHub release downloads can reset long-lived runner connections. Retry all transient
+# curl failures, keep the partial file between retries, then atomically publish the archive.
+download_ok=0
+for attempt in 1 2 3 4 5; do
+  echo "Download attempt $attempt/5"
+  if curl --fail --location --show-error --connect-timeout 30 --max-time 1800 \
+      --retry 3 --retry-all-errors --retry-delay 2 --retry-max-time 300 \
+      --continue-at - --output "$PARTIAL" "$SOURCE_URL"; then
+    download_ok=1
+    break
+  fi
+  echo "Download interrupted; will retry without discarding received bytes." >&2
+  sleep $((attempt * 3))
+done
+if [[ "$download_ok" != 1 ]]; then
+  echo "Unable to download upstream source archive after 5 attempts." >&2
+  exit 1
+fi
+mv "$PARTIAL" "$ARCHIVE"
+printf '%s  %s\n' "$SOURCE_SHA256" "$ARCHIVE" | sha256sum --check
 
-clone_pin() {
-  local url=$1 dest=$2 sha=$3
-  printf '\n==> Cloning %s at %s\n' "$url" "$sha"
-  git clone --filter=blob:none "$url" "$dest"
-  git -C "$dest" checkout --detach "$sha"
-  git -C "$dest" submodule update --init --recursive
+tar -xJf "$ARCHIVE" -C "$WORKSPACE"
+SOURCE_ROOT="$WORKSPACE/gtav-recomp-src"
+UPSTREAM="$SOURCE_ROOT/gtav-recomp"
+SDK="$SOURCE_ROOT/rexglue-sdk"
+PLUME="$SOURCE_ROOT/plume"
+XENOS="$SOURCE_ROOT/XenosRecomp"
+
+for path in "$UPSTREAM" "$SDK" "$PLUME" "$XENOS"; do
+  [[ -d "$path" ]] || { printf 'Required source tree missing from archive: %s\n' "$path" >&2; exit 1; }
+done
+
+# Reconstruct the working-tree layout expected by upstream build scripts.
+mkdir -p "$UPSTREAM/thirdparty"
+rm -rf "$UPSTREAM/rexglue-sdk" "$UPSTREAM/thirdparty/plume" "$UPSTREAM/thirdparty/XenosRecomp"
+ln -sfn ../rexglue-sdk "$UPSTREAM/rexglue-sdk"
+ln -sfn ../../plume "$UPSTREAM/thirdparty/plume"
+ln -sfn ../../XenosRecomp "$UPSTREAM/thirdparty/XenosRecomp"
+
+[[ "$(readlink -f "$UPSTREAM/rexglue-sdk")" == "$(readlink -f "$SDK")" ]]
+[[ "$(readlink -f "$UPSTREAM/thirdparty/plume")" == "$(readlink -f "$PLUME")" ]]
+[[ "$(readlink -f "$UPSTREAM/thirdparty/XenosRecomp")" == "$(readlink -f "$XENOS")" ]]
+
+apply_patch() {
+  local target=$1 patch_file=$2
+  printf '\n==> Checking %s in %s\n' "$(basename "$patch_file")" "$target"
+  (cd "$target" && git apply --ignore-whitespace --check "$patch_file" && git apply --ignore-whitespace "$patch_file")
 }
 
-clone_pin https://github.com/andrewnakas/gtav-recomp.git "$UPSTREAM" "$UPSTREAM_SHA"
-clone_pin https://github.com/rexglue/rexglue-sdk.git "$SDK" "$SDK_SHA"
-clone_pin https://github.com/renderbag/plume.git "$PLUME" "$PLUME_SHA"
-clone_pin https://github.com/hedge-dev/XenosRecomp.git "$XENOS" "$XENOS_SHA"
-
 printf '\n==> Applying upstream-maintained dependency patches\n'
-git -C "$SDK" apply --check "$UPSTREAM/rexglue-sdk-gtav-linux.patch"
-git -C "$SDK" apply "$UPSTREAM/rexglue-sdk-gtav-linux.patch"
-git -C "$PLUME" apply --check "$UPSTREAM/plume-gtav.patch"
-git -C "$PLUME" apply "$UPSTREAM/plume-gtav.patch"
-git -C "$XENOS" apply --check "$UPSTREAM/xenosrecomp-gtav.patch"
-git -C "$XENOS" apply "$UPSTREAM/xenosrecomp-gtav.patch"
+apply_patch "$SDK" "$UPSTREAM/rexglue-sdk-gtav-linux.patch"
+apply_patch "$PLUME" "$UPSTREAM/plume-gtav.patch"
+apply_patch "$XENOS" "$UPSTREAM/xenosrecomp-gtav.patch"
 
-printf '\n==> Applying Mali/Android downstream patches\n'
-git -C "$UPSTREAM" apply --check "$ROOT/patches/0001-android-bc-texture-decode.patch"
-git -C "$UPSTREAM" apply "$ROOT/patches/0001-android-bc-texture-decode.patch"
-git -C "$UPSTREAM" apply --check "$ROOT/patches/0002-portable-android-build-environment.patch"
-git -C "$UPSTREAM" apply "$ROOT/patches/0002-portable-android-build-environment.patch"
+printf '\n==> Applying downstream Android/Mali patches\n'
+apply_patch "$UPSTREAM" "$ROOT/patches/0001-android-bc-texture-decode.patch"
+apply_patch "$UPSTREAM" "$ROOT/patches/0002-portable-android-build-environment.patch"
+apply_patch "$UPSTREAM" "$ROOT/patches/0003-android-mali-shader-compatibility.patch"
 
-printf '\nSource preparation complete. No native build was started.\n'
+# The official source bundle contains the pinned submodule working trees but intentionally
+# omits their per-checkout .git metadata. ReXGlue's upstream CMake guard checks for
+# .git directories, which is invalid for this verified source archive. Validate that
+# each required vendored source directory actually contains files instead.
+python3 - "$SDK/thirdparty/CMakeLists.txt" <<'PY'
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+source = path.read_text(encoding="utf-8")
+old = 'if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${submodule}/.git")'
+new = 'if(NOT IS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/${submodule}")'
+if old not in source:
+    raise SystemExit("Expected ReXGlue submodule metadata guard was not found")
+source = source.replace(old, new, 1)
+old_end = '''    message(FATAL_ERROR
+            "Git submodule '${submodule}' is not initialized.\\n"
+            "Please run: git submodule update --init --recursive\\n"
+            "from the repository root directory."
+        )
+    endif()'''
+new_end = '''    message(FATAL_ERROR
+            "Vendored dependency source '${submodule}' is missing from the verified source bundle."
+        )
+    endif()
+    file(GLOB _rexglue_dependency_entries
+        "${CMAKE_CURRENT_SOURCE_DIR}/${submodule}/*"
+        "${CMAKE_CURRENT_SOURCE_DIR}/${submodule}/.[!.]*")
+    if(NOT _rexglue_dependency_entries)
+        message(FATAL_ERROR
+            "Vendored dependency source '${submodule}' is empty in the verified source bundle."
+        )
+    endif()'''
+if old_end not in source:
+    raise SystemExit("Expected ReXGlue submodule validation block was not found")
+source = source.replace(old_end, new_end, 1)
+path.write_text(source, encoding="utf-8")
+PY
+
+python3 - "$UPSTREAM/tools/android/make_kit.sh" <<'PY'
+from pathlib import Path
+import re
+import sys
+
+path = Path(sys.argv[1])
+source = path.read_text(encoding="utf-8")
+pattern = (r"(?m)^# device-address float2 loads are split into scalars "
+           r"\(UboConstants maps scalar loads only\) and no\r?\n"
+           r"# 64-bit shift \(the Adreno compiler asserts on it\)\.")
+replacement = ("# device-address float2 loads are split into scalars (UboConstants maps scalar loads only); keep the\n"
+               "# 64-bit shift (Mali-G57 exposes shaderInt64; Adreno-only lowering is disabled).")
+source = re.sub(pattern, replacement, source, count=1)
+path.write_text(source, encoding="utf-8")
+PY
+
+printf '\nSource preparation complete.\n'
+printf 'Verified source archive SHA-256: %s\n' "$SOURCE_SHA256"
 printf 'Upstream source: %s\n' "$UPSTREAM"
-printf 'SDK:             %s\n' "$SDK"
+printf 'ReXGlue SDK:     %s\n' "$SDK"
 printf 'Plume:           %s\n' "$PLUME"
 printf 'XenosRecomp:     %s\n' "$XENOS"
-printf '\nNext: inspect the local toolchain, build host-side codegen, then cross-build the Android SDK.\n'

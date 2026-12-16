@@ -1,0 +1,180 @@
+name: Build Mali Android On-Device APK
+
+on:
+  push:
+    branches:
+      - migration/v0.5.0-on-device-game-build
+  workflow_dispatch:
+    inputs:
+      confirm_full_build:
+        description: "Confirm the full Android toolchain build (may consume substantial Actions minutes)"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mali-ondevice-apk-build
+  cancel-in-progress: false
+
+jobs:
+  build-release-apk:
+    name: Build release-layout APK with on-device game compiler
+    if: >-
+      (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apk]')) ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'migration/v0.5.0-on-device-game-build') ||
+      (github.event_name == 'workflow_dispatch' && inputs.confirm_full_build == true && github.ref == 'refs/heads/migration/v0.5.0-on-device-game-build')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Check out migration branch
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android command-line tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          export ANDROID_HOME="$RUNNER_TEMP/android-sdk"
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          curl --fail --location --retry 3 \
+            https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip \
+            -o "$RUNNER_TEMP/android-commandline-tools.zip"
+          mkdir -p "$RUNNER_TEMP/android-cmdline-tools"
+          unzip -q "$RUNNER_TEMP/android-commandline-tools.zip" -d "$RUNNER_TEMP/android-cmdline-tools"
+          mv "$RUNNER_TEMP/android-cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --version
+
+      - name: Install Android SDK, NDK and native build prerequisites
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y curl git ninja-build rsync zip unzip xz-utils pkg-config \
+            python3 file nasm yasm autoconf automake libtool libtool-bin gperf spirv-tools libssl-dev zlib1g-dev libxml2-dev liblz4-dev libzstd-dev
+          # DXC's pinned Android build script requires a Clang 20 host compiler.
+          curl --fail --location https://apt.llvm.org/llvm.sh -o "$RUNNER_TEMP/llvm.sh"
+          chmod +x "$RUNNER_TEMP/llvm.sh"
+          sudo "$RUNNER_TEMP/llvm.sh" 20
+          sudo apt-get install -y clang-20
+          set +o pipefail
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" --licenses
+          set -o pipefail
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" \
+            "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;29.0.14206865"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
+
+      - name: Prepare exact upstream v0.5.0-android source and Mali patches
+        shell: bash
+        run: |
+          set -euo pipefail
+          NATIVE_FIVE_WORKSPACE="$RUNNER_TEMP/native-five-build" \
+            bash "$GITHUB_WORKSPACE/scripts/prepare-android-sources.sh"
+          echo "UPSTREAM=$RUNNER_TEMP/native-five-build/gtav-recomp-src/gtav-recomp" >> "$GITHUB_ENV"
+
+      - name: Build ReXGlue Android SDK and runtime libraries
+        shell: bash
+        run: |
+          set -euo pipefail
+          JOBS=2 "$UPSTREAM/tools/android/build_sdk.sh" all
+
+      - name: Build Android Clang and LLD for on-device compilation
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$UPSTREAM/tools/android/build_llvm.sh" 2
+
+      - name: Install pinned CMake 3.31.6 for DXC
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$UPSTREAM/build"
+          curl --fail --location --retry 3 \
+            https://github.com/Kitware/CMake/releases/download/v3.31.6/cmake-3.31.6-linux-x86_64.tar.gz \
+            -o "$RUNNER_TEMP/cmake-3.31.6-linux-x86_64.tar.gz"
+          tar -xzf "$RUNNER_TEMP/cmake-3.31.6-linux-x86_64.tar.gz" -C "$UPSTREAM/build"
+          test -x "$UPSTREAM/build/cmake-3.31.6-linux-x86_64/bin/cmake"
+
+      - name: Build DirectX Shader Compiler for Android
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$UPSTREAM/tools/android/build_dxc.sh" 2
+
+      - name: Build XenosRecomp for Android
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$UPSTREAM/tools/android/build_xr.sh" 2
+
+      - name: Build Mali setup shell and native game loader
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake -S "$UPSTREAM/gtav" -B "$UPSTREAM/build/android-dll" -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-30 -DANDROID_STL=c++_shared \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DGTAV_GAME_DLL=ON \
+            -DCMAKE_FIND_ROOT_PATH="$UPSTREAM/rexglue-sdk/out/install/android-arm64" \
+            -Drexglue_DIR="$UPSTREAM/rexglue-sdk/out/install/android-arm64/lib/cmake/rexglue" \
+            -DSDL3_DIR="$UPSTREAM/rexglue-sdk/out/install/android-arm64/lib/cmake/SDL3" \
+            -DCMAKE_FIND_PACKAGE_NO_PACKAGE_REGISTRY=ON
+          cmake --build "$UPSTREAM/build/android-dll" --parallel 2
+          test -f "$UPSTREAM/build/android-dll/libgtav_setup.so"
+          test -f "$UPSTREAM/build/android-dll/libgtav_fast.so"
+          test -f "$UPSTREAM/build/android-dll/libmain.so"
+
+      - name: Package release-layout APK with on-device compiler and kit
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$UPSTREAM/tools/android/make_shell.sh" "$RUNNER_TEMP/android-shell"
+          test -s "$RUNNER_TEMP/android-shell/GTAV.apk"
+
+      - name: Verify APK signature, ARM64 libraries and clean-room contents
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$RUNNER_TEMP/android-shell/GTAV.apk"
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+          "$BUILD_TOOLS/apksigner" verify --verbose "$APK"
+          "$BUILD_TOOLS/aapt" dump badging "$APK" | head -n 5
+          unzip -l "$APK" > "$RUNNER_TEMP/apk-contents.txt"
+          for item in \
+            "lib/arm64-v8a/libgtav_setup.so" \
+            "lib/arm64-v8a/libgtav_fast.so" \
+            "lib/arm64-v8a/libmain.so" \
+            "lib/arm64-v8a/libclang_exe.so" \
+            "lib/arm64-v8a/liblld_exe.so" \
+            "lib/arm64-v8a/libdxc_exe.so" \
+            "lib/arm64-v8a/libxenosrecomp_exe.so" \
+            "lib/arm64-v8a/librexglue_exe.so" \
+            "assets/kit.zip"; do
+            grep -Fq "$item" "$RUNNER_TEMP/apk-contents.txt"
+          done
+          if grep -Fq "libgtav_game.so" "$RUNNER_TEMP/apk-contents.txt"; then
+            echo "Unexpected prebuilt player game library in clean APK" >&2
+            exit 1
+          fi
+          echo "PASS: signed ARM64 APK contains the on-device setup/compiler toolchain and no player game library."
+          echo "APK: $APK" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload clean-room APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GTA-V-Recomp-Mali-OnDevice-APK
+          path: ${{ runner.temp }}/android-shell/GTAV.apk
+          if-no-files-found: error
+          retention-days: 7

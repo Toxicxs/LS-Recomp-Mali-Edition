@@ -1,45 +1,28 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-Subject: [PATCH] Android: decode BC textures on the CPU when native BC is absent
+Subject: [PATCH] Android Mali: enable BC1-BC5 CPU decode and retain RGBA8
 
-The target Mali-G57 reports no BC texture compression. The upstream texture
-loader already contains BC1-BC5 CPU decoders and enables them for iOS only.
-Enable the same conversion path for Android, where BC formats are unavailable
-on the tested device.
+The v0.5.0-android texture loader already contains BC1-BC5 CPU decoders,
+but enables them only for iOS. The Moto G35 Mali-G57 does not expose
+textureCompressionBC, so enable the existing decoder path on Android.
 
-Keep decoded BC1 textures in RGBA8 on Android until B5G6R5 sampling support is
-verified on the target GPU. BC4 and BC5 use the tested R8 and R8G8 host formats.
-
-This keeps the guest texture decoding logic intact and uploads uncompressed
-host formats. It is a compatibility fallback, not an ASTC transcoder.
+Keep decoded BC1 textures in RGBA8. The optional opaque-DXT1 conversion to
+B5G6R5 is not enabled until that host format is validated on the target GPU.
+BC4 and BC5 continue to use R8 and R8G8.
 
 ---
- gtav/src/native/textures.cpp | 12 ++++++++----
- 1 file changed, 8 insertions(+), 4 deletions(-)
-
 diff --git a/gtav/src/native/textures.cpp b/gtav/src/native/textures.cpp
 --- a/gtav/src/native/textures.cpp
 +++ b/gtav/src/native/textures.cpp
-@@ -28,13 +28,13 @@ using plume::RenderSwizzle;
- enum class Convert { kNone, k565, k1555, k4444, k2_10_10_10, kBC1, kBC2, kBC3, kBC4, kBC5 };
-
--// Apple's phone GPUs have no BC (DXT) formats: on iOS block-compressed textures are decoded on the
--// CPU. A block row of the guest becomes the block's 4 texel rows, one after the other, so a decoded
--// block row is `cols * host_bytes_per_block` bytes like every other conversion here.
-+// Mobile GPUs without BC (DXT) formats decode block-compressed textures on the CPU. A block row
-+// of the guest becomes the block's 4 texel rows, one after the other, so a decoded block row is
-+// `cols * host_bytes_per_block` bytes like every other conversion here.
- #if defined(__APPLE__)
- #include <TargetConditionals.h>
- #endif
+@@ -37,5 +37,5 @@
 -#if defined(__APPLE__) && TARGET_OS_IPHONE
 +#if (defined(__APPLE__) && TARGET_OS_IPHONE) || defined(__ANDROID__)
  constexpr bool kDecodeBC = true;
  #else
  constexpr bool kDecodeBC = false;
  #endif
-@@ -395,1 +395,5 @@ static void PackOpaqueTo565(DecodedTexture* t) {
-+#if defined(__ANDROID__)
-+  // B5G6R5 sampling has not been verified on the target Mali device; keep BC1 as RGBA8.
+@@ -394,2 +394,5 @@ static void PackOpaqueTo565(DecodedTexture* t) {
+ static void PackOpaqueTo565(DecodedTexture* t) {
++#ifdef __ANDROID__
 +  return;
 +#endif
    if (!kDecodeBC || t->format != RenderFormat::R8G8B8A8_UNORM) return;
