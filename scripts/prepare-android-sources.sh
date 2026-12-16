@@ -217,7 +217,7 @@ if old_resources not in apk:
     raise SystemExit("build_apk.sh: expected ASSETS initialization was not found")
 apk = apk.replace(old_resources, new_resources, 1)
 old_link = '''"$BT/aapt2" link -o base.apk --manifest "$MANIFEST" -I "$JAR" "${ASSETS[@]}" \\
-  --min-sdk-version 30 --target-sdk-version 34'''
+  --auto-add-overlay --min-sdk-version 30 --target-sdk-version 34'''
 new_link = '''"$BT/aapt2" link -o base.apk --manifest "$MANIFEST" -I "$JAR" "${ASSETS[@]}" "${RESOURCES[@]}" \\
   --min-sdk-version 30 --target-sdk-version 34'''
 if old_link not in apk:
