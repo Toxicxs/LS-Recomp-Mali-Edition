@@ -143,6 +143,61 @@ python3 "$ROOT/scripts/apply-android-mali-runtime-fallbacks.py" "$SDK"
 # Localize the Android setup experience and launcher label for Brazilian Portuguese.
 python3 "$ROOT/scripts/apply-android-ptbr-ui.py" "$UPSTREAM"
 
+# Make APK packaging failures observable and stop silently accepting Java compilation errors.
+python3 - "$UPSTREAM/tools/android/make_shell.sh" "$UPSTREAM/tools/android/build_apk.sh" <<'PY'
+from pathlib import Path
+import sys
+
+shell_path, apk_path = map(Path, sys.argv[1:])
+shell = shell_path.read_text(encoding="utf-8")
+apk = apk_path.read_text(encoding="utf-8")
+
+old_guard = '''"$READELF" -d "$DLL/libgtav_fast.so" | grep -q "librexruntime.so" || { echo "no $DLL/libgtav_fast.so"; exit 1; }'''
+new_guard = '''for required in "$DLL/libgtav_fast.so" "$DLL/libgtav_setup.so" "$DLL/libmain.so"; do
+  if [ ! -s "$required" ]; then
+    echo "ERROR: required native library is missing or empty: $required" >&2
+    exit 1
+  fi
+done
+needed="$("$READELF" -d "$DLL/libgtav_fast.so")"
+if ! printf '%s\\n' "$needed" | grep -F "librexruntime.so" >/dev/null; then
+  echo "ERROR: libgtav_fast.so does not declare the expected librexruntime.so dependency." >&2
+  echo "Dynamic section follows:" >&2
+  printf '%s\\n' "$needed" >&2
+  exit 1
+fi'''
+if old_guard not in shell:
+    raise SystemExit("make_shell.sh: expected runtime-dependency guard was not found")
+shell = shell.replace(old_guard, new_guard, 1)
+
+old_build = '''RELEASE=1 "$R/tools/android/build_apk.sh" >/dev/null'''
+new_build = '''mkdir -p "$OUT"
+echo "==> Building release-layout APK (full build output is preserved below)"
+RELEASE=1 "$R/tools/android/build_apk.sh" 2>&1 | tee "$OUT/build-apk.log"'''
+if old_build not in shell:
+    raise SystemExit("make_shell.sh: expected silent APK build invocation was not found")
+shell = shell.replace(old_build, new_build, 1)
+
+new_javac = '''mapfile -d '' JAVA_SOURCES < <(find "$SDL_JAVA" "$APP/java" -name '*.java' -print0)
+if [ "${#JAVA_SOURCES[@]}" -eq 0 ]; then
+  echo "ERROR: no Android Java sources were found." >&2
+  exit 1
+fi
+echo "==> Compiling ${#JAVA_SOURCES[@]} Android Java source files"
+javac --release 17 -nowarn -Xdiags:verbose -classpath "$JAR" -d classes "${JAVA_SOURCES[@]}"'''
+start_marker = 'javac --release 17 -nowarn -classpath "$JAR" -d classes'
+end_marker = '\n"$BT/d8"'
+javac_start = apk.find(start_marker)
+javac_end = apk.find(end_marker, javac_start)
+if javac_start < 0 or javac_end < 0:
+    raise SystemExit("build_apk.sh: expected javac-to-d8 section was not found")
+apk = apk[:javac_start] + new_javac + apk[javac_end:]
+
+shell_path.write_text(shell, encoding="utf-8")
+apk_path.write_text(apk, encoding="utf-8")
+print("APK packaging diagnostics and strict Java compilation checks applied.")
+PY
+
 # Fail source preparation if any core Portuguese UI element was not applied.
 grep -Fq "INSTALAR E COMPILAR" "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/SetupActivity.java"
 grep -Fq "Disco 1 — Instalação (ISO)" "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/SetupActivity.java"

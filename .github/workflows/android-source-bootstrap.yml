@@ -6,6 +6,11 @@ on:
       - "scripts/prepare-android-sources.sh"
       - ".github/workflows/android-source-bootstrap.yml"
       - "patches/**"
+  pull_request:
+    paths:
+      - "scripts/prepare-android-sources.sh"
+      - ".github/workflows/android-source-bootstrap.yml"
+      - "patches/**"
   workflow_dispatch:
 
 permissions:
@@ -64,7 +69,15 @@ jobs:
           grep -Fq "ANDROID_NDK_HOME" "$ROOT/tools/android/env.sh"
           grep -Fq "libclang_exe.so" "$ROOT/tools/android/build_apk.sh"
           grep -Fq "libxenosrecomp_exe.so" "$ROOT/tools/android/build_apk.sh"
-          echo "PASS: exact public source, Mali patches and on-device game build inputs verified."
+          bash -n "$ROOT/tools/android/make_shell.sh"
+          bash -n "$ROOT/tools/android/build_apk.sh"
+          grep -Fq 'tee "$OUT/build-apk.log"' "$ROOT/tools/android/make_shell.sh"
+          grep -Fq 'mapfile -d' "$ROOT/tools/android/build_apk.sh"
+          if grep -Fq 'build_apk.sh" >/dev/null' "$ROOT/tools/android/make_shell.sh"; then
+            echo "ERROR: silent APK build redirection is still present." >&2
+            exit 1
+          fi
+          echo "PASS: exact public source, Mali patches, on-device game build inputs and packaging diagnostics verified."
 
       - name: Record source workspace footprint
         shell: bash

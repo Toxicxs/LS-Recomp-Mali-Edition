@@ -107,7 +107,12 @@ jobs:
           ! grep -Fq '~/android-tools/env.sh' tools/android/build_sdk.sh tools/android/build_game.sh \
             tools/android/build_apk.sh tools/android/build_llvm.sh tools/android/build_dxc.sh \
             tools/android/build_xr.sh tools/android/make_shell.sh
-          grep -Fq "sed '/^Note:/d'" tools/android/build_apk.sh
+          grep -Fq 'mapfile -d' tools/android/build_apk.sh
+          grep -Fq -- '-Xdiags:verbose' tools/android/build_apk.sh
+          if grep -Fq '|| true' tools/android/build_apk.sh; then
+            echo "ERROR: javac failure is still being ignored." >&2
+            exit 1
+          fi
           echo "PASS: Android build scripts use the repository-local environment and fail on javac errors."
 
       - name: Test exact upstream BC1-BC5 decoder implementation
