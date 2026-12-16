@@ -148,7 +148,11 @@ grep -Fq "INSTALAR E COMPILAR" "$UPSTREAM/tools/android/app/java/com/gtavrecomp/
 grep -Fq "Disco 1 — Instalação (ISO)" "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/SetupActivity.java"
 grep -Fq "Configuração do jogo" "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/BuildService.java"
 grep -Fq 'GTA V Recomp — Mali Edition' "$UPSTREAM/tools/android/app/AndroidManifest.xml"
-printf 'Brazilian Portuguese Android UI validation passed.\\n'
+grep -Fq 'SUPORTE E COMUNIDADE' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/SetupActivity.java"
+grep -Fq 'Compartilhar diagnóstico e logs' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/SupportActivity.java"
+grep -Fq 'Revisar antes de enviar' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/SupportActivity.java"
+grep -Fq 'com.gtavrecomp.app.SupportActivity' "$UPSTREAM/tools/android/app/AndroidManifest.xml"
+printf 'Brazilian Portuguese Android UI and support hub validation passed.\\n'
 
 printf '\nSource preparation complete.\n'
 printf 'Verified source archive SHA-256: %s\n' "$SOURCE_SHA256"
