@@ -178,6 +178,13 @@ if old_build not in shell:
     raise SystemExit("make_shell.sh: expected silent APK build invocation was not found")
 shell = shell.replace(old_build, new_build, 1)
 
+new_javac = '''mapfile -d '' JAVA_SOURCES < <(find "$SDL_JAVA" "$APP/java" -name '*.java' -print0)
+if [ "${#JAVA_SOURCES[@]}" -eq 0 ]; then
+  echo "ERROR: no Android Java sources were found." >&2
+  exit 1
+fi
+echo "==> Compiling ${#JAVA_SOURCES[@]} Android Java source files"
+javac --release 17 -nowarn -Xdiags:verbose -classpath "$JAR" -d classes "${JAVA_SOURCES[@]}"'''
 start_marker = 'javac --release 17 -nowarn -classpath "$JAR" -d classes'
 end_marker = '\n"$BT/d8"'
 javac_start = apk.find(start_marker)
