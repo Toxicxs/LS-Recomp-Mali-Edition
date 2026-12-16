@@ -6,6 +6,10 @@ on:
       - "scripts/prepare-android-sources.sh"
       - "scripts/test-android-support-java.py"
       - "scripts/apply-android-ptbr-ui.py"
+      - "scripts/apply-android-premium-ui.py"
+      - "scripts/test-android-premium-ui.py"
+      - "scripts/apply-android-brand-assets.py"
+      - "scripts/test-android-brand-assets.py"
       - "scripts/apply-android-vulkan-settings.py"
       - "scripts/test-android-vulkan-settings.py"
       - "scripts/test-android-ptbr-ui.py"
@@ -15,6 +19,8 @@ on:
     paths:
       - "scripts/prepare-android-sources.sh"
       - "scripts/apply-android-ptbr-ui.py"
+      - "scripts/apply-android-premium-ui.py"
+      - "scripts/test-android-premium-ui.py"
       - "scripts/test-android-vulkan-settings.py"
       - "scripts/apply-android-vulkan-settings.py"
       - "scripts/test-android-ptbr-ui.py"
@@ -50,6 +56,20 @@ jobs:
           set -euo pipefail
           python3 -m py_compile scripts/apply-android-ptbr-ui.py scripts/test-android-ptbr-ui.py
           python3 scripts/test-android-ptbr-ui.py
+
+      - name: Test premium Android home screen and launcher
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/apply-android-premium-ui.py scripts/test-android-premium-ui.py
+          python3 scripts/test-android-premium-ui.py
+
+      - name: Test original Android launcher icon assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/apply-android-brand-assets.py scripts/test-android-brand-assets.py
+          python3 scripts/test-android-brand-assets.py
 
       - name: Test Android Vulkan settings bridge
         shell: bash
@@ -99,6 +119,9 @@ jobs:
           test -L "$ROOT/rexglue-sdk"
           test -L "$ROOT/thirdparty/plume"
           test -L "$ROOT/thirdparty/XenosRecomp"
+          test -s "$ROOT/tools/android/app/java/com/gtavrecomp/app/HomeActivity.java"
+          grep -Fq "CENTRAL DO PROJETO" "$ROOT/tools/android/app/java/com/gtavrecomp/app/HomeActivity.java"
+          grep -Fq "com.gtavrecomp.app.HomeActivity" "$ROOT/tools/android/app/AndroidManifest.xml"
           grep -Fq "nativeBuildGame" "$ROOT/tools/android/app/java/com/gtavrecomp/app/SetupActivity.java"
           grep -Fq "RunAndroidOnDevice" "$ROOT/gtav/src/android_setup_jni.cpp"
           grep -Fq "GTAV_ANDROID_MALI=1" "$ROOT/gtav/CMakeLists.txt"
