@@ -40,15 +40,6 @@ diff --git a/tools/android/build_game.sh b/tools/android/build_game.sh
 -source ~/android-tools/env.sh
 +source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/env.sh"
  ROOT=$(cd "$(dirname "$0")/../.." && pwd)
-@@ -6,3 +6,3 @@
- ROOT=$(cd "$(dirname "$0")/../.." && pwd)
--BUILD=$ROOT/build/android
-+BUILD=${ANDROID_GAME_BUILD_DIR:-$ROOT/build/android}
- JOBS=${JOBS:-4}
-@@ -14,2 +14,3 @@
-     -DCMAKE_BUILD_TYPE=Release \
-+    -DGTAV_GAME_DLL=${GTAV_GAME_DLL:-OFF} \
-     -DCMAKE_FIND_ROOT_PATH="$ROOT/rexglue-sdk/out/install/android-arm64" \
 diff --git a/tools/android/build_apk.sh b/tools/android/build_apk.sh
 --- a/tools/android/build_apk.sh
 +++ b/tools/android/build_apk.sh
