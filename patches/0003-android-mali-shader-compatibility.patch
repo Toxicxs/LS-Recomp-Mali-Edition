@@ -17,19 +17,22 @@ uniform-buffer shader transformation, which is separate from the Adreno-only
 diff --git a/gtav/CMakeLists.txt b/gtav/CMakeLists.txt
 --- a/gtav/CMakeLists.txt
 +++ b/gtav/CMakeLists.txt
-@@ -96,1 +96,2 @@
+@@ -96,2 +96,3 @@
      add_library(gtav SHARED ${GTAV_SOURCES})
 +    target_compile_definitions(gtav PRIVATE GTAV_ANDROID_MALI=1)
-@@ -108,1 +109,2 @@
+     if(GTAV_GAME_DLL)
+@@ -108,2 +109,3 @@
          target_link_libraries(gtav_setup PRIVATE log)
 +        target_compile_definitions(gtav_setup PRIVATE GTAV_ANDROID_MALI=1)
+     else()
 diff --git a/gtav/src/native/textures.cpp b/gtav/src/native/textures.cpp
 --- a/gtav/src/native/textures.cpp
 +++ b/gtav/src/native/textures.cpp
-@@ -525,2 +525,2 @@
+@@ -525,3 +525,3 @@
 -#ifdef __ANDROID__
 +#if defined(__ANDROID__) && !defined(GTAV_ANDROID_MALI)
    // Adreno cannot sample R16G16B16A16_UNORM at all (no SAMPLED_IMAGE format feature): store the
+   // same 0..1 values as SNORM (sampled and filtered there), 15 bits of the 16.
 diff --git a/loader/src/install.cpp b/loader/src/install.cpp
 --- a/loader/src/install.cpp
 +++ b/loader/src/install.cpp
@@ -47,7 +50,7 @@ diff --git a/loader/src/install.cpp b/loader/src/install.cpp
      std::ofstream(work / L"shader_common.h", std::ios::binary) << common;
 @@ -1612,14 +1614,16 @@
 -      if (android) {
-+#if !defined(GTAV_ANDROID_MALI)
++ #if !defined(GTAV_ANDROID_MALI)
 +      if (android) {
          // No shaderInt64 on Adreno (Vulkan 1.1): 64-bit integers -> uvec2.
          std::string bytes = ReadText(tmp);
@@ -55,7 +58,7 @@ diff --git a/loader/src/install.cpp b/loader/src/install.cpp
          if (!words.empty()) std::memcpy(words.data(), bytes.data(), words.size() * 4);
          std::string err;
          if (words.empty() || !gtav::adreno::LowerInt64(words, &err)) {
-           std::ofstream(log, std::ios::app) << "lower_int64: " << err << "\n";
+           std::ofstream(log, std::ios::app) << "lower_int64: " << err << "\\n";
            return false;
          }
          std::ofstream(tmp, std::ios::binary | std::ios::trunc)
@@ -66,6 +69,8 @@ diff --git a/loader/src/install.cpp b/loader/src/install.cpp
 diff --git a/gtav/src/native/shader_compiler.cpp b/gtav/src/native/shader_compiler.cpp
 --- a/gtav/src/native/shader_compiler.cpp
 +++ b/gtav/src/native/shader_compiler.cpp
-@@ -197,1 +197,1 @@
+@@ -196,3 +196,3 @@
+   if (!Run(args)) return false;
 -#ifdef __ANDROID__
 +#if defined(__ANDROID__) && !defined(GTAV_ANDROID_MALI)
+   {
