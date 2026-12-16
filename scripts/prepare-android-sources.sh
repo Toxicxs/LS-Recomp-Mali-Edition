@@ -49,6 +49,13 @@ git -C "$UPSTREAM" apply "$ROOT/patches/0001-android-bc-texture-decode.patch"
 git -C "$UPSTREAM" apply --check "$ROOT/patches/0002-portable-android-build-environment.patch"
 git -C "$UPSTREAM" apply "$ROOT/patches/0002-portable-android-build-environment.patch"
 
+printf '\n==> Applying and validating the pinned ReXGlue Android Mali runtime fallback\n'
+python3 "$ROOT/scripts/apply-android-mali-runtime-fallbacks.py" "$SDK"
+python3 "$ROOT/scripts/test-android-mali-vulkan-fallback.py" \
+  "$SDK/src/ui/vulkan/vulkan_device.cpp" \
+  "$SDK/src/graphics/vulkan/command_processor.cpp" \
+  "$SDK/src/graphics/vulkan/pipeline_cache.cpp"
+
 printf '\nSource preparation complete. No native build was started.\n'
 printf 'Upstream source: %s\n' "$UPSTREAM"
 printf 'SDK:             %s\n' "$SDK"
