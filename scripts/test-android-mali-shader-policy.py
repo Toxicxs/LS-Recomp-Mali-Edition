@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify that v0.5.0 keeps Adreno-only shader workarounds off the Mali build."""
+"""Verify that v0.5.0-android keeps Adreno-only shader workarounds off the Mali build."""
 from pathlib import Path
 import re
 import sys
@@ -32,4 +32,9 @@ require(shader, r"#ifdef __ANDROID__.*?gtav::adreno::UboConstants",
         "runtime missing-shader compilation retains uniform-buffer rewrite")
 require(textures, r"#if defined\(__ANDROID__\) && !defined\(GTAV_ANDROID_MALI\).*?R16G16B16A16_UNORM.*?R16G16B16A16_SNORM",
         "Mali preserves sampled R16G16B16A16_UNORM textures")
+if 'assert s.count("(1ull << semanticIndex)") == 1' not in make_kit:
+    raise SystemExit("FAIL: build kit no longer checks for the native 64-bit shader shift")
+if 's = s.replace("(1ull << semanticIndex)", "(1u << semanticIndex)")' in make_kit:
+    raise SystemExit("FAIL: Adreno-only 64-bit shift rewrite remains in make_kit.sh")
+print("PASS: on-device build kit retains the native 64-bit shader shift")
 print("Android Mali shader compatibility policy checks passed.")
