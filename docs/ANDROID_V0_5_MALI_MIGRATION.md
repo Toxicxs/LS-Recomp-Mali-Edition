@@ -72,7 +72,7 @@ user's phone and in app-private storage.
 
 ## Status at this revision
 
-- v0.5.0-android source bundle/bootstrap: being integrated on this branch.
+- v0.5.0-android source bundle/bootstrap: SHA-256 verification, extraction and upstream/downstream patch application pass in CI.
 - Downstream BC fallback, portable environment and Mali shader compatibility patches: rebased
   for v0.5.0-android; CI application check still required.
 - Full Android release APK: not yet built from this migrated tree.
