@@ -50,9 +50,6 @@ apply_patch "$XENOS" "$UPSTREAM/xenosrecomp-gtav.patch"
 
 printf '\n==> Applying downstream Android/Mali patches\n'
 apply_patch "$UPSTREAM" "$ROOT/patches/0001-android-bc-texture-decode.patch"
-printf '\n==> Android build script line-ending probe\n'
-file "$UPSTREAM/tools/android/build_sdk.sh"
-sed -n '1,7p' "$UPSTREAM/tools/android/build_sdk.sh" | cat -A
 apply_patch "$UPSTREAM" "$ROOT/patches/0002-portable-android-build-environment.patch"
 apply_patch "$UPSTREAM" "$ROOT/patches/0003-android-mali-shader-compatibility.patch"
 
