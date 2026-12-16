@@ -24,7 +24,7 @@ jobs:
     name: Build release-layout APK with on-device game compiler
     if: >-
       (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apk]')) ||
-      (github.event_name == 'workflow_dispatch' && inputs.confirm_full_build == true)
+      (github.event_name == 'workflow_dispatch' && inputs.confirm_full_build == true && github.ref == 'refs/heads/migration/v0.5.0-on-device-game-build')
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
@@ -46,7 +46,7 @@ jobs:
           set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y curl git ninja-build rsync zip unzip xz-utils pkg-config \
-            python3 file libssl-dev zlib1g-dev libxml2-dev liblz4-dev libzstd-dev
+            python3 file nasm yasm autoconf automake libtool libtool-bin gperf libssl-dev zlib1g-dev libxml2-dev liblz4-dev libzstd-dev
           # DXC's pinned Android build script requires a Clang 20 host compiler.
           curl --fail --location https://apt.llvm.org/llvm.sh -o "$RUNNER_TEMP/llvm.sh"
           chmod +x "$RUNNER_TEMP/llvm.sh"
