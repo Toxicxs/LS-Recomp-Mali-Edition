@@ -1,5 +1,6 @@
 name: Build Mali Android On-Device APK
 # Package the current premium Android home, settings, and installation UI patches.
+# Rebuild after validating compiled Android launcher resources in the APK package step.
 
 on:
   push:
