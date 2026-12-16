@@ -75,6 +75,14 @@ jobs:
           set -euo pipefail
           bash scripts/prepare-android-sources.sh
 
+      - name: Compile actual generated Vulkan settings screen
+        shell: bash
+        env:
+          NATIVE_FIVE_WORKSPACE: ${{ runner.temp }}/native-five-build
+        run: |
+          set -euo pipefail
+          python3 scripts/test-android-vulkan-settings.py "$NATIVE_FIVE_WORKSPACE/gtav-recomp-src/gtav-recomp"
+
       - name: Verify source bundle and Android on-device build inputs
         shell: bash
         env:
