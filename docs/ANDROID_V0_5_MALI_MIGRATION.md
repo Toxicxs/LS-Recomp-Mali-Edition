@@ -4,7 +4,7 @@ Status date: 2026-12-15
 
 ## Objective
 
-Replace the previous separate game-pack input with the official upstream v0.5.0 flow:
+Replace the previous separate game-pack input with the official upstream v0.5.0-android-android flow:
 the Android app installs the player's own GTA V data, generates the game's C++ sources,
 compiles the private ARM64 game library on the phone, and translates shaders during play.
 
@@ -20,7 +20,7 @@ The default `main` branch is not modified by this migration.
 
 ## Verified upstream implementation
 
-The official upstream v0.5.0 Android source includes:
+The official upstream v0.5.0-android source includes:
 
 - `tools/android/app/java/com/gtavrecomp/app/SetupActivity.java` with
   `nativeBuildGame(...)` and the three user-owned input selectors.
