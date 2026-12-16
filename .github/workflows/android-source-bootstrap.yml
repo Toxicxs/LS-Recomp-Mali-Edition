@@ -17,14 +17,14 @@ concurrency:
 
 jobs:
   prepare-sources:
-    name: Prepare pinned Android source trees
+    name: Prepare exact v0.5.0-android source bundle
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - name: Check out downstream project
         uses: actions/checkout@v4
 
-      - name: Prepare exact upstream and dependency revisions
+      - name: Download, verify and patch exact upstream source
         shell: bash
         env:
           NATIVE_FIVE_WORKSPACE: ${{ runner.temp }}/native-five-build
@@ -32,31 +32,27 @@ jobs:
           set -euo pipefail
           bash scripts/prepare-android-sources.sh
 
-      - name: Verify pinned revisions and applied patches
+      - name: Verify source bundle and Android on-device build inputs
         shell: bash
         env:
           NATIVE_FIVE_WORKSPACE: ${{ runner.temp }}/native-five-build
         run: |
           set -euo pipefail
-          ROOT="$NATIVE_FIVE_WORKSPACE/gtav-recomp"
-          test "$(git -C "$ROOT" rev-parse HEAD)" = "2a76184f563e4b604a88bea8eeed1334e77f3220"
-          test "$(git -C "$ROOT/rexglue-sdk" rev-parse HEAD)" = "f5337cdc947ff6d4c4196737e2c807a48f2a1fc2"
-          test "$(git -C "$ROOT/thirdparty/plume" rev-parse HEAD)" = "0ce184b19270e49236afbb74052a6b267494b86b"
-          test "$(git -C "$ROOT/thirdparty/XenosRecomp" rev-parse HEAD)" = "990d03b28a27b50277ee5d8d942e1c5f873869d1"
-          grep -Fq '|| defined(__ANDROID__)' "$ROOT/gtav/src/native/textures.cpp"
-          grep -Fq 'ANDROID_NDK_HOME' "$ROOT/tools/android/env.sh"
-          echo "Pinned sources and downstream patches verified."
-
-      - name: Inspect host code-generation build entry points
-        shell: bash
-        env:
-          NATIVE_FIVE_WORKSPACE: ${{ runner.temp }}/native-five-build
-        run: |
-          set -euo pipefail
-          ROOT="$NATIVE_FIVE_WORKSPACE/gtav-recomp"
-          echo "CMake targets mentioning codegen/ReXGlue:"
-          grep -RniE 'codegen|rexglue' "$ROOT/CMakeLists.txt" "$ROOT/tools" "$ROOT/gtav/CMakeLists.txt" 2>/dev/null | head -n 160 || true
-          echo "Source bootstrap completed. No game data or generated game code was accessed."
+          SOURCE_ROOT="$NATIVE_FIVE_WORKSPACE/gtav-recomp-src"
+          ROOT="$SOURCE_ROOT/gtav-recomp"
+          test -f "$SOURCE_ROOT/SOURCE.txt"
+          grep -Fq "v0.5.0-android" "$SOURCE_ROOT/SOURCE.txt"
+          test -d "$SOURCE_ROOT/rexglue-sdk"
+          test -d "$SOURCE_ROOT/plume"
+          test -d "$SOURCE_ROOT/XenosRecomp"
+          grep -Fq "nativeBuildGame" "$ROOT/tools/android/app/java/com/gtavrecomp/app/SetupActivity.java"
+          grep -Fq "RunAndroidOnDevice" "$ROOT/gtav/src/android_setup_jni.cpp"
+          grep -Fq "GTAV_ANDROID_MALI=1" "$ROOT/gtav/CMakeLists.txt"
+          grep -Fq "constexpr bool kDecodeBC = true;" "$ROOT/gtav/src/native/textures.cpp"
+          grep -Fq "ANDROID_NDK_HOME" "$ROOT/tools/android/env.sh"
+          grep -Fq "libclang_exe.so" "$ROOT/tools/android/build_apk.sh"
+          grep -Fq "libxenosrecomp_exe.so" "$ROOT/tools/android/build_apk.sh"
+          echo "PASS: exact public source, Mali patches and on-device game build inputs verified."
 
       - name: Record source workspace footprint
         shell: bash
@@ -65,6 +61,4 @@ jobs:
         run: |
           set -euo pipefail
           du -sh "$NATIVE_FIVE_WORKSPACE"
-          for repo in gtav-recomp gtav-recomp/rexglue-sdk gtav-recomp/thirdparty/plume gtav-recomp/thirdparty/XenosRecomp; do
-            git -C "$NATIVE_FIVE_WORKSPACE/$repo" submodule status || true
-          done
+          echo "Source-only bootstrap completed. No game data or generated game code was accessed."
