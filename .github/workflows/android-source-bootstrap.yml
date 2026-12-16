@@ -6,6 +6,8 @@ on:
       - "scripts/prepare-android-sources.sh"
       - "scripts/test-android-support-java.py"
       - "scripts/apply-android-ptbr-ui.py"
+      - "scripts/apply-android-vulkan-settings.py"
+      - "scripts/test-android-vulkan-settings.py"
       - "scripts/test-android-ptbr-ui.py"
       - ".github/workflows/android-source-bootstrap.yml"
       - "patches/**"
@@ -13,6 +15,8 @@ on:
     paths:
       - "scripts/prepare-android-sources.sh"
       - "scripts/apply-android-ptbr-ui.py"
+      - "scripts/test-android-vulkan-settings.py"
+      - "scripts/apply-android-vulkan-settings.py"
       - "scripts/test-android-ptbr-ui.py"
       - ".github/workflows/android-source-bootstrap.yml"
       - "patches/**"
@@ -47,6 +51,13 @@ jobs:
           python3 -m py_compile scripts/apply-android-ptbr-ui.py scripts/test-android-ptbr-ui.py
           python3 scripts/test-android-ptbr-ui.py
 
+      - name: Test Android Vulkan settings bridge
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/apply-android-vulkan-settings.py scripts/test-android-vulkan-settings.py
+          python3 scripts/test-android-vulkan-settings.py
+
       - name: Install source-preparation host dependencies
         shell: bash
         run: |
@@ -63,6 +74,14 @@ jobs:
         run: |
           set -euo pipefail
           bash scripts/prepare-android-sources.sh
+
+      - name: Compile actual generated Vulkan settings screen
+        shell: bash
+        env:
+          NATIVE_FIVE_WORKSPACE: ${{ runner.temp }}/native-five-build
+        run: |
+          set -euo pipefail
+          python3 scripts/test-android-vulkan-settings.py "$NATIVE_FIVE_WORKSPACE/gtav-recomp-src/gtav-recomp"
 
       - name: Verify source bundle and Android on-device build inputs
         shell: bash

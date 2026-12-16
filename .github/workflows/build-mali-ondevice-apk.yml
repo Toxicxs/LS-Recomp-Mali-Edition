@@ -93,7 +93,12 @@ jobs:
           grep -Fq "Disco 1 — Instalação (ISO)" "$APP/java/com/gtavrecomp/app/SetupActivity.java"
           grep -Fq "Configuração do jogo" "$APP/java/com/gtavrecomp/app/BuildService.java"
           grep -Fq "GTA V Recomp — Mali Edition" "$APP/AndroidManifest.xml"
-          echo "PASS: setup interface, notifications and launcher label are localized for pt-BR."
+          test -s "$APP/java/com/gtavrecomp/app/SettingsActivity.java"
+          grep -Fq "Configurações" "$APP/java/com/gtavrecomp/app/SetupActivity.java"
+          grep -Fq "Manter tela ligada no menu" "$APP/java/com/gtavrecomp/app/SettingsActivity.java"
+          grep -Fq "Mostrar informações técnicas" "$APP/java/com/gtavrecomp/app/SettingsActivity.java"
+          grep -Fq "com.gtavrecomp.app.SettingsActivity" "$APP/AndroidManifest.xml"
+          echo "PASS: pt-BR setup, persisted settings screen, notifications and launcher label verified."
 
       - name: Validate patched Android APK packaging scripts
         shell: bash
