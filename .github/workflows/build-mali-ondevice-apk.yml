@@ -112,6 +112,7 @@ jobs:
           grep -Fq 'mapfile -d' "$UPSTREAM/tools/android/build_apk.sh"
           grep -Fq 'aapt2" compile --dir "$APP/res"' "$UPSTREAM/tools/android/build_apk.sh"
           grep -Fq '"${RESOURCES[@]}"' "$UPSTREAM/tools/android/build_apk.sh"
+          grep -Fq '--auto-add-overlay' "$UPSTREAM/tools/android/build_apk.sh"
           if grep -Fq 'build_apk.sh" >/dev/null' "$UPSTREAM/tools/android/make_shell.sh"; then
             echo "ERROR: silent APK build redirection is still present." >&2
             exit 1
