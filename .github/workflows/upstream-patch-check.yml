@@ -42,7 +42,7 @@ jobs:
       - name: Check out downstream project
         uses: actions/checkout@v4
 
-      - name: Prepare exact upstream v0.5.0 source and apply patches
+      - name: Prepare exact upstream v0.5.0-android source and apply patches
         shell: bash
         run: |
           set -euo pipefail
