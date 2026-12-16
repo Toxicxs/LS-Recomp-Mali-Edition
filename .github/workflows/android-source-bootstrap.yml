@@ -5,11 +5,15 @@ on:
     paths:
       - "scripts/prepare-android-sources.sh"
       - "scripts/test-android-support-java.py"
+      - "scripts/apply-android-ptbr-ui.py"
+      - "scripts/test-android-ptbr-ui.py"
       - ".github/workflows/android-source-bootstrap.yml"
       - "patches/**"
   pull_request:
     paths:
       - "scripts/prepare-android-sources.sh"
+      - "scripts/apply-android-ptbr-ui.py"
+      - "scripts/test-android-ptbr-ui.py"
       - ".github/workflows/android-source-bootstrap.yml"
       - "patches/**"
   workflow_dispatch:
@@ -35,6 +39,13 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+
+      - name: Test pt-BR localization preserves Java identifiers
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/apply-android-ptbr-ui.py scripts/test-android-ptbr-ui.py
+          python3 scripts/test-android-ptbr-ui.py
 
       - name: Install source-preparation host dependencies
         shell: bash
