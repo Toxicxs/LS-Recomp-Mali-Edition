@@ -80,6 +80,13 @@ apply_patch "$UPSTREAM" "$ROOT/patches/0001-android-bc-texture-decode.patch"
 apply_patch "$UPSTREAM" "$ROOT/patches/0002-portable-android-build-environment.patch"
 apply_patch "$UPSTREAM" "$ROOT/patches/0003-android-mali-shader-compatibility.patch"
 
+printf '\n==> Applying and checking pinned ReXGlue Android Mali runtime fallbacks\n'
+python3 "$ROOT/scripts/apply-android-mali-runtime-fallbacks.py" "$SDK"
+python3 "$ROOT/scripts/test-android-mali-vulkan-fallback.py" \
+  "$SDK/src/ui/vulkan/vulkan_device.cpp" \
+  "$SDK/src/graphics/vulkan/command_processor.cpp" \
+  "$SDK/src/graphics/vulkan/pipeline_cache.cpp"
+
 # The official source bundle contains the pinned submodule working trees but intentionally
 # omits their per-checkout .git metadata. ReXGlue's upstream CMake guard checks for
 # .git directories, which is invalid for this verified source archive. Validate that
