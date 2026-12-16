@@ -126,15 +126,15 @@ activity = """        <activity android:name="com.gtavrecomp.app.SettingsActivit
 # Register each generated screen independently. Checking only SupportActivity
 # could silently omit SettingsActivity when support was already present upstream.
 if "com.gtavrecomp.app.SettingsActivity" not in m:
-    settings_activity = '        <activity android:name="com.gtavrecomp.app.SettingsActivity" android:exported="false" />\n'
-    if "        <service" not in m:
-        raise SystemExit("Manifest service insertion point was not found")
-    m = m.replace("        <service", settings_activity + "        <service", 1)
+    settings_activity = '        <activity android:name="com.gtavrecomp.app.SettingsActivity" android:exported="false" />\\n'
+    if "</application>" not in m:
+        raise SystemExit("Manifest application closing tag was not found")
+    m = m.replace("</application>", settings_activity + "    </application>", 1)
 if "com.gtavrecomp.app.SupportActivity" not in m:
-    support_activity = '        <activity android:name="com.gtavrecomp.app.SupportActivity" android:exported="false" />\n'
-    if "        <service" not in m:
-        raise SystemExit("Manifest service insertion point was not found")
-    m = m.replace("        <service", support_activity + "        <service", 1)
+    support_activity = '        <activity android:name="com.gtavrecomp.app.SupportActivity" android:exported="false" />\\n'
+    if "</application>" not in m:
+        raise SystemExit("Manifest application closing tag was not found")
+    m = m.replace("</application>", support_activity + "    </application>", 1)
 manifest.write_text(m, encoding="utf-8")
 
 support = app / "java/com/gtavrecomp/app/SupportActivity.java"
