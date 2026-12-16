@@ -32,10 +32,14 @@ for path in "$UPSTREAM" "$SDK" "$PLUME" "$XENOS"; do
   [[ -d "$path" ]] || { printf 'Required source tree missing from archive: %s\n' "$path" >&2; exit 1; }
 done
 
-# Upstream CMake expects these two dependency trees beside the primary source directory.
-mkdir -p "$SOURCE_ROOT/thirdparty"
-ln -sfn ../plume "$SOURCE_ROOT/thirdparty/plume"
-ln -sfn ../XenosRecomp "$SOURCE_ROOT/thirdparty/XenosRecomp"
+# Reconstruct the working-tree layout expected by upstream build scripts:
+#   gtav-recomp/rexglue-sdk -> ../rexglue-sdk
+#   gtav-recomp/thirdparty/{plume,XenosRecomp} -> sibling source trees.
+mkdir -p "$UPSTREAM/thirdparty"
+rm -rf "$UPSTREAM/rexglue-sdk" "$UPSTREAM/thirdparty/plume" "$UPSTREAM/thirdparty/XenosRecomp"
+ln -sfn ../rexglue-sdk "$UPSTREAM/rexglue-sdk"
+ln -sfn ../../plume "$UPSTREAM/thirdparty/plume"
+ln -sfn ../../XenosRecomp "$UPSTREAM/thirdparty/XenosRecomp"
 
 apply_patch() {
   local target=$1 patch_file=$2
