@@ -41,6 +41,10 @@ ln -sfn ../rexglue-sdk "$UPSTREAM/rexglue-sdk"
 ln -sfn ../../plume "$UPSTREAM/thirdparty/plume"
 ln -sfn ../../XenosRecomp "$UPSTREAM/thirdparty/XenosRecomp"
 
+[[ "$(readlink -f "$UPSTREAM/rexglue-sdk")" == "$(readlink -f "$SDK")" ]]
+[[ "$(readlink -f "$UPSTREAM/thirdparty/plume")" == "$(readlink -f "$PLUME")" ]]
+[[ "$(readlink -f "$UPSTREAM/thirdparty/XenosRecomp")" == "$(readlink -f "$XENOS")" ]]
+
 apply_patch() {
   local target=$1 patch_file=$2
   printf '\n==> Checking %s in %s\n' "$(basename "$patch_file")" "$target"
