@@ -48,7 +48,7 @@ diff --git a/loader/src/install.cpp b/loader/src/install.cpp
 +    std::ofstream(work / L"shader_common.h", std::ios::binary) << common;
 @@ -1617,14 +1617,16 @@
 -      if (android) {
-+ #if !defined(GTAV_ANDROID_MALI)
++#if !defined(GTAV_ANDROID_MALI)
 +      if (android) {
          // No shaderInt64 on Adreno (Vulkan 1.1): 64-bit integers -> uvec2.
          std::string bytes = ReadText(tmp);
