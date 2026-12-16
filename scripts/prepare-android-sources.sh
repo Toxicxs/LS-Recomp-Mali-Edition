@@ -143,6 +143,7 @@ python3 "$ROOT/scripts/apply-android-mali-runtime-fallbacks.py" "$SDK"
 # Localize the Android setup experience and launcher label for Brazilian Portuguese.
 # Apply persisted Android preferences to the native Vulkan renderer's launch arguments.
 python3 "$ROOT/scripts/apply-android-ptbr-ui.py" "$UPSTREAM"
+python3 "$ROOT/scripts/apply-android-install-premium.py" "$UPSTREAM"
 python3 "$ROOT/scripts/apply-android-premium-ui.py" "$UPSTREAM"
 python3 "$ROOT/scripts/apply-android-brand-assets.py" "$UPSTREAM"
 python3 "$ROOT/scripts/apply-android-vulkan-settings.py" "$UPSTREAM"

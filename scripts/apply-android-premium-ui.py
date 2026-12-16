@@ -92,7 +92,7 @@ public class HomeActivity extends Activity {
         addCard(page, "04", "Diagnóstico Mali", "Informações do Android e arquitetura do aparelho", "VER DADOS", this::showDeviceInfo);
         addCard(page, "05", "Suporte e comunidade", "Guias, sugestões e compartilhamento voluntário de logs", "ABRIR", () -> open(SupportActivity.class));
 
-        TextView footer = text("MALI-G57  •  ANDROID 15  •  BUILD LOCAL", 10, MUTED, true);
+        TextView footer = text("MALI-G57  •  ANDROID " + Build.VERSION.RELEASE + "  •  BUILD LOCAL", 10, MUTED, true);
         footer.setGravity(Gravity.CENTER);
         footer.setLetterSpacing(0.08f);
         footer.setPadding(0, dp(22), 0, dp(4));
