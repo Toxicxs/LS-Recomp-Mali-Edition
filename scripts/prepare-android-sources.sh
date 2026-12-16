@@ -200,7 +200,31 @@ apk = apk[:javac_start] + new_javac + apk[javac_end:]
 
 shell_path.write_text(shell, encoding="utf-8")
 apk_path.write_text(apk, encoding="utf-8")
-print("APK packaging diagnostics and strict Java compilation checks applied.")
+
+# aapt2 link does not consume raw res/ XML files. Compile the generated
+# legacy/adaptive launcher vectors first, then pass the compiled archive to link.
+old_resources = '''ASSETS=()
+if [ "${RELEASE:-0}" = 1 ]; then'''
+new_resources = '''ASSETS=()
+RESOURCES=()
+if [ -d "$APP/res" ] && find "$APP/res" -type f | grep -q .; then
+  echo "==> Compiling Android launcher and UI resources"
+  "$BT/aapt2" compile --dir "$APP/res" -o "$OUT/resources.zip"
+  RESOURCES=(-R "$OUT/resources.zip")
+fi
+if [ "${RELEASE:-0}" = 1 ]; then'''
+if old_resources not in apk:
+    raise SystemExit("build_apk.sh: expected ASSETS initialization was not found")
+apk = apk.replace(old_resources, new_resources, 1)
+old_link = '''"$BT/aapt2" link -o base.apk --manifest "$MANIFEST" -I "$JAR" "${ASSETS[@]}" \\
+  --min-sdk-version 30 --target-sdk-version 34'''
+new_link = '''"$BT/aapt2" link -o base.apk --manifest "$MANIFEST" -I "$JAR" "${ASSETS[@]}" "${RESOURCES[@]}" \\
+  --min-sdk-version 30 --target-sdk-version 34'''
+if old_link not in apk:
+    raise SystemExit("build_apk.sh: expected aapt2 link invocation was not found")
+apk = apk.replace(old_link, new_link, 1)
+apk_path.write_text(apk, encoding="utf-8")
+print("APK packaging diagnostics, strict Java compilation and Android resource packaging applied.")
 PY
 
 # Fail source preparation if any core Portuguese UI element was not applied.
