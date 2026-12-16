@@ -142,6 +142,7 @@ python3 "$ROOT/scripts/apply-android-mali-runtime-fallbacks.py" "$SDK"
 
 # Localize the Android setup experience and launcher label for Brazilian Portuguese.
 python3 "$ROOT/scripts/apply-android-ptbr-ui.py" "$UPSTREAM"
+python3 "$ROOT/scripts/apply-android-vulkan-settings.py" "$UPSTREAM"
 
 # Make APK packaging failures observable and stop silently accepting Java compilation errors.
 python3 - "$UPSTREAM/tools/android/make_shell.sh" "$UPSTREAM/tools/android/build_apk.sh" <<'PY'
@@ -209,6 +210,12 @@ grep -Fq 'Configurações' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/
 grep -Fq 'Manter tela ligada no menu' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/SettingsActivity.java"
 grep -Fq 'Mostrar informações técnicas' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/SettingsActivity.java"
 grep -Fq 'com.gtavrecomp.app.SettingsActivity' "$UPSTREAM/tools/android/app/AndroidManifest.xml"
+grep -Fq 'vulkan_vsync' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/SettingsActivity.java"
+grep -Fq 'vulkan_fps_counter' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/SettingsActivity.java"
+grep -Fq 'Orçamento de texturas Vulkan' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/SettingsActivity.java"
+grep -Fq '"--gtav_native_vsync="' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/GameActivity.java"
+grep -Fq '"--gtav_native_fps="' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/GameActivity.java"
+grep -Fq '"--gtav_native_texture_budget_mb="' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/GameActivity.java"
 grep -Fq 'supportButton.setText("Suporte e comunidade")' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/SetupActivity.java"
 grep -Fq 'supportButton.setOnClickListener' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/SetupActivity.java"
 test -s "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/SupportActivity.java"
