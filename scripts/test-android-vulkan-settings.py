@@ -12,8 +12,15 @@ with tempfile.TemporaryDirectory(prefix="vulkan-settings-") as tmp:
     app = Path(tmp) / "tools/android/app/java/com/gtavrecomp/app"
     app.mkdir(parents=True)
     (app / "SettingsActivity.java").write_text("""package com.gtavrecomp.app;
+import android.app.Activity;
+import android.os.Build;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.LinearLayout;
 import android.widget.ScrollView;
-public class SettingsActivity {
+import android.widget.Switch;
+import android.widget.TextView;
+public class SettingsActivity extends Activity {
     private android.content.SharedPreferences prefs;
     void build(LinearLayout page) {
         addSwitch(page, "Mostrar informações técnicas",
