@@ -44,20 +44,21 @@ diff --git a/tools/android/build_apk.sh b/tools/android/build_apk.sh
 -source ~/android-tools/env.sh
 +set -euo pipefail
 +source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/env.sh"
-@@ -20,1 +20,1 @@
+@@ -21,1 +21,1 @@
 -KEY=$HOME/android-tools/debug.keystore
 +KEY=${ANDROID_DEBUG_KEYSTORE:-$HOME/.android/debug.keystore}
-@@ -31,2 +31,2 @@
+@@ -27,2 +27,2 @@
 -javac --release 17 -nowarn -classpath "$JAR" -d classes \
 -  $(find "$SDL_JAVA" "$APP/java" -name '*.java') 2>&1 | grep -v "^Note:" || true
 +javac --release 17 -nowarn -classpath "$JAR" -d classes \
 +  $(find "$SDL_JAVA" "$APP/java" -name '*.java') 2>&1 | sed '/^Note:/d'
-@@ -55,1 +55,2 @@
+@@ -73,2 +73,3 @@
  "$BT/zipalign" -f -P 16 4 unaligned.apk aligned.apk
 +mkdir -p "$(dirname "$KEY")"
-@@ -62,1 +63,1 @@
--if [ "$1" = "install" ]; then
-+if [ "${1:-}" = "install" ]; then
+ if [ ! -f "$KEY" ]; then
+@@ -82,1 +83,1 @@
+-if [ "$1" = install ]; then
++if [ "${1:-}" = install ]; then
 diff --git a/tools/android/build_llvm.sh b/tools/android/build_llvm.sh
 --- a/tools/android/build_llvm.sh
 +++ b/tools/android/build_llvm.sh
