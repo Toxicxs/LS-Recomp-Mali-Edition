@@ -190,13 +190,13 @@ Java_org_nativefive_vulkandiagnostic_PlumeVulkanProbe_runNative(JNIEnv* env, jcl
         auto bcUpload = device->createBuffer(plume::RenderBufferDesc::UploadBuffer(bcBytes));
         auto bcReadback = device->createBuffer(plume::RenderBufferDesc::ReadbackBuffer(bcBytes));
         if (!bcTexture || !bcUpload || !bcReadback) {
-            out << "FAIL: Plume BC-decoded texture resource allocation failed.\\n";
+            out << "FAIL: Plume BC-decoded texture resource allocation failed.\n";
             return env->NewStringUTF(out.str().c_str());
         }
         plume::RenderRange bcRange(0, bcBytes);
         void* bcUploadMemory = bcUpload->map(0, &bcRange);
         if (!bcUploadMemory) {
-            out << "FAIL: Plume BC-decoded upload map failed.\\n";
+            out << "FAIL: Plume BC-decoded upload map failed.\n";
             return env->NewStringUTF(out.str().c_str());
         }
         std::memcpy(bcUploadMemory, bcExpected.data(), static_cast<size_t>(bcBytes));
@@ -204,7 +204,7 @@ Java_org_nativefive_vulkandiagnostic_PlumeVulkanProbe_runNative(JNIEnv* env, jcl
         commands = queue->createCommandList();
         fence = device->createCommandFence();
         if (!commands || !fence) {
-            out << "FAIL: Plume BC-decoded transfer command allocation failed.\\n";
+            out << "FAIL: Plume BC-decoded transfer command allocation failed.\n";
             return env->NewStringUTF(out.str().c_str());
         }
         commands->begin();
@@ -225,7 +225,7 @@ Java_org_nativefive_vulkandiagnostic_PlumeVulkanProbe_runNative(JNIEnv* env, jcl
         queue->waitForCommandFence(fence.get());
         void* bcReadbackMemory = bcReadback->map(0, &bcRange);
         if (!bcReadbackMemory) {
-            out << "FAIL: Plume BC-decoded readback map failed.\\n";
+            out << "FAIL: Plume BC-decoded readback map failed.\n";
             return env->NewStringUTF(out.str().c_str());
         }
         const auto* bcActual = static_cast<const uint8_t*>(bcReadbackMemory);
@@ -239,14 +239,14 @@ Java_org_nativefive_vulkandiagnostic_PlumeVulkanProbe_runNative(JNIEnv* env, jcl
         }
         bcReadback->unmap(0, &bcRange);
         out << "Stage 22 decoder formats: ";
-        for (uint32_t i = 0; i < 5; ++i) out << bcNames[i] << (i == 4 ? "\\n" : ", ");
-        out << "Plume BC1-BC5 decoded RGBA8 upload/readback bytes: " << bcBytes << "\\n";
-        out << "Plume BC1-BC5 decoded RGBA8 mismatches: " << bcMismatches << "\\n";
+        for (uint32_t i = 0; i < 5; ++i) out << bcNames[i] << (i == 4 ? "\n" : ", ");
+        out << "Plume BC1-BC5 decoded RGBA8 upload/readback bytes: " << bcBytes << "\n";
+        out << "Plume BC1-BC5 decoded RGBA8 mismatches: " << bcMismatches << "\n";
         if (bcMismatches != 0) {
-            out << "FAIL: Plume BC-decoded texture transfer; first byte offset: " << bcFirstMismatch << ".\\n";
+            out << "FAIL: Plume BC-decoded texture transfer; first byte offset: " << bcFirstMismatch << ".\n";
             return env->NewStringUTF(out.str().c_str());
         }
-        out << "PASS: Plume BC1-BC5 CPU decode -> RGBA8 placed-footprint upload/readback.\\n";
+        out << "PASS: Plume BC1-BC5 CPU decode -> RGBA8 placed-footprint upload/readback.\n";
     } catch (const std::exception& error) {
         out << "FAIL: C++ exception: " << error.what() << "\n";
     } catch (...) {
