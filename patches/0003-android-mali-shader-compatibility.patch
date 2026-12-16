@@ -69,7 +69,8 @@ diff --git a/loader/src/install.cpp b/loader/src/install.cpp
 diff --git a/tools/android/make_kit.sh b/tools/android/make_kit.sh
 --- a/tools/android/make_kit.sh
 +++ b/tools/android/make_kit.sh
-@@ -35,2 +35,2 @@
+@@ -34,3 +34,3 @@
+ # XenosRecomp's shader header with the phone edits install.cpp PhoneShaders made on the PC:
 -# device-address float2 loads are split into scalars (UboConstants maps scalar loads only) and no
 -# 64-bit shift (the Adreno compiler asserts on it).
 +# device-address float2 loads are split into scalars (UboConstants maps scalar loads only); keep the
