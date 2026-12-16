@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "scripts/prepare-android-sources.sh"
+      - "scripts/test-android-support-java.py"
       - ".github/workflows/android-source-bootstrap.yml"
       - "patches/**"
   workflow_dispatch:
