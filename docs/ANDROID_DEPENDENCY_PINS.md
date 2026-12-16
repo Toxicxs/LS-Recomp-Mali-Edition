@@ -59,8 +59,10 @@ Run `bash scripts/prepare-android-sources.sh` from this repository to create a s
   prevents Java compilation errors from being swallowed during APK packaging.
 - `scripts/apply-android-mali-runtime-fallbacks.py` applies a narrow fallback to the pinned
   ReXGlue v0.10.0 source: Android may initialize without `vertexPipelineStoresAndAtomics`,
-  but the feature bit is never spoofed. Guest vertex-shader memory exports remain unsupported,
-  so draws requiring them can still fail. Regression checks run in source preparation and CI.
+  but the feature bit is never spoofed. Vertex memory-export draws remain blocked because the
+  pinned primitive scheduler does not select the translator's compute-shader mode and the
+  Vulkan command processor does not dispatch it. Source-preparation and CI tests audit this
+  boundary so the guard is not removed prematurely.
 
 Both downstream patches are applied in numeric order. The CI workflow also checks that the three upstream-maintained dependency patches apply to their exact SDK, Plume, and XenosRecomp revisions. The full patch-validation workflow passed on 2026-12-09. A clean patch check is not a native compile; Android SDK compilation and device texture validation remain.
 
