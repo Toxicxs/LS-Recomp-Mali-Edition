@@ -203,7 +203,18 @@ grep -Fq "INSTALAR E COMPILAR" "$UPSTREAM/tools/android/app/java/com/gtavrecomp/
 grep -Fq "Disco 1 — Instalação (ISO)" "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/SetupActivity.java"
 grep -Fq "Configuração do jogo" "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/BuildService.java"
 grep -Fq 'GTA V Recomp — Mali Edition' "$UPSTREAM/tools/android/app/AndroidManifest.xml"
-printf 'Brazilian Portuguese Android UI validation passed.\\n'
+grep -Fq 'setShortLabel("Suporte")' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/SetupActivity.java"
+grep -Fq 'supportButton.setText("Suporte e comunidade")' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/SetupActivity.java"
+grep -Fq 'supportButton.setOnClickListener' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/SetupActivity.java"
+test -s "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/SupportActivity.java"
+grep -Fq 'Compartilhar diagnóstico e logs' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/SupportActivity.java"
+grep -Fq 'Revisar antes de enviar' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/SupportActivity.java"
+grep -Fq 'Intent.ACTION_SEND' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/SupportActivity.java"
+grep -Fq 'Intent.EXTRA_TEXT' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/SupportActivity.java"
+grep -Fq 'startActivity(Intent.createChooser' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/SupportActivity.java"
+! grep -Eq 'HttpURLConnection|OkHttpClient|URLConnection' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/SupportActivity.java"
+grep -Fq 'com.gtavrecomp.app.SupportActivity' "$UPSTREAM/tools/android/app/AndroidManifest.xml"
+printf 'Brazilian Portuguese Android UI and support hub validation passed.\\n'
 
 printf '\nSource preparation complete.\n'
 printf 'Verified source archive SHA-256: %s\n' "$SOURCE_SHA256"
