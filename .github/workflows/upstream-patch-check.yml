@@ -96,7 +96,7 @@ jobs:
             "$UPSTREAM/gtav/CMakeLists.txt" \
             "$UPSTREAM/loader/src/install.cpp" \
             "$UPSTREAM/gtav/src/native/shader_compiler.cpp" \
-            "$UPSTREAM/gtav/src/native/textures.cpp" \\
+            "$UPSTREAM/gtav/src/native/textures.cpp" \
             "$UPSTREAM/tools/android/make_kit.sh"
 
       - name: Verify production Xenos texture layout path
