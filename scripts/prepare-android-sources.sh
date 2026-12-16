@@ -78,6 +78,45 @@ apply_patch "$UPSTREAM" "$ROOT/patches/0001-android-bc-texture-decode.patch"
 apply_patch "$UPSTREAM" "$ROOT/patches/0002-portable-android-build-environment.patch"
 apply_patch "$UPSTREAM" "$ROOT/patches/0003-android-mali-shader-compatibility.patch"
 
+# The official source bundle contains the pinned submodule working trees but intentionally
+# omits their per-checkout .git metadata. ReXGlue's upstream CMake guard checks for
+# .git directories, which is invalid for this verified source archive. Validate that
+# each required vendored source directory actually contains files instead.
+python3 - "$SDK/thirdparty/CMakeLists.txt" <<'PY'
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+source = path.read_text(encoding="utf-8")
+old = 'if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${submodule}/.git")'
+new = 'if(NOT IS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/${submodule}")'
+if old not in source:
+    raise SystemExit("Expected ReXGlue submodule metadata guard was not found")
+source = source.replace(old, new, 1)
+old_end = '''    message(FATAL_ERROR
+            "Git submodule '${submodule}' is not initialized.\\n"
+            "Please run: git submodule update --init --recursive\\n"
+            "from the repository root directory."
+        )
+    endif()'''
+new_end = '''    message(FATAL_ERROR
+            "Vendored dependency source '${submodule}' is missing from the verified source bundle."
+        )
+    endif()
+    file(GLOB _rexglue_dependency_entries
+        "${CMAKE_CURRENT_SOURCE_DIR}/${submodule}/*"
+        "${CMAKE_CURRENT_SOURCE_DIR}/${submodule}/.[!.]*")
+    if(NOT _rexglue_dependency_entries)
+        message(FATAL_ERROR
+            "Vendored dependency source '${submodule}' is empty in the verified source bundle."
+        )
+    endif()'''
+if old_end not in source:
+    raise SystemExit("Expected ReXGlue submodule validation block was not found")
+source = source.replace(old_end, new_end, 1)
+path.write_text(source, encoding="utf-8")
+PY
+
 python3 - "$UPSTREAM/tools/android/make_kit.sh" <<'PY'
 from pathlib import Path
 import re
