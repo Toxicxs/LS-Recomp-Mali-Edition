@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prepare the exact, complete public source bundle used for upstream Android v0.5.0.
+# Prepare the exact, complete public source bundle used for upstream Android v0.5.0-android.
 # The archive includes the matching ReXGlue, Plume, XenosRecomp and recursive submodule sources.
 # This downloads source only; it never accesses, extracts, or packages game files.
 set -euo pipefail
@@ -59,5 +59,5 @@ printf 'Upstream source: %s\n' "$UPSTREAM"
 printf 'ReXGlue SDK:     %s\n' "$SDK"
 printf 'Plume:           %s\n' "$PLUME"
 printf 'XenosRecomp:     %s\n' "$XENOS"
-printf '\nThe Android v0.5.0 setup path is now present in the source tree.\n'
+printf '\nThe Android v0.5.0-android setup path is now present in the source tree.\n'
 printf 'Next: verify the Mali-specific shader/runtime requirements before packaging a device APK.\n'
