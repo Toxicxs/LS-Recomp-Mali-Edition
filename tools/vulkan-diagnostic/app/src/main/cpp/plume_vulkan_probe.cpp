@@ -10,6 +10,8 @@
 #include <vector>
 #include <exception>
 
+extern "C" void DecodeBCBlockToRGBA(uint32_t format, const uint8_t* src, uint8_t* rgba);
+
 extern "C" JNIEXPORT jstring JNICALL
 Java_org_nativefive_vulkandiagnostic_PlumeVulkanProbe_runNative(JNIEnv* env, jclass) {
     std::ostringstream out;
@@ -165,6 +167,86 @@ Java_org_nativefive_vulkandiagnostic_PlumeVulkanProbe_runNative(JNIEnv* env, jcl
         out << "Verified mip subresources: " << totalMipsVerified
             << "; meaningful bytes compared: " << totalBytesVerified << ".\\n";
         out << "Not tested: BC-compressed Plume formats, GTA V texture cache, or game rendering.\\n";
+
+        // Stage 22: production BC1-BC5 decoder output through Plume placed-footprint transfer.
+        const uint8_t bc1[8] = {0x00,0xF8,0xE0,0x07,0,0,0,0};
+        const uint8_t bc2[16] = {0xAA,0xAA,0xAA,0xAA,0xAA,0xAA,0xAA,0xAA,0x00,0xF8,0xE0,0x07,0,0,0,0};
+        const uint8_t bc3[16] = {200,100,0,0,0,0,0,0,0x00,0xF8,0xE0,0x07,0,0,0,0};
+        const uint8_t bc4[8] = {200,100,0,0,0,0,0,0};
+        const uint8_t bc5[16] = {200,100,0,0,0,0,0,0,50,10,0,0,0,0,0,0};
+        const uint8_t* bcBlocks[5] = {bc1,bc2,bc3,bc4,bc5};
+        const char* bcNames[5] = {"BC1","BC2","BC3","BC4","BC5"};
+        constexpr uint32_t bcWidth = 20, bcHeight = 4;
+        constexpr uint64_t bcBytes = uint64_t(bcWidth) * bcHeight * 4u;
+        std::vector<uint8_t> bcExpected(static_cast<size_t>(bcBytes), 0);
+        for (uint32_t format = 1; format <= 5; ++format) {
+            uint8_t decoded[64] = {};
+            DecodeBCBlockToRGBA(format, bcBlocks[format - 1], decoded);
+            for (uint32_t row = 0; row < 4; ++row)
+                std::memcpy(bcExpected.data() + (row * bcWidth + (format - 1) * 4) * 4, decoded + row * 16, 16);
+        }
+        auto bcTexture = device->createTexture(plume::RenderTextureDesc::Texture2D(
+            bcWidth, bcHeight, 1, plume::RenderFormat::R8G8B8A8_UNORM));
+        auto bcUpload = device->createBuffer(plume::RenderBufferDesc::UploadBuffer(bcBytes));
+        auto bcReadback = device->createBuffer(plume::RenderBufferDesc::ReadbackBuffer(bcBytes));
+        if (!bcTexture || !bcUpload || !bcReadback) {
+            out << "FAIL: Plume BC-decoded texture resource allocation failed.\\n";
+            return env->NewStringUTF(out.str().c_str());
+        }
+        plume::RenderRange bcRange(0, bcBytes);
+        void* bcUploadMemory = bcUpload->map(0, &bcRange);
+        if (!bcUploadMemory) {
+            out << "FAIL: Plume BC-decoded upload map failed.\\n";
+            return env->NewStringUTF(out.str().c_str());
+        }
+        std::memcpy(bcUploadMemory, bcExpected.data(), static_cast<size_t>(bcBytes));
+        bcUpload->unmap(0, &bcRange);
+        commands = queue->createCommandList();
+        fence = device->createCommandFence();
+        if (!commands || !fence) {
+            out << "FAIL: Plume BC-decoded transfer command allocation failed.\\n";
+            return env->NewStringUTF(out.str().c_str());
+        }
+        commands->begin();
+        commands->barriers(plume::RenderBarrierStage::COPY,
+            plume::RenderTextureBarrier(bcTexture.get(), plume::RenderTextureLayout::COPY_DEST));
+        commands->copyTextureRegion(
+            plume::RenderTextureCopyLocation::Subresource(bcTexture.get(), 0),
+            plume::RenderTextureCopyLocation::PlacedFootprint(
+                bcUpload.get(), plume::RenderFormat::R8G8B8A8_UNORM, bcWidth, bcHeight, 1, bcWidth, 0));
+        commands->barriers(plume::RenderBarrierStage::COPY,
+            plume::RenderTextureBarrier(bcTexture.get(), plume::RenderTextureLayout::COPY_SOURCE));
+        commands->copyTextureRegion(
+            plume::RenderTextureCopyLocation::PlacedFootprint(
+                bcReadback.get(), plume::RenderFormat::R8G8B8A8_UNORM, bcWidth, bcHeight, 1, bcWidth, 0),
+            plume::RenderTextureCopyLocation::Subresource(bcTexture.get(), 0));
+        commands->end();
+        queue->executeCommandLists(commands.get(), fence.get());
+        queue->waitForCommandFence(fence.get());
+        void* bcReadbackMemory = bcReadback->map(0, &bcRange);
+        if (!bcReadbackMemory) {
+            out << "FAIL: Plume BC-decoded readback map failed.\\n";
+            return env->NewStringUTF(out.str().c_str());
+        }
+        const auto* bcActual = static_cast<const uint8_t*>(bcReadbackMemory);
+        uint32_t bcMismatches = 0;
+        uint64_t bcFirstMismatch = 0;
+        for (uint64_t i = 0; i < bcBytes; ++i) {
+            if (bcActual[i] != bcExpected[static_cast<size_t>(i)]) {
+                if (bcMismatches == 0) bcFirstMismatch = i;
+                ++bcMismatches;
+            }
+        }
+        bcReadback->unmap(0, &bcRange);
+        out << "Stage 22 decoder formats: ";
+        for (uint32_t i = 0; i < 5; ++i) out << bcNames[i] << (i == 4 ? "\\n" : ", ");
+        out << "Plume BC1-BC5 decoded RGBA8 upload/readback bytes: " << bcBytes << "\\n";
+        out << "Plume BC1-BC5 decoded RGBA8 mismatches: " << bcMismatches << "\\n";
+        if (bcMismatches != 0) {
+            out << "FAIL: Plume BC-decoded texture transfer; first byte offset: " << bcFirstMismatch << ".\\n";
+            return env->NewStringUTF(out.str().c_str());
+        }
+        out << "PASS: Plume BC1-BC5 CPU decode -> RGBA8 placed-footprint upload/readback.\\n";
     } catch (const std::exception& error) {
         out << "FAIL: C++ exception: " << error.what() << "\n";
     } catch (...) {
