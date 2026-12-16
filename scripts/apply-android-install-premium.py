@@ -45,7 +45,10 @@ once('''        TextView title = text("GTA V RECOMP", 26);
         homeButton.setBackgroundTintList(ColorStateList.valueOf(Color.rgb(25, 42, 34)));
         homeButton.setTextColor(Color.rgb(105, 255, 80));
         box.addView(homeButton);
-        box.addView(text("SOBRE A INSTALAÇÃO", 12)).setTextColor(Color.rgb(105, 255, 80));''',
+        TextView introHeading = text("SOBRE A INSTALAÇÃO", 12);
+        introHeading.setTextColor(Color.rgb(105, 255, 80));
+        introHeading.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        box.addView(introHeading);''',
      "branded installation header")
 
 # Add a section heading before the space-saving alternative paragraph.
