@@ -24,7 +24,7 @@ checks = {
     "cache hit log": "reusing validated generated C++ files" in cpp,
     "cache miss log": "generated C++ cache miss; running codegen" in cpp,
     "codegen skipped only on validated hit": "if (reuse_generated)" in cpp and "return true;" in cpp,
-    "workspace no longer wiped at build start": "fs::remove_all(BuildDir(), ec);" not in android_run,
+    "workspace cleanup happens only after successful link": android_run.find("fs::remove_all(BuildDir(), ec);") > android_run.find("if (!LinkAndroid(out_lib)) return Fail();"),
     "workspace preserved on failure": "if (e == null) deleteTree(build);" in java,
     "successful build still cleans workspace": "if (e == null) deleteTree(build);" in java,
 }
