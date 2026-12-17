@@ -37,41 +37,7 @@ if old_controls not in settings:
 if "addTextureBudgetControl(page);" not in settings:
     settings = settings.replace(old_controls, new_controls, 1)
 
-method_marker = "    private void addRenderScaleControl(LinearLayout page) {
-        final float[] scales = {0.50f, 0.75f, 1.00f, 1.25f};
-        final String[] labels = {"640 × 360  •  Econômica", "960 × 540  •  Equilibrada",
-            "1280 × 720  •  Nativa", "1600 × 900  •  Alta"};
-        TextView label = new TextView(this);
-        label.setTextColor(0xffffffff);
-        label.setTextSize(14);
-        label.setPadding(0, 22, 0, 4);
-        SeekBar slider = new SeekBar(this);
-        slider.setMax(scales.length - 1);
-        float saved = prefs.getFloat("vulkan_render_scale", 0.75f);
-        int selected = 1;
-        for (int i = 0; i < scales.length; i++)
-            if (Math.abs(scales[i] - saved) < 0.01f) selected = i;
-        slider.setProgress(selected);
-        label.setText("Resolução interna: " + labels[selected]);
-        slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                int index = Math.max(0, Math.min(scales.length - 1, progress));
-                label.setText("Resolução interna: " + labels[index]);
-                if (fromUser) prefs.edit().putFloat("vulkan_render_scale", scales[index]).apply();
-            }
-            @Override public void onStartTrackingTouch(SeekBar seekBar) {}
-            @Override public void onStopTrackingTouch(SeekBar seekBar) {}
-        });
-        page.addView(label);
-        page.addView(slider);
-        TextView hint = new TextView(this);
-        hint.setText("Ajusta a resolução dos gráficos 3D. Menor escala pode melhorar o desempenho; maior escala exige mais da GPU. Reinicie o jogo para aplicar.");
-        hint.setTextColor(0xffb8c5b5);
-        hint.setTextSize(12);
-        page.addView(hint);
-    }
-
-    private void addSwitch(LinearLayout page, String title, String description,"
+method_marker = "    private void addSwitch(LinearLayout page, String title, String description,"
 method = '''    private void addTextureBudgetControl(LinearLayout page) {
         final int[] values = {192, 256, 320, 384};
         TextView label = new TextView(this);
