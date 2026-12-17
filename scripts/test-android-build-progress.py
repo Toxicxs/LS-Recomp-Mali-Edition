@@ -19,7 +19,7 @@ for label, path in files.items():
 
 text = {name: path.read_text(encoding="utf-8") for name, path in files.items()}
 checks = {
-    "api callback": ("CompileProgress(size_t completed, size_t total", "api"),
+    "api callback": ("CompileProgress(std::size_t completed, std::size_t total", "api"),
     "JNI callback registration": ('GetMethodID(c, "onCompileProgress"', "jni"),
     "JNI callback forwarding": ("env_->CallVoidMethod(obj_, compile_", "jni"),
     "real completed/total reporting": ("ui_.CompileProgress(finished, sources.size()", "compiler"),
