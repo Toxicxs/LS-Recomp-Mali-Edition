@@ -35,8 +35,8 @@ s = replace_once(
     '  virtual void Progress(double fraction) = 0;         // 0..1 for the whole install\n',
     '  virtual void Progress(double fraction) = 0;         // 0..1 for the whole install\n'
     '  // C++ compile telemetry; elapsed_seconds is monotonic time since this compile stage began.\n'
-    '  virtual void CompileProgress(size_t completed, size_t total, const std::wstring& current_file,\n'
-    '                                uint64_t elapsed_seconds) {}\n',
+    '  virtual void CompileProgress(std::size_t completed, std::size_t total, const std::wstring& current_file,\n'
+    '                                std::uint64_t elapsed_seconds) {}\n',
     "InstallUi compile progress callback",
 )
 install_h.write_text(s, encoding="utf-8")
@@ -53,8 +53,8 @@ s = replace_once(
 s = replace_once(
     s,
     '  bool Cancelled() override { return env_->CallBooleanMethod(obj_, cancelled_); }\n',
-    '  void CompileProgress(size_t completed, size_t total, const std::wstring& current_file,\n'
-    '                       uint64_t elapsed_seconds) override {\n'
+    '  void CompileProgress(std::size_t completed, std::size_t total, const std::wstring& current_file,\n'
+    '                       std::uint64_t elapsed_seconds) override {\n'
     '    jstring file = env_->NewStringUTF(N(current_file).c_str());\n'
     '    env_->CallVoidMethod(obj_, compile_, jint(completed), jint(total), file, jlong(elapsed_seconds));\n'
     '    env_->DeleteLocalRef(file);\n'
@@ -158,7 +158,7 @@ s = replace_once(
     '        progress.setMax(1000);\n        box.addView(progress);\n        status = text("", 15);\n',
     '        progress.setMax(1000);\n        box.addView(progress);\n'
     '        compileProgress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);\n'
-    '        compileProgress.setMax(1000);\n'
+    '        compileProgress.setMax(1000);\n        compileProgress.setProgressTintList(ColorStateList.valueOf(Color.rgb(105, 255, 80)));\n        compileProgress.setProgressBackgroundTintList(ColorStateList.valueOf(Color.rgb(37, 48, 43)));\n'
     '        compileProgress.setVisibility(View.GONE);\n'
     '        box.addView(compileProgress);\n'
     '        compilePercent = text("Aguardando compilação C++", 15);\n'
