@@ -57,7 +57,11 @@ public class HomeActivity extends Activity {
         brand.setOrientation(LinearLayout.HORIZONTAL);
         brand.setGravity(Gravity.CENTER_VERTICAL);
         ImageView mark = new ImageView(this);
-        mark.setImageResource(R.drawable.ic_mali_brand_mark);
+        // The lightweight release packager invokes javac directly and does not generate
+        // the Android R.java class. Resolve the compiled vector resource at runtime.
+        int brandMarkId = getResources().getIdentifier(
+            "ic_mali_brand_mark", "drawable", getPackageName());
+        if (brandMarkId != 0) mark.setImageResource(brandMarkId);
         LinearLayout.LayoutParams markLp = new LinearLayout.LayoutParams(dp(54), dp(54));
         markLp.rightMargin = dp(13);
         brand.addView(mark, markLp);
