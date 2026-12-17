@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate original GTA V Recomp Mali Edition launcher icon resources."""
+"""Generate the original Mali Edition M/crown/controller Android launcher identity."""
 from pathlib import Path
 import sys
 import xml.etree.ElementTree as ET
@@ -14,77 +14,61 @@ app = Path(sys.argv[1]) / "tools/android/app"
 manifest = app / "AndroidManifest.xml"
 if not manifest.is_file():
     raise SystemExit("AndroidManifest.xml is missing")
-
 res = app / "res"
-(res / "drawable").mkdir(parents=True, exist_ok=True)
-(res / "mipmap-anydpi").mkdir(parents=True, exist_ok=True)
-(res / "mipmap-anydpi-v26").mkdir(parents=True, exist_ok=True)
-(res / "values").mkdir(parents=True, exist_ok=True)
+for folder in ("drawable", "mipmap-anydpi", "mipmap-anydpi-v26", "values"):
+    (res / folder).mkdir(parents=True, exist_ok=True)
 
-# Original geometric mark: neon-green angular V/processor motif on a near-black field.
+# The mark is deliberately bold and low-detail so the M/crown/gamepad reads at launcher size.
 foreground = """<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#05090F" android:pathData="M54,8 L94,31 L94,77 L54,100 L14,77 L14,31 Z" />
+    <path android:fillColor="#05090C" android:pathData="M0,0h108v108h-108z"/>
+    <path android:fillColor="#0B1710" android:pathData="M54,7 L97,31 L97,77 L54,101 L11,77 L11,31 Z"/>
     <path android:fillColor="#00000000" android:strokeColor="#75FF4B" android:strokeWidth="3"
-        android:pathData="M54,15 L87,34 L87,74 L54,93 L21,74 L21,34 Z" />
-    <path android:fillColor="#75FF4B" android:pathData="M29,37h9l16,30l16,-30h9L58,78h-8z" />
-    <path android:fillColor="#75FF4B" android:pathData="M48,24h12v5h-12z M48,79h12v5h-12z M12,51h9v6h-9z M87,51h9v6h-9z" />
-    <path android:fillColor="#D9FFCF" android:pathData="M51,47h6v6h-6z" />
+        android:pathData="M54,13 L91,34 L91,74 L54,95 L17,74 L17,34 Z"/>
+    <path android:fillColor="#75FF4B" android:pathData="M29,42 L39,42 L54,60 L69,42 L79,42 L79,76 L68,76 L68,59 L54,75 L40,59 L40,76 L29,76 Z"/>
+    <path android:fillColor="#D9FFCF" android:pathData="M23,28 L27,17 L37,25 L54,20 L71,25 L81,17 L85,28 L74,34 L34,34 Z"/>
+    <path android:fillColor="#75FF4B" android:pathData="M50,13h8v5h-8z"/>
+    <path android:fillColor="#05090C" android:pathData="M39,80h30c5,0 8,4 8,8v3c0,3 -3,5 -6,4l-8,-5h-18l-8,5c-3,1 -6,-1 -6,-4v-3c0,-4 3,-8 8,-8z"/>
+    <path android:fillColor="#75FF4B" android:pathData="M43,82h4v12h-4z M39,86h12v4h-12z M65,84a2.5,2.5 0,1 0,0.1 0z M72,90a2.5,2.5 0,1 0,0.1 0z"/>
 </vector>
 """
-(res / "drawable" / "ic_launcher_foreground.xml").write_text(foreground, encoding="utf-8")
+(res / "drawable/ic_launcher_foreground.xml").write_text(foreground, encoding="utf-8")
 
-# Reusable in-app brand mark: a crisp V-shaped GPU/chip monogram.
 brand_mark = """<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="72dp" android:height="72dp" android:viewportWidth="72" android:viewportHeight="72">
-    <path android:fillColor="#07100C" android:pathData="M36,3 L66,20 L66,52 L36,69 L6,52 L6,20 Z" />
+    <path android:fillColor="#07100C" android:pathData="M36,2 L67,20 L67,52 L36,70 L5,52 L5,20 Z"/>
     <path android:fillColor="#00000000" android:strokeColor="#75FF4B" android:strokeWidth="2"
-        android:pathData="M36,9 L60,23 L60,49 L36,63 L12,49 L12,23 Z" />
-    <path android:fillColor="#75FF4B" android:pathData="M18,25h7l11,22l11,-22h7L39,56h-4z" />
-    <path android:fillColor="#D9FFCF" android:pathData="M33,33h6v6h-6z" />
+        android:pathData="M36,8 L61,23 L61,49 L36,64 L11,49 L11,23 Z"/>
+    <path android:fillColor="#75FF4B" android:pathData="M17,29h7l12,14l12,-14h7v27h-8v-14l-11,12l-11,-12v14h-8z"/>
+    <path android:fillColor="#D9FFCF" android:pathData="M15,21l4,-9l8,6l9,-4l9,4l8,-6l4,9l-8,5h-34z"/>
+    <path android:fillColor="#07100C" android:pathData="M25,57h22c3,0 5,2 5,5v2l-7,-3h-18l-7,3v-2c0,-3 2,-5 5,-5z"/>
+    <path android:fillColor="#75FF4B" android:pathData="M28,58h3v7h-3z M26,60h7v3h-7z M43,59a1.7,1.7 0,1 0,0.1 0z M48,63a1.7,1.7 0,1 0,0.1 0z"/>
 </vector>
 """
-(res / "drawable" / "ic_mali_brand_mark.xml").write_text(brand_mark, encoding="utf-8")
+(res / "drawable/ic_mali_brand_mark.xml").write_text(brand_mark, encoding="utf-8")
 
-colors = res / "values" / "premium_icon_colors.xml"
-colors.write_text("""<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <color name="gtav_mali_icon_background">#05090F</color>
-</resources>
+(res / "values/premium_icon_colors.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>
+<resources><color name="gtav_mali_icon_background">#05090C</color></resources>
 """, encoding="utf-8")
 
-legacy = """<?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#05090F" android:pathData="M0,0h108v108h-108z" />
-    <path android:fillColor="#00000000" android:strokeColor="#75FF4B" android:strokeWidth="4"
-        android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M29,28 L45,75 L54,87 L63,75 L79,28" />
-    <path android:fillColor="#69FF50"
-        android:pathData="M25,24 L34,24 L45,56 L39,69 Z M74,24 L83,24 L69,69 L63,56 Z" />
-    <path android:fillColor="#69FF50"
-        android:pathData="M49,15 L59,15 L59,25 L49,25 Z M49,83 L59,83 L59,93 L49,93 Z M18,48h10v5h-10z M80,48h10v5h-10z" />
-</vector>
-"""
-(res / "mipmap-anydpi" / "ic_launcher.xml").write_text(legacy, encoding="utf-8")
-
+legacy = foreground.replace('android:width="108dp" android:height="108dp"', 'android:width="108dp" android:height="108dp"')
+(res / "mipmap-anydpi/ic_launcher.xml").write_text(legacy, encoding="utf-8")
 adaptive = """<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@color/gtav_mali_icon_background" />
-    <foreground android:drawable="@drawable/ic_launcher_foreground" />
+    <background android:drawable="@color/gtav_mali_icon_background"/>
+    <foreground android:drawable="@drawable/ic_launcher_foreground"/>
 </adaptive-icon>
 """
-(res / "mipmap-anydpi-v26" / "ic_launcher.xml").write_text(adaptive, encoding="utf-8")
+(res / "mipmap-anydpi-v26/ic_launcher.xml").write_text(adaptive, encoding="utf-8")
 
 tree = ET.parse(manifest)
-root = tree.getroot()
-application = root.find("application")
+application = tree.getroot().find("application")
 if application is None:
     raise SystemExit("AndroidManifest.xml has no application element")
 application.set(ANDROID + "icon", "@mipmap/ic_launcher")
 application.set(ANDROID + "roundIcon", "@mipmap/ic_launcher")
 ET.indent(tree, space="    ")
 tree.write(manifest, encoding="utf-8", xml_declaration=True)
-print("Original Mali Edition legacy and adaptive launcher icons generated.")
+print("Original Mali Edition M/crown/controller launcher identity generated.")
