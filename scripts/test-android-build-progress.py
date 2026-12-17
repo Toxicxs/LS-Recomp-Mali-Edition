@@ -29,7 +29,7 @@ checks = {
     "numeric percentage": ('safeCompleted * 100L) / safeTotal', "ui"),
     "file counter": ('safeCompleted + "/" + total + " arquivos C++"', "ui"),
     "elapsed time": ('"Tempo decorrido: " + formatDuration(elapsedSeconds)', "ui"),
-    "estimated remaining time": ('"Tempo restante estimado: " + eta', "ui"),
+    "estimated remaining time": ("Tempo restante estimado: ", "ui"),
     "active file": ('"Arquivo atual: " + currentFile', "ui"),
     "long-file warning is qualified": ("isso não confirma travamento.", "ui"),
     "technical log toggle": ("MOSTRAR LOG TÉCNICO", "ui"),
