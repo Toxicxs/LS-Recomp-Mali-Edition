@@ -41,6 +41,7 @@ The Android ARM64 public shell and its native libraries compile successfully in 
 - The Mali Edition Android setup and support hub are localized for Brazilian Portuguese (pt-BR).
 - The in-app support hub lets users prepare bug reports, suggestions, and optional diagnostic-log shares. Sharing is user-initiated; the app does not automatically upload logs or device data.
 - APK packaging preserves the complete build output in `build-apk.log` and uploads that log even when packaging fails, making the failing compiler or packaging step diagnosable.
+- The on-device C++ build screen reports completed/total source files, a real file-based percentage, the active source, elapsed time, an average-based ETA, a qualified long-file warning, and a toggleable technical log. See [compiler progress and diagnostics](docs/ANDROID_ON_DEVICE_COMPILER_PROGRESS.md).
 - The clean-room APK packages the Android setup and on-device compiler toolchain. It does not contain a prebuilt GTA V player library or game pack; those are separate, user-supplied/on-device steps.
 - The Mali-G57 compatibility fallback is validated separately. The unsupported Vulkan memexport path remains guarded and must not be treated as implemented until a real dispatch path and device validation exist.
 

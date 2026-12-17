@@ -147,6 +147,8 @@ python3 "$ROOT/scripts/apply-android-install-premium.py" "$UPSTREAM"
 python3 "$ROOT/scripts/apply-android-premium-ui.py" "$UPSTREAM"
 python3 "$ROOT/scripts/apply-android-brand-assets.py" "$UPSTREAM"
 python3 "$ROOT/scripts/apply-android-vulkan-settings.py" "$UPSTREAM"
+python3 "$ROOT/scripts/apply-android-build-progress.py" "$UPSTREAM"
+python3 "$ROOT/scripts/test-android-build-progress.py" "$UPSTREAM"
 
 # Make APK packaging failures observable and stop silently accepting Java compilation errors.
 python3 - "$UPSTREAM/tools/android/make_shell.sh" "$UPSTREAM/tools/android/build_apk.sh" <<'PY'
