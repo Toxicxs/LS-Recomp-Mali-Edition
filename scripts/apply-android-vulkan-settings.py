@@ -30,11 +30,16 @@ new_controls = old_controls + '''        addSwitch(page, "Sincronização vertic
             "Exibe o contador de quadros por segundo do renderer Vulkan durante o jogo.",
             "vulkan_fps_counter", false);
         addTextureBudgetControl(page);
+        addRenderScaleControl(page);
 '''
 if old_controls not in settings:
     raise SystemExit("SettingsActivity insertion point for Vulkan controls was not found")
 if "addTextureBudgetControl(page);" not in settings:
     settings = settings.replace(old_controls, new_controls, 1)
+elif "addRenderScaleControl(page);" not in settings:
+    settings = settings.replace(
+        "        addTextureBudgetControl(page);",
+        "        addTextureBudgetControl(page);\\n        addRenderScaleControl(page);", 1)
 
 method_marker = "    private void addSwitch(LinearLayout page, String title, String description,"
 method = '''    private void addTextureBudgetControl(LinearLayout page) {
@@ -69,8 +74,43 @@ if "private void addTextureBudgetControl(" not in settings:
         raise SystemExit("SettingsActivity helper insertion point was not found")
     settings = settings.replace(method_marker, method + method_marker, 1)
 
+render_method = '''    private void addRenderScaleControl(LinearLayout page) {
+        final float[] scales = {0.50f, 0.75f, 1.00f, 1.25f};
+        final String[] labels = {"640×360", "960×540", "1280×720", "1600×900"};
+        TextView label = new TextView(this);
+        label.setTextColor(0xffffffff);
+        label.setTextSize(14);
+        label.setPadding(0, 22, 0, 4);
+        SeekBar slider = new SeekBar(this);
+        slider.setMax(scales.length - 1);
+        float saved = prefs.getFloat("vulkan_render_scale", 0.75f);
+        int selected = 1;
+        for (int i = 0; i < scales.length; i++) {
+            if (Math.abs(scales[i] - saved) < 0.001f) selected = i;
+        }
+        slider.setProgress(selected);
+        label.setText("Resolução interna: " + scales[selected] + "x (" + labels[selected] + ")");
+        slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                int index = Math.max(0, Math.min(scales.length - 1, progress));
+                label.setText("Resolução interna: " + scales[index] + "x (" + labels[index] + ")");
+                if (fromUser) prefs.edit().putFloat("vulkan_render_scale", scales[index]).apply();
+            }
+            @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+            @Override public void onStopTrackingTouch(SeekBar seekBar) {}
+        });
+        page.addView(label);
+        page.addView(slider);
+    }
+
+'''
+if "private void addRenderScaleControl(" not in settings:
+    if method_marker not in settings:
+        raise SystemExit("SettingsActivity render-scale helper insertion point was not found")
+    settings = settings.replace(method_marker, render_method + method_marker, 1)
+
 old_note = 'note.setText("GRÁFICOS E DESEMPENHO\\nAs opções avançadas de Vulkan, resolução e limite de FPS serão adicionadas quando estiverem conectadas ao motor do jogo. Nenhum ajuste fictício será exibido.");'
-new_note = 'note.setText("GRÁFICOS E DESEMPENHO\\nVSync, contador de FPS e orçamento de texturas são enviados ao renderer Vulkan na próxima inicialização do jogo. A resolução interna ainda não possui um controle seguro disponível.");'
+new_note = 'note.setText("GRÁFICOS E DESEMPENHO\\nResolução interna, VSync, contador de FPS e orçamento de texturas são enviados ao renderer Vulkan na próxima inicialização do jogo.");'
 if old_note in settings:
     settings = settings.replace(old_note, new_note, 1)
 
@@ -84,6 +124,10 @@ injection = '''        // Apply persisted UI preferences after defaults and user
         if (textureBudget != 192 && textureBudget != 256 && textureBudget != 320 && textureBudget != 384)
             textureBudget = 384;
         args.add("--gtav_native_texture_budget_mb=" + textureBudget);
+        float renderScale = rendererPrefs.getFloat("vulkan_render_scale", 0.75f);
+        if (renderScale != 0.50f && renderScale != 0.75f &&
+            renderScale != 1.00f && renderScale != 1.25f) renderScale = 0.75f;
+        args.add("--gtav_native_render_scale=" + Float.toString(renderScale));
 '''
 if injection.strip() not in game:
     if marker not in game:
@@ -92,4 +136,4 @@ if injection.strip() not in game:
 
 settings_path.write_text(settings, encoding="utf-8")
 game_path.write_text(game, encoding="utf-8")
-print("Vulkan VSync, FPS counter and bounded texture-budget preferences connected to GameActivity arguments.")
+print("Vulkan render scale, VSync, FPS counter and bounded texture-budget preferences connected to GameActivity arguments.")
