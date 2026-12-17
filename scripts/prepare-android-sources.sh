@@ -255,12 +255,13 @@ grep -Fq 'startActivity(Intent.createChooser' "$UPSTREAM/tools/android/app/java/
 ! grep -Eq 'HttpURLConnection|OkHttpClient|URLConnection' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/SupportActivity.java"
 grep -Fq 'com.gtavrecomp.app.SupportActivity' "$UPSTREAM/tools/android/app/AndroidManifest.xml"
 test -s "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/HomeActivity.java"
-grep -Fq 'CENTRAL DO PROJETO' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/HomeActivity.java"
-grep -Fq 'Biblioteca e arquivos' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/HomeActivity.java"
-grep -Fq 'Diagnóstico Mali' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/HomeActivity.java"
+grep -Fq 'CENTRAL DE CONTROLE' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/HomeActivity.java"
+grep -Fq 'Biblioteca' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/HomeActivity.java"
+grep -Fq 'Diagnóstico do dispositivo' "$UPSTREAM/tools/android/app/java/com/gtavrecomp/app/HomeActivity.java"
 grep -Fq 'com.gtavrecomp.app.HomeActivity' "$UPSTREAM/tools/android/app/AndroidManifest.xml"
 grep -Fq 'android:icon="@mipmap/ic_launcher"' "$UPSTREAM/tools/android/app/AndroidManifest.xml"
 test -s "$UPSTREAM/tools/android/app/res/mipmap-anydpi-v26/ic_launcher.xml"
+grep -Fq 'M/crown/controller' "$ROOT/scripts/apply-android-brand-assets.py"
 printf 'Brazilian Portuguese Android UI, premium dashboard and support hub validation passed.\\n'
 
 printf '\nSource preparation complete.\n'

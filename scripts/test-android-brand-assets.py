@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate generated original launcher icon resources and manifest wiring."""
+"""Validate the crowned M/gamepad launcher identity and manifest wiring."""
 from pathlib import Path
 import subprocess
 import sys
@@ -37,6 +37,15 @@ with tempfile.TemporaryDirectory(prefix="android-brand-assets-") as tmp:
     assert adaptive.tag == "adaptive-icon"
     assert adaptive.find("background") is not None
     assert adaptive.find("foreground") is not None
-    assert "69FF50" in files[0].read_text(encoding="utf-8")
-    assert "69FF50" in files[1].read_text(encoding="utf-8")
-    print("PASS: legacy vector and adaptive Mali Edition launcher icon resources are valid.")
+    foreground = files[0].read_text(encoding="utf-8")
+    mark = files[1].read_text(encoding="utf-8")
+    assert "75FF4B" in foreground and "75FF4B" in mark
+    # Validate vector structure, not implementation-specific path coordinates.
+    foreground_root = ET.fromstring(foreground)
+    mark_root = ET.fromstring(mark)
+    assert foreground_root.tag == "vector" and mark_root.tag == "vector"
+    assert len(foreground_root.findall("path")) >= 4
+    assert len(mark_root.findall("path")) >= 3
+    assert "android:pathData" in foreground and "android:pathData" in mark
+    assert "M/crown/controller" in SCRIPT.read_text(encoding="utf-8")
+    print("PASS: crowned M/gamepad legacy vector and adaptive launcher icon resources are valid.")
