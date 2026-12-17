@@ -25,17 +25,12 @@ res = app / "res"
 foreground = """<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#00000000" android:strokeColor="#69FF50" android:strokeWidth="5"
-        android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M29,28 L45,75 L54,87 L63,75 L79,28" />
-    <path android:fillColor="#69FF50"
-        android:pathData="M25,24 L34,24 L45,56 L39,69 Z M74,24 L83,24 L69,69 L63,56 Z" />
-    <path android:fillColor="#69FF50"
-        android:pathData="M49,15 L59,15 L59,25 L49,25 Z M49,83 L59,83 L59,93 L49,93 Z" />
-    <path android:fillColor="#69FF50"
-        android:pathData="M18,48 L28,48 L28,53 L18,53 Z M80,48 L90,48 L90,53 L80,53 Z" />
-    <path android:fillColor="#69FF50"
-        android:pathData="M20,46 L24,42 L28,46 L24,50 Z M80,46 L84,42 L88,46 L84,50 Z" />
+    <path android:fillColor="#05090F" android:pathData="M54,8 L94,31 L94,77 L54,100 L14,77 L14,31 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#75FF4B" android:strokeWidth="3"
+        android:pathData="M54,15 L87,34 L87,74 L54,93 L21,74 L21,34 Z" />
+    <path android:fillColor="#75FF4B" android:pathData="M29,37h9l16,30l16,-30h9L58,78h-8z" />
+    <path android:fillColor="#75FF4B" android:pathData="M48,24h12v5h-12z M48,79h12v5h-12z M12,51h9v6h-9z M87,51h9v6h-9z" />
+    <path android:fillColor="#D9FFCF" android:pathData="M51,47h6v6h-6z" />
 </vector>
 """
 (res / "drawable" / "ic_launcher_foreground.xml").write_text(foreground, encoding="utf-8")
@@ -44,10 +39,11 @@ foreground = """<?xml version="1.0" encoding="utf-8"?>
 brand_mark = """<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="72dp" android:height="72dp" android:viewportWidth="72" android:viewportHeight="72">
-    <path android:fillColor="#0D151E" android:pathData="M8,8h56v56h-56z" />
-    <path android:fillColor="#69FF50" android:pathData="M16,18h8l12,31l12,-31h8L39,57h-6z" />
-    <path android:fillColor="#69FF50" android:pathData="M9,28h8v5H9z M55,28h8v5h-8z M33,8h6v7h-6z M33,57h6v7h-6z" />
-    <path android:fillColor="#0D151E" android:pathData="M29,31h14v5H29z" />
+    <path android:fillColor="#07100C" android:pathData="M36,3 L66,20 L66,52 L36,69 L6,52 L6,20 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#75FF4B" android:strokeWidth="2"
+        android:pathData="M36,9 L60,23 L60,49 L36,63 L12,49 L12,23 Z" />
+    <path android:fillColor="#75FF4B" android:pathData="M18,25h7l11,22l11,-22h7L39,56h-4z" />
+    <path android:fillColor="#D9FFCF" android:pathData="M33,33h6v6h-6z" />
 </vector>
 """
 (res / "drawable" / "ic_mali_brand_mark.xml").write_text(brand_mark, encoding="utf-8")
@@ -63,7 +59,7 @@ legacy = """<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
     <path android:fillColor="#05090F" android:pathData="M0,0h108v108h-108z" />
-    <path android:fillColor="#00000000" android:strokeColor="#69FF50" android:strokeWidth="4"
+    <path android:fillColor="#00000000" android:strokeColor="#75FF4B" android:strokeWidth="4"
         android:strokeLineCap="round" android:strokeLineJoin="round"
         android:pathData="M29,28 L45,75 L54,87 L63,75 L79,28" />
     <path android:fillColor="#69FF50"
