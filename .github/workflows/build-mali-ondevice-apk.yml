@@ -244,3 +244,4 @@ jobs:
 
 # Rebuild after validating Android launcher resource compilation and overlay packaging.
 # Explicitly rebuild the APK for the refreshed crowned-M launcher identity.
+# Rebuild APK with the native C++ progress and diagnostics panel.
