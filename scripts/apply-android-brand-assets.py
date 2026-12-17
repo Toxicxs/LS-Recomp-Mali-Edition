@@ -40,6 +40,18 @@ foreground = """<?xml version="1.0" encoding="utf-8"?>
 """
 (res / "drawable" / "ic_launcher_foreground.xml").write_text(foreground, encoding="utf-8")
 
+# Reusable in-app brand mark: a crisp V-shaped GPU/chip monogram.
+brand_mark = """<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="72dp" android:height="72dp" android:viewportWidth="72" android:viewportHeight="72">
+    <path android:fillColor="#0D151E" android:pathData="M8,8h56v56h-56z" />
+    <path android:fillColor="#69FF50" android:pathData="M16,18h8l12,31l12,-31h8L39,57h-6z" />
+    <path android:fillColor="#69FF50" android:pathData="M9,28h8v5H9z M55,28h8v5h-8z M33,8h6v7h-6z M33,57h6v7h-6z" />
+    <path android:fillColor="#0D151E" android:pathData="M29,31h14v5H29z" />
+</vector>
+"""
+(res / "drawable" / "ic_mali_brand_mark.xml").write_text(brand_mark, encoding="utf-8")
+
 colors = res / "values" / "premium_icon_colors.xml"
 colors.write_text("""<?xml version="1.0" encoding="utf-8"?>
 <resources>
