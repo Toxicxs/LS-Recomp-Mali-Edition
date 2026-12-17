@@ -56,6 +56,9 @@ class GameActivity {
         '"vulkan_texture_budget_mb"',
         "Orçamento de texturas Vulkan",
         "addTextureBudgetControl(page);",
+        "addRenderScaleControl(page);",
+        "Resolução interna:",
+        'prefs.getFloat("vulkan_render_scale", 0.75f)',
     ]
     required_game = [
         'getSharedPreferences("setup", MODE_PRIVATE)',
@@ -63,6 +66,9 @@ class GameActivity {
         '"--gtav_native_fps="',
         '"--gtav_native_texture_budget_mb="',
         "textureBudget != 192",
+        '"--gtav_native_render_scale="',
+        'rendererPrefs.getFloat("vulkan_render_scale", 0.75f)',
+        "renderScale != 1.25f",
     ]
     missing = [x for x in required_settings if x not in settings]
     missing += [x for x in required_game if x not in game]
@@ -70,7 +76,7 @@ class GameActivity {
         raise SystemExit("FAIL: missing Vulkan settings bridge elements: " + ", ".join(missing))
     stubs = {
         "android/content/Context.java": """package android.content; import android.content.res.Resources; public class Context { public static final int MODE_PRIVATE=0; public Resources getResources(){return new Resources();} public SharedPreferences getSharedPreferences(String n,int m){return null;} }""",
-        "android/content/SharedPreferences.java": """package android.content; public interface SharedPreferences { boolean getBoolean(String k,boolean d); int getInt(String k,int d); Editor edit(); interface Editor { Editor putBoolean(String k,boolean v); Editor putInt(String k,int v); void apply(); } }""",
+        "android/content/SharedPreferences.java": """package android.content; public interface SharedPreferences { boolean getBoolean(String k,boolean d); int getInt(String k,int d); float getFloat(String k,float d); Editor edit(); interface Editor { Editor putBoolean(String k,boolean v); Editor putInt(String k,int v); Editor putFloat(String k,float v); void apply(); } }""",
         "android/content/res/Resources.java": """package android.content.res; public class Resources { public DisplayMetrics getDisplayMetrics(){return new DisplayMetrics();} public static class DisplayMetrics { public float density=1.0f; } }""",
         "android/app/Activity.java": """package android.app; import android.content.Context; import android.os.Bundle; import android.view.View; public class Activity extends Context { protected void onCreate(Bundle b){} public void setContentView(View v){} public void finish(){} }""",
         "android/os/Bundle.java": """package android.os; public class Bundle {}""",
