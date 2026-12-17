@@ -1,6 +1,11 @@
 name: Linux to Android ARM64 Cross-Compile Smoke Test
 
 on:
+  push:
+    paths:
+      - ".github/workflows/linux-android-arm64-cross-compile.yml"
+      - "scripts/test-linux-android-arm64-cross-compile.sh"
+      - "docs/LINUX_ANDROID_ARM64_CROSS_COMPILE_TEST.md"
   pull_request:
     paths:
       - ".github/workflows/linux-android-arm64-cross-compile.yml"
