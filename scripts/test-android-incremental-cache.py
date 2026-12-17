@@ -13,13 +13,18 @@ for p in (install, setup):
         raise SystemExit(f"FAIL: missing {p}")
 cpp = install.read_text(encoding="utf-8")
 java = setup.read_text(encoding="utf-8")
+run_start = cpp.find("bool RunAndroidOnDevice(const fs::path& tools")
+run_end = cpp.find('Log(L"---- game build finished")', run_start)
+if run_start < 0 or run_end < 0:
+    raise SystemExit("FAIL: could not isolate Android on-device build function")
+android_run = cpp[run_start:run_end]
 checks = {
     "manifest hash validation": "GeneratedCacheValid()" in cpp and "sha != expected.sha256" in cpp,
     "manifest size validation": "size != expected.size" in cpp,
     "cache hit log": "reusing validated generated C++ files" in cpp,
     "cache miss log": "generated C++ cache miss; running codegen" in cpp,
     "codegen skipped only on validated hit": "if (reuse_generated)" in cpp and "return true;" in cpp,
-    "workspace no longer wiped at build start": "fs::remove_all(BuildDir(), ec);" not in cpp,
+    "workspace no longer wiped at build start": "fs::remove_all(BuildDir(), ec);" not in android_run,
     "workspace preserved on failure": "if (e == null) deleteTree(build);" in java,
     "successful build still cleans workspace": "if (e == null) deleteTree(build);" in java,
 }
