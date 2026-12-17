@@ -150,6 +150,10 @@ python3 "$ROOT/scripts/apply-android-vulkan-settings.py" "$UPSTREAM"
 python3 "$ROOT/scripts/apply-android-build-progress.py" "$UPSTREAM"
 python3 "$ROOT/scripts/test-android-build-progress.py" "$UPSTREAM"
 
+# Preserve and validate generated C++ across interrupted on-device builds.
+python3 "$ROOT/scripts/apply-android-incremental-cache.py" "$UPSTREAM"
+python3 "$ROOT/scripts/test-android-incremental-cache.py" "$UPSTREAM"
+
 # Make APK packaging failures observable and stop silently accepting Java compilation errors.
 python3 - "$UPSTREAM/tools/android/make_shell.sh" "$UPSTREAM/tools/android/build_apk.sh" <<'PY'
 from pathlib import Path
