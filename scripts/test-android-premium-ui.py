@@ -35,7 +35,7 @@ with tempfile.TemporaryDirectory(prefix="premium-android-ui-") as tmp:
     required = [
         "GTA V RECOMP", "MALI EDITION", "NATIVE ANDROID EXPERIENCE",
         "R.drawable.ic_mali_brand_mark", "CENTRAL DO PROJETO",
-        "text(" + '"CENTRAL DO PROJETO", 10, GREEN' + "),
+        'TextView status = text("CENTRAL DO PROJETO", 10, GREEN, true)',
         "Biblioteca e arquivos", "Instalação e compilação", "Configurações",
         "Diagnóstico Mali", "Suporte e comunidade",
         "open(SetupActivity.class)", "open(SettingsActivity.class)",
