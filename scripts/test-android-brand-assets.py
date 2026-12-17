@@ -25,6 +25,7 @@ with tempfile.TemporaryDirectory(prefix="android-brand-assets-") as tmp:
     res = app / "res"
     files = [
         res / "drawable/ic_launcher_foreground.xml",
+        res / "drawable/ic_mali_brand_mark.xml",
         res / "mipmap-anydpi/ic_launcher.xml",
         res / "mipmap-anydpi-v26/ic_launcher.xml",
         res / "values/premium_icon_colors.xml",
