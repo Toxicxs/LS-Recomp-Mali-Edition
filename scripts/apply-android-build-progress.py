@@ -155,7 +155,7 @@ s = replace_once(
 )
 s = replace_once(
     s,
-    '        progress.setMax(1000);\n        box.addView(progress);\n        status = text("", 15);\n',
+    '        progress.setMax(1000);\n        progress.setProgressTintList(ColorStateList.valueOf(Color.rgb(105, 255, 80)));\n        progress.setProgressBackgroundTintList(ColorStateList.valueOf(Color.rgb(37, 48, 43)));\n        LinearLayout.LayoutParams progressParams = new LinearLayout.LayoutParams(-1, dp(8));\n        progressParams.topMargin = dp(8);\n        box.addView(progress, progressParams);\n        status = text("AGUARDANDO ARQUIVOS", 14);\n',
     '        progress.setMax(1000);\n        box.addView(progress);\n'
     '        compileProgress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);\n'
     '        compileProgress.setMax(1000);\n        compileProgress.setProgressTintList(ColorStateList.valueOf(Color.rgb(105, 255, 80)));\n        compileProgress.setProgressBackgroundTintList(ColorStateList.valueOf(Color.rgb(37, 48, 43)));\n'
