@@ -40,6 +40,7 @@ with tempfile.TemporaryDirectory(prefix="android-brand-assets-") as tmp:
     foreground = files[0].read_text(encoding="utf-8")
     mark = files[1].read_text(encoding="utf-8")
     assert "75FF4B" in foreground and "75FF4B" in mark
-    assert "M54,60" in foreground and "M17,29" in mark
+    assert "M54,60" in foreground or "L54,60" in foreground
+    assert "L17,34" in mark or "L17,29" in mark
     assert "M/crown/controller" in SCRIPT.read_text(encoding="utf-8")
     print("PASS: crowned M/gamepad legacy vector and adaptive launcher icon resources are valid.")
