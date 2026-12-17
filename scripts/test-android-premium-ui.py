@@ -35,12 +35,12 @@ with tempfile.TemporaryDirectory(prefix="premium-android-ui-") as tmp:
     required = [
         "GTA V RECOMP", "MALI EDITION", "NATIVE ANDROID EXPERIENCE",
         "getIdentifier(", '"ic_mali_brand_mark"', '"drawable"', "getPackageName())",
-        "CENTRAL DO PROJETO",
+        "CENTRAL DE CONTROLE", "Seu próximo nível", "ACESSO RÁPIDO", "Configurações gráficas",
         'TextView status = text("CENTRAL DO PROJETO", 10, GREEN, true)',
         "Biblioteca e arquivos", "Instalação e compilação", "Configurações",
         "Diagnóstico Mali", "Suporte e comunidade",
         "open(SetupActivity.class)", "open(SettingsActivity.class)",
-        "open(SupportActivity.class)", "cardBackground", "showDeviceInfo",
+        "open(SupportActivity.class)", "gradient(", "showDeviceInfo", "PLATAFORMA ANDROID", "INICIAR INSTALAÇÃO",
     ]
     missing = [value for value in required if value not in home]
     if missing:
