@@ -101,6 +101,8 @@ jobs:
           grep -Fq "Mostrar informações técnicas" "$APP/java/com/gtavrecomp/app/SettingsActivity.java"
           grep -Fq "com.gtavrecomp.app.SettingsActivity" "$APP/AndroidManifest.xml"
           echo "PASS: pt-BR setup, persisted settings screen, notifications and launcher label verified."
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-android-build-progress.py" "$GITHUB_WORKSPACE/scripts/test-android-build-progress.py"
+          python3 "$GITHUB_WORKSPACE/scripts/test-android-build-progress.py" "$UPSTREAM"
 
       - name: Validate patched Android APK packaging scripts
         shell: bash
