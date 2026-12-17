@@ -33,132 +33,142 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-/** Branded launcher dashboard. Existing setup/build flows remain in SetupActivity. */
+/** Mali Edition's refreshed, premium launcher dashboard. */
 public class HomeActivity extends Activity {
-    private static final int BG = Color.rgb(5, 9, 15);
-    private static final int PANEL = Color.rgb(13, 21, 30);
-    private static final int GREEN = Color.rgb(105, 255, 80);
-    private static final int MUTED = Color.rgb(155, 174, 164);
+    private static final int BG = Color.rgb(5, 8, 12);
+    private static final int PANEL = Color.rgb(14, 20, 27);
+    private static final int PANEL_ALT = Color.rgb(18, 29, 31);
+    private static final int GREEN = Color.rgb(117, 255, 75);
+    private static final int WHITE = Color.rgb(244, 248, 245);
+    private static final int MUTED = Color.rgb(143, 160, 153);
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().setStatusBarColor(BG);
         getWindow().setNavigationBarColor(BG);
         getWindow().getDecorView().setSystemUiVisibility(0);
+
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         scroll.setBackgroundColor(BG);
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
-        int pad = dp(20);
-        page.setPadding(pad, dp(22), pad, dp(24));
+        page.setPadding(dp(20), dp(22), dp(20), dp(28));
 
-        LinearLayout brand = new LinearLayout(this);
-        brand.setOrientation(LinearLayout.HORIZONTAL);
-        brand.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout top = new LinearLayout(this);
+        top.setGravity(Gravity.CENTER_VERTICAL);
         ImageView mark = new ImageView(this);
-        // The lightweight release packager invokes javac directly and does not generate
-        // the Android R.java class. Resolve the compiled vector resource at runtime.
-        int brandMarkId = getResources().getIdentifier(
-            "ic_mali_brand_mark", "drawable", getPackageName());
-        if (brandMarkId != 0) mark.setImageResource(brandMarkId);
-        LinearLayout.LayoutParams markLp = new LinearLayout.LayoutParams(dp(54), dp(54));
+        int markId = getResources().getIdentifier("ic_mali_brand_mark", "drawable", getPackageName());
+        if (markId != 0) mark.setImageResource(markId);
+        LinearLayout.LayoutParams markLp = new LinearLayout.LayoutParams(dp(58), dp(58));
         markLp.rightMargin = dp(13);
-        brand.addView(mark, markLp);
-        LinearLayout wordmark = new LinearLayout(this);
-        wordmark.setOrientation(LinearLayout.VERTICAL);
-        TextView eyebrow = text("NATIVE ANDROID EXPERIENCE", 9, GREEN, true);
-        eyebrow.setLetterSpacing(0.15f);
-        wordmark.addView(eyebrow);
-        TextView title = text("GTA V RECOMP", 25, Color.WHITE, true);
-        title.setTypeface(Typeface.create("sans-serif-black", Typeface.NORMAL));
-        title.setPadding(0, dp(2), 0, 0);
-        wordmark.addView(title);
-        TextView edition = text("MALI EDITION  •  VULKAN", 11, GREEN, true);
-        edition.setLetterSpacing(0.10f);
-        edition.setPadding(0, dp(1), 0, 0);
-        wordmark.addView(edition);
-        brand.addView(wordmark, new LinearLayout.LayoutParams(0, -2, 1));
-        page.addView(brand);
-        TextView buildLine = text("ANDROID 15 READY  /  ARM64", 9, MUTED, true);
-        buildLine.setLetterSpacing(0.10f);
-        buildLine.setPadding(0, dp(12), 0, dp(17));
-        page.addView(buildLine);
+        top.addView(mark, markLp);
+        LinearLayout brand = new LinearLayout(this);
+        brand.setOrientation(LinearLayout.VERTICAL);
+        TextView overline = text("PLATAFORMA ANDROID  •  ARM64", 9, GREEN, true);
+        overline.setLetterSpacing(0.12f);
+        brand.addView(overline);
+        TextView name = text("MALI EDITION", 23, WHITE, true);
+        name.setTypeface(Typeface.create("sans-serif-black", Typeface.NORMAL));
+        brand.addView(name);
+        TextView sub = text("GTA V RECOMP  /  VULKAN", 10, MUTED, true);
+        sub.setLetterSpacing(0.10f);
+        brand.addView(sub);
+        top.addView(brand, new LinearLayout.LayoutParams(0, -2, 1));
+        page.addView(top);
 
-        LinearLayout hero = panel();
+        LinearLayout statusLine = new LinearLayout(this);
+        statusLine.setGravity(Gravity.CENTER_VERTICAL);
+        statusLine.setPadding(0, dp(17), 0, dp(15));
+        TextView ready = pill("●  AMBIENTE PREPARADO", GREEN, Color.rgb(21, 47, 29));
+        statusLine.addView(ready);
+        TextView version = text("ANDROID " + Build.VERSION.RELEASE, 9, MUTED, true);
+        version.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+        statusLine.addView(version, new LinearLayout.LayoutParams(0, -2, 1));
+        page.addView(statusLine);
+
+        LinearLayout hero = new LinearLayout(this);
         hero.setOrientation(LinearLayout.VERTICAL);
-        hero.setPadding(dp(18), dp(20), dp(18), dp(18));
-        hero.setBackground(cardBackground(Color.rgb(67, 135, 67), 22));
-        TextView status = text("CENTRAL DO PROJETO", 10, GREEN, true);
-        status.setLetterSpacing(0.12f);
-        status.setPadding(dp(10), dp(6), dp(10), dp(6));
-        status.setBackground(cardBackground(Color.rgb(31, 74, 43), 8));
-        hero.addView(status);
-        TextView headline = text("Sua experiência começa aqui.", 22, Color.WHITE, true);
-        headline.setLineSpacing(dp(3), 1.02f);
-        headline.setPadding(0, dp(12), 0, dp(6));
+        hero.setPadding(dp(19), dp(20), dp(19), dp(19));
+        hero.setBackground(gradient(new int[]{Color.rgb(21, 48, 35), Color.rgb(12, 22, 26)}, 22, GREEN, 1));
+        TextView eyebrow = text("CENTRAL DE CONTROLE", 10, GREEN, true);
+        eyebrow.setLetterSpacing(0.16f);
+        hero.addView(eyebrow);
+        TextView headline = text("Seu próximo nível\ncomeça no setup.", 27, WHITE, true);
+        headline.setTypeface(Typeface.create("sans-serif-black", Typeface.NORMAL));
+        headline.setLineSpacing(dp(2), 1.0f);
+        headline.setPadding(0, dp(11), 0, dp(8));
         hero.addView(headline);
-        TextView copy = text("Prepare seus arquivos, acompanhe a compilação local e ajuste as opções gráficas do seu dispositivo.", 13, MUTED, false);
-        copy.setLineSpacing(dp(3), 1.05f);
-        hero.addView(copy);
-        TextView start = action("ABRIR CENTRAL DE INSTALAÇÃO", "Prepare e compile usando seus próprios arquivos.", GREEN);
+        TextView description = text("Prepare os arquivos do jogo e gere o ambiente local de execução. Tudo organizado em um só lugar.", 13, MUTED, false);
+        description.setLineSpacing(dp(3), 1.0f);
+        hero.addView(description);
+        TextView start = action("INICIAR INSTALAÇÃO", "Abrir central de preparação   ›", GREEN);
         LinearLayout.LayoutParams startLp = new LinearLayout.LayoutParams(-1, -2);
-        startLp.topMargin = dp(18);
+        startLp.topMargin = dp(19);
         hero.addView(start, startLp);
         start.setOnClickListener(v -> open(SetupActivity.class));
         page.addView(hero);
 
-        section(page, "ÁREAS DO APLICATIVO", "Acesse as ferramentas principais");
-        addCard(page, "01", "Biblioteca e arquivos", "Verifique ou selecione os arquivos do jogo", "ABRIR", () -> open(SetupActivity.class));
-        addCard(page, "02", "Instalação e compilação", "Acompanhe o fluxo de preparação no dispositivo", "ACESSAR", () -> open(SetupActivity.class));
-        addCard(page, "03", "Configurações", "Preferências do app e parâmetros gráficos Vulkan", "CONFIGURAR", () -> open(SettingsActivity.class));
-        addCard(page, "04", "Diagnóstico Mali", "Informações do Android e arquitetura do aparelho", "VER DADOS", this::showDeviceInfo);
-        addCard(page, "05", "Suporte e comunidade", "Guias, sugestões e compartilhamento voluntário de logs", "ABRIR", () -> open(SupportActivity.class));
+        section(page, "ACESSO RÁPIDO", "Ferramentas e áreas do projeto");
+        addFeature(page, "01", "Biblioteca", "Arquivos e conteúdo do jogo", "›", PANEL_ALT, () -> open(SetupActivity.class));
+        addFeature(page, "02", "Instalação e compilação", "Preparação do Game Pack no dispositivo", "›", PANEL, () -> open(SetupActivity.class));
+        addFeature(page, "03", "Configurações gráficas", "Vulkan, resolução interna e desempenho", "›", PANEL_ALT, () -> open(SettingsActivity.class));
+        addFeature(page, "04", "Diagnóstico do dispositivo", "Android, arquitetura e informações Mali", "›", PANEL, this::showDeviceInfo);
+        addFeature(page, "05", "Suporte", "Ajuda e compartilhamento voluntário de logs", "›", PANEL_ALT, () -> open(SupportActivity.class));
 
-        TextView footer = text("MALI EDITION  •  VULKAN  •  ANDROID " + Build.VERSION.RELEASE, 10, MUTED, true);
+        LinearLayout footer = new LinearLayout(this);
+        footer.setOrientation(LinearLayout.VERTICAL);
         footer.setGravity(Gravity.CENTER);
-        footer.setLetterSpacing(0.08f);
-        footer.setPadding(0, dp(22), 0, dp(4));
+        footer.setPadding(0, dp(24), 0, 0);
+        TextView footerName = text("MALI EDITION", 10, GREEN, true);
+        footerName.setLetterSpacing(0.18f);
+        footerName.setGravity(Gravity.CENTER);
+        footer.addView(footerName);
+        TextView footerCopy = text("VULKAN  •  ARM64  •  ANDROID", 9, MUTED, true);
+        footerCopy.setGravity(Gravity.CENTER);
+        footerCopy.setPadding(0, dp(5), 0, dp(9));
+        footer.addView(footerCopy);
+        TextView legal = text("O aplicativo não inclui arquivos do jogo. Utilize somente conteúdo obtido legalmente por você.", 10, MUTED, false);
+        legal.setGravity(Gravity.CENTER);
+        footer.addView(legal);
         page.addView(footer);
-        TextView disclaimer = text("O aplicativo não inclui arquivos do jogo. Use somente conteúdo obtido legalmente por você.", 11, MUTED, false);
-        disclaimer.setGravity(Gravity.CENTER);
-        disclaimer.setPadding(dp(8), 0, dp(8), 0);
-        page.addView(disclaimer);
 
         scroll.addView(page);
         setContentView(scroll);
     }
 
-    private void open(Class<?> target) {
-        startActivity(new Intent(this, target));
-    }
+    private void open(Class<?> target) { startActivity(new Intent(this, target)); }
 
-    private void section(LinearLayout page, String title, String subtitle) {
-        TextView heading = text(title, 11, GREEN, true);
-        heading.setLetterSpacing(0.12f);
-        heading.setPadding(0, dp(24), 0, dp(3));
-        page.addView(heading);
-        TextView sub = text(subtitle, 13, MUTED, false);
-        sub.setPadding(0, 0, 0, dp(10));
+    private void section(LinearLayout page, String heading, String detail) {
+        TextView title = text(heading, 10, GREEN, true);
+        title.setLetterSpacing(0.15f);
+        title.setPadding(0, dp(25), 0, dp(4));
+        page.addView(title);
+        TextView sub = text(detail, 12, MUTED, false);
+        sub.setPadding(0, 0, 0, dp(12));
         page.addView(sub);
     }
 
-    private void addCard(LinearLayout page, String number, String title, String detail,
-                         String action, Runnable click) {
-        LinearLayout card = panel();
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(16), dp(14), dp(16), dp(14));
-        card.setBackground(cardBackground(Color.rgb(31, 45, 42), 16));
-        TextView index = text(" / " + number, 10, GREEN, true);
-        card.addView(index);
-        TextView name = text(title, 17, Color.WHITE, true);
-        name.setPadding(0, dp(3), 0, dp(2));
-        card.addView(name);
-        card.addView(text(detail, 12, MUTED, false));
-        TextView cta = text(action + "   ›", 11, GREEN, true);
-        cta.setGravity(Gravity.RIGHT);
-        cta.setPadding(0, dp(10), 0, 0);
-        card.addView(cta);
+    private void addFeature(LinearLayout page, String number, String title, String detail,
+                            String arrow, int color, Runnable click) {
+        LinearLayout card = new LinearLayout(this);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setPadding(dp(14), dp(14), dp(13), dp(14));
+        card.setBackground(gradient(new int[]{color, PANEL}, 16, Color.rgb(36, 54, 46), 1));
+        TextView index = text(number, 11, GREEN, true);
+        index.setGravity(Gravity.CENTER);
+        index.setBackground(gradient(new int[]{Color.rgb(25, 55, 37), Color.rgb(16, 34, 28)}, 10, Color.rgb(44, 91, 54), 1));
+        card.addView(index, new LinearLayout.LayoutParams(dp(39), dp(39)));
+        LinearLayout copy = new LinearLayout(this);
+        copy.setOrientation(LinearLayout.VERTICAL);
+        copy.setPadding(dp(12), 0, dp(5), 0);
+        copy.addView(text(title, 15, WHITE, true));
+        TextView detailView = text(detail, 11, MUTED, false);
+        detailView.setPadding(0, dp(3), 0, 0);
+        copy.addView(detailView);
+        card.addView(copy, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView chevron = text(arrow, 24, GREEN, true);
+        card.addView(chevron);
         card.setClickable(true);
         card.setFocusable(true);
         card.setOnClickListener(v -> click.run());
@@ -167,25 +177,25 @@ public class HomeActivity extends Activity {
         page.addView(card, lp);
     }
 
+    private TextView pill(String value, int foreground, int background) {
+        TextView view = text(value, 9, foreground, true);
+        view.setPadding(dp(10), dp(7), dp(10), dp(7));
+        view.setBackground(gradient(new int[]{background, background}, 20, background, 1));
+        return view;
+    }
+
     private TextView action(String title, String detail, int accent) {
-        TextView view = text(title + "\n" + detail, 12, Color.WHITE, true);
-        view.setPadding(dp(14), dp(13), dp(14), dp(13));
-        view.setBackground(cardBackground(accent, 14));
+        TextView view = text(title + "\n" + detail, 12, WHITE, true);
+        view.setPadding(dp(15), dp(13), dp(15), dp(13));
+        view.setBackground(gradient(new int[]{Color.rgb(35, 91, 43), Color.rgb(18, 55, 34)}, 14, accent, 1));
         view.setGravity(Gravity.CENTER_VERTICAL);
         return view;
     }
 
-    private LinearLayout panel() {
-        LinearLayout view = new LinearLayout(this);
-        view.setBackground(cardBackground(Color.rgb(37, 57, 48), 18));
-        return view;
-    }
-
-    private GradientDrawable cardBackground(int stroke, int radius) {
-        GradientDrawable shape = new GradientDrawable();
-        shape.setColor(PANEL);
+    private GradientDrawable gradient(int[] colors, int radius, int stroke, int strokeWidth) {
+        GradientDrawable shape = new GradientDrawable(GradientDrawable.Orientation.TL_BR, colors);
         shape.setCornerRadius(dp(radius));
-        shape.setStroke(dp(1), stroke);
+        shape.setStroke(dp(strokeWidth), stroke);
         return shape;
     }
 
@@ -209,14 +219,10 @@ public class HomeActivity extends Activity {
             + "\nAndroid: " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")"
             + "\nABIs: " + java.util.Arrays.toString(Build.SUPPORTED_ABIS)
             + "\n\nA detecção e o teste efetivo do renderer Vulkan devem ser confirmados nos logs do motor.";
-        new android.app.AlertDialog.Builder(this)
-            .setTitle("Diagnóstico do dispositivo")
-            .setMessage(info)
-            .setPositiveButton("FECHAR", null)
-            .show();
+        new android.app.AlertDialog.Builder(this).setTitle("Diagnóstico do dispositivo")
+            .setMessage(info).setPositiveButton("FECHAR", null).show();
     }
-}
-''', encoding="utf-8")
+}''', encoding="utf-8")
 
 tree = ET.parse(manifest)
 root = tree.getroot()
