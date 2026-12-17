@@ -31,6 +31,7 @@ checks = {
     "elapsed time": ('"Tempo decorrido: " + formatDuration(elapsedSeconds)', "ui"),
     "estimated remaining time": ("Tempo restante estimado: ", "ui"),
     "active file": ('"Arquivo atual: " + currentFile', "ui"),
+    "completed state": ("Compilação C++ concluída.", "ui"),
     "long-file warning is qualified": ("isso não confirma travamento.", "ui"),
     "technical log toggle": ("MOSTRAR LOG TÉCNICO", "ui"),
     "larger visible log tail": ("lines.length - 40", "ui"),
