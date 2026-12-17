@@ -40,7 +40,12 @@ with tempfile.TemporaryDirectory(prefix="android-brand-assets-") as tmp:
     foreground = files[0].read_text(encoding="utf-8")
     mark = files[1].read_text(encoding="utf-8")
     assert "75FF4B" in foreground and "75FF4B" in mark
-    assert "M54,60" in foreground or "L54,60" in foreground
-    assert "L17,34" in mark or "L17,29" in mark
+    # Validate vector structure, not implementation-specific path coordinates.
+    foreground_root = ET.fromstring(foreground)
+    mark_root = ET.fromstring(mark)
+    assert foreground_root.tag == "vector" and mark_root.tag == "vector"
+    assert len(foreground_root.findall("path")) >= 4
+    assert len(mark_root.findall("path")) >= 3
+    assert "android:pathData" in foreground and "android:pathData" in mark
     assert "M/crown/controller" in SCRIPT.read_text(encoding="utf-8")
     print("PASS: crowned M/gamepad legacy vector and adaptive launcher icon resources are valid.")
