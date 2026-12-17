@@ -132,6 +132,8 @@ jobs:
           test -L "$ROOT/thirdparty/XenosRecomp"
           test -s "$ROOT/tools/android/app/java/com/gtavrecomp/app/HomeActivity.java"
           grep -Fq "CENTRAL DO PROJETO" "$ROOT/tools/android/app/java/com/gtavrecomp/app/HomeActivity.java"
+          test -s "$ROOT/tools/android/app/res/drawable/ic_mali_brand_mark.xml"
+          grep -Fq "ic_mali_brand_mark" "$ROOT/tools/android/app/java/com/gtavrecomp/app/HomeActivity.java"
           grep -Fq "com.gtavrecomp.app.HomeActivity" "$ROOT/tools/android/app/AndroidManifest.xml"
           grep -Fq "nativeBuildGame" "$ROOT/tools/android/app/java/com/gtavrecomp/app/SetupActivity.java"
           grep -Fq "RunAndroidOnDevice" "$ROOT/gtav/src/android_setup_jni.cpp"
