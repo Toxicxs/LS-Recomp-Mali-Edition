@@ -25,6 +25,8 @@ on:
       - "scripts/apply-android-ptbr-ui.py"
       - "scripts/apply-android-premium-ui.py"
       - "scripts/test-android-premium-ui.py"
+      - "scripts/apply-android-brand-assets.py"
+      - "scripts/test-android-brand-assets.py"
       - "scripts/test-android-vulkan-settings.py"
       - "scripts/apply-android-vulkan-settings.py"
       - "scripts/test-android-ptbr-ui.py"
