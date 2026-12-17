@@ -33,7 +33,9 @@ with tempfile.TemporaryDirectory(prefix="premium-android-ui-") as tmp:
     subprocess.run([sys.executable, str(SCRIPT), tmp], check=True)
     home = (java / "HomeActivity.java").read_text(encoding="utf-8")
     required = [
-        "GTA V RECOMP", "MALI EDITION", "CENTRAL DO PROJETO",
+        "GTA V RECOMP", "MALI EDITION", "NATIVE ANDROID EXPERIENCE",
+        "R.drawable.ic_mali_brand_mark", "CENTRAL DO PROJETO",
+        'TextView status = text("CENTRAL DO PROJETO", 10, GREEN, true)',
         "Biblioteca e arquivos", "Instalação e compilação", "Configurações",
         "Diagnóstico Mali", "Suporte e comunidade",
         "open(SetupActivity.class)", "open(SettingsActivity.class)",
