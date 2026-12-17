@@ -33,9 +33,10 @@ with tempfile.TemporaryDirectory(prefix="android-brand-assets-") as tmp:
     for path in files:
         assert path.is_file() and path.stat().st_size > 0, f"missing {path}"
         ET.parse(path)
-    adaptive = ET.parse(files[2]).getroot()
+    adaptive = ET.parse(files[3]).getroot()
     assert adaptive.tag == "adaptive-icon"
     assert adaptive.find("background") is not None
     assert adaptive.find("foreground") is not None
     assert "69FF50" in files[0].read_text(encoding="utf-8")
+    assert "69FF50" in files[1].read_text(encoding="utf-8")
     print("PASS: legacy vector and adaptive Mali Edition launcher icon resources are valid.")
