@@ -1,0 +1,41 @@
+name: Linux to Android ARM64 Cross-Compile Smoke Test
+
+on:
+  push:
+    paths:
+      - ".github/workflows/linux-android-arm64-cross-compile.yml"
+      - "scripts/test-linux-android-arm64-cross-compile.sh"
+      - "docs/LINUX_ANDROID_ARM64_CROSS_COMPILE_TEST.md"
+  pull_request:
+    paths:
+      - ".github/workflows/linux-android-arm64-cross-compile.yml"
+      - "scripts/test-linux-android-arm64-cross-compile.sh"
+      - "docs/LINUX_ANDROID_ARM64_CROSS_COMPILE_TEST.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-android-arm64-cross-compile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cross-compile-smoke-test:
+    name: Synthetic C++ compile and LLD link
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install pinned Android NDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platforms;android-35 ndk;26.3.11579264"
+
+      - name: Configure NDK path
+        run: echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/26.3.11579264" >> "$GITHUB_ENV"
+
+      - name: Run synthetic Android ARM64 cross-compile test
+        run: bash scripts/test-linux-android-arm64-cross-compile.sh
